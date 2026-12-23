@@ -424,4 +424,4 @@ Katkı yapacaksan: `npm install`, her commit'ten önce çalışan bir denetim a�
 
 Piksel çizimler bu proje için yapıldı. Bazı temalar oyunlara ve hikâyelere sevgi dolu birer selamdır; projenin onların sahipleriyle ya da Anthropic, Google ve OpenAI ile bir bağı yoktur.
 
-Henüz bir açık kaynak lisansı seçilmedi; olağan telif kuralları geçerlidir.
+[MIT lisansı](LICENSE) ile yayınlanır.

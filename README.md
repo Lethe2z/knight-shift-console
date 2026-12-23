@@ -425,4 +425,4 @@ Contributing? `npm install` turns on a check that runs before each commit and st
 
 The pixel art was drawn for this project. Some themes are affectionate nods to games and stories; the project is not affiliated with or endorsed by their owners, or by Anthropic, Google or OpenAI.
 
-No open-source licence has been chosen yet, so the usual copyright rules apply.
+Released under the [MIT License](LICENSE).
