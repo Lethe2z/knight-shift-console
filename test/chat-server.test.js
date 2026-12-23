@@ -137,7 +137,7 @@ test('dogru sifre: welcome (anahtar, ad, kullanicilar, limit) ve ping/pong', asy
   const w = await s.login(c, 'Ali');
   assert.equal(w.name, 'Ali');
   assert.deepEqual(w.users, ['Ali']);
-  assert.deepEqual(w.limits, { text: 500 });
+  assert.deepEqual(w.limits, { text: 500, file: 10 * 1024 * 1024 });
   assert.equal(typeof w.key, 'string');
   assert.ok(w.key.length >= 16);
   assert.ok(!JSON.stringify(w).includes(PW), 'welcome sifre icermemeli');

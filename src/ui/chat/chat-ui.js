@@ -29,7 +29,7 @@
   // Ad kuralı (sunucu da doğrular): 2-20 karakter, harf/rakam/_ . -
   const NAME_RE = /^[\p{L}\p{N}_.\-]{2,20}$/u;
   const SAFE_NOTE = tr('Mesajlar uçtan uca şifreli DEĞİL; sunucuyu çalıştıran kişi ve tünel sağlayıcısı (Cloudflare) görebilir. ') +
-    tr('Sunucu kapanınca her şey silinir; mesajlar diske yazılmaz. Yalnızca düz metin taşınır (dosya/komut yok). ') +
+    tr('Sunucu kapanınca her şey silinir; mesajlar diske yazılmaz. Yazı, resim, dosya ve ses taşınır; komut taşınmaz. Dosyayı ancak sen isteyince indirir. ') +
     tr('Şifreyi yalnızca güvendiğin kişilerle paylaş.');
   const GUIDE_TEXT = tr('cloudflared.exe bulunamadı. Resmi kaynak: github.com/cloudflare/cloudflared/releases. ') +
     tr('Dosyayı indirdikten sonra SHA-256 özetini hesapla, (yayımlanmışsa) resmi özetle karşılaştır ve ') +
@@ -208,6 +208,7 @@
   const logs = new Map();      // id -> [{kind:'msg'|'sys'|'nudge'|'err', from, text, ts, self}]
   const mutes = new Map();     // küçük harf ad -> görünen ad
   const refs = {};
+  let attach = null; // ek gönderme (chat-attach-ui.js)
   let tunInfo = null;          // tunnelInfo() sonucu
   let nudgeUntil = 0;
   let nudgeTimer = 0;
@@ -776,6 +777,11 @@
     refs.talkMsg = el('div', 'chat-status');
     refs.talkMsg.setAttribute('role', 'status');
 
+    attach = window.DCChatAttach ? window.DCChatAttach.create({
+      api, log: refs.log, composer: refs.composer, input: refs.input, say: setTalkMsg,
+      target: () => { const t = tabs.get(activeTab); return t && t.kind === 'pm' ? t.peer : ''; },
+    }) : null;
+
     refs.main.append(refs.pmBar, refs.log, refs.composer, refs.talkMsg);
     refs.body.append(refs.usersBox, refs.main);
     scr.append(refs.tabs, buildFriends(), refs.body);
@@ -934,7 +940,7 @@
     });
   }
 
-  // Sekmeler: '# genel' ve açık özel mesaj sekmeleri
+  // Sekmeler: tr('# genel') ve açık özel mesaj sekmeleri
   function renderTabs() {
     keepFocus(refs.tabs, () => {
       refs.tabs.textContent = '';
@@ -948,7 +954,7 @@
         b.tabIndex = sel ? 0 : -1;
         b.dataset.tab = t.id;
         b.dataset.fk = 'tab:' + t.id;
-        b.textContent = t.kind === 'group' ? '# genel' : '@ ' + t.peer;
+        b.textContent = t.kind === 'group' ? tr('# genel') : '@ ' + t.peer;
         if (t.unread > 0) b.appendChild(el('span', 'chat-tbadge', t.unread > 99 ? '99+' : String(t.unread)));
         b.addEventListener('click', () => setActive(t.id, false));
         b.addEventListener('contextmenu', (e) => {
@@ -1228,7 +1234,7 @@
     if (e.kind === 'msg') {
       row.appendChild(el('span', 'chat-n', e.from));
     }
-    row.appendChild(el('span', 'chat-x', e.text));
+    row.appendChild(e.file && attach ? attach.card(e.file, e.self) : el('span', 'chat-x', e.text));
     return row;
   }
 
@@ -1522,6 +1528,7 @@
 
   async function onSend(e) {
     e.preventDefault();
+    if (attach && attach.hasPending() && !(await attach.sendPending())) return;
     const text = refs.input.value.trim();
     if (!text) return;
     if (text.length > MAX_TEXT) { setTalkMsg(tr('En fazla 500 karakter.')); return; }
@@ -1717,6 +1724,13 @@
         const peer = isMe(ev.from) ? ev.to : ev.from;
         const id = ensureTab(peer);
         if (id) addEntry(id, { kind: 'msg', from: ev.from, text: ev.text, ts: ev.ts || Date.now(), self: isMe(ev.from) });
+        break;
+      }
+      case 'file': {
+        const self = isMe(ev.from);
+        const id = ev.to ? ensureTab(self ? ev.to : ev.from) : GROUP;
+        const text = '📎 ' + ev.file.name; // geçmişte yalnız adı kalır
+        if (id) addEntry(id, { kind: 'msg', from: ev.from, text, file: ev.file, ts: ev.ts || Date.now(), self });
         break;
       }
       case 'nudge':

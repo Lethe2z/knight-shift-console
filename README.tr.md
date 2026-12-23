@@ -30,7 +30,7 @@ Zaten kurulu olan CLI'ları ve yaptığın girişleri kullanır. Uygulama senden
 | 🌿 **Git sekmesi** | Değişen dosyalar, farklar, commit ve push; kendi `gh` girişinle. |
 | 🎵 **Müzik** | YouTube bağlantıları ve yerel dosyalar, piksel gramofonda. |
 | 🌐 **Tarayıcı** | Ajanların yanında sekmeler. Kamera, mikrofon ve konum hep reddedilir. |
-| 💬 **Sohbet** | Kendi bilgisayarında açtığın, mIRC tarzı küçük bir oda. Sen açana kadar kapalı. |
+| 💬 **Sohbet** | Kendi bilgisayarında açtığın, mIRC tarzı küçük bir oda; resim yapıştırılır, dosya ve ses gönderilir. Sen açana kadar kapalı. |
 | 🏆 **Seviyeler** | Çalıştıkça XP gelir; 60 kıyafet, vitrin eşyaları ve TV kanalları açılır. Bütün temalar 1. seviyeden açık. |
 
 <p align="center"><img src="docs/images/showroom.webp" alt="Vitrin: şövalye, tavuk, televizyon, gitar ve teleskoplu piksel oda" width="600"><br>

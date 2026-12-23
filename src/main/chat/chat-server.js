@@ -4,6 +4,7 @@
 
 const { tr } = require('../../shared/i18n');
 const crypto = require('crypto');
+const http = require('http');
 const { WebSocketServer } = require('ws');
 const {
   LIMITS,
@@ -20,6 +21,7 @@ const {
   isTimestamp,
   validatePstat,
 } = require('./chat-protocol');
+const { FILE_LIMITS, createFileStore } = require('./chat-files');
 const { fingerprint, verify, authMessage } = require('./chat-identity');
 const { validateSummary, summaryFits } = require('../../shared/showroom-utils');
 const { validateRadio } = require('../../shared/radio-utils');
@@ -65,6 +67,16 @@ function createChatServer(opts = {}) {
   const ipBlocked = new Map(); // ip -> engel bitis zamani
   let globalFails = [];
   let lockedUntil = 0;
+
+  const fileStore = createFileStore({
+    now,
+    findMember: (key) => authedRecs().find((rec) => safeEqual(key, rec.key)) || null,
+    findByName: (name) => findTarget(name).target || null,
+    announce: (file, members) => {
+      for (const rec of members || authedRecs()) send(rec.ws, { t: 'file', ...file });
+    },
+  });
+  let httpServer = null;
 
   function send(ws, obj) {
     if (ws.readyState === ws.OPEN) {
@@ -220,7 +232,7 @@ function createChatServer(opts = {}) {
       users: authedRecs().map((r) => r.name),
       peers: authedRecs().map((r) => ({ name: r.name, fp: r.fp })),
       owner: ownerFp,
-      limits: { text: L.MAX_TEXT },
+      limits: { text: L.MAX_TEXT, file: FILE_LIMITS.FILE },
     });
     if (radioCache && now() - radioCache.at <= L.RADIO_MAX_AGE) {
       send(ws, Object.assign({}, radioCache.frame, { age: Math.max(0, now() - radioCache.at) }));
@@ -608,9 +620,9 @@ function createChatServer(opts = {}) {
     if (wss) return startPromise;
     if (stoppedOnce) return Promise.reject(new Error(tr('Sunucu durduruldu')));
     startPromise = new Promise((resolve, reject) => {
+      httpServer = http.createServer(fileStore.handle);
       const s = new WebSocketServer({
-        host,
-        port,
+        server: httpServer,
         maxPayload: L.MAX_FRAME,
         perMessageDeflate: false,
         verifyClient: (info, done) => {
@@ -631,6 +643,7 @@ function createChatServer(opts = {}) {
         resolve({ port: addr.port });
       });
       s.on('connection', onConnection);
+      httpServer.listen(port, host);
     });
     return startPromise;
   }
@@ -680,8 +693,10 @@ function createChatServer(opts = {}) {
     globalFails = [];
     lockedUntil = 0;
     notifyStats();
+    fileStore.clear();
     if (server) {
       await new Promise((resolve) => server.close(() => resolve()));
+      await new Promise((resolve) => { httpServer.close(() => resolve()); httpServer.closeAllConnections(); });
     }
   }
 

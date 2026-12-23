@@ -33,6 +33,7 @@ const HU = require('./history-utils');
 const HS = require('./history-store');
 const BU = require('../shared/brain-utils');
 const { createChatManager } = require('./chat/chat-manager');
+const { saveDownload } = require('./chat/chat-files');
 const AUTH = require('../shared/auth-utils');
 const { createAuth, makeSpawnRunner } = require('./auth-main');
 const { createUpdater, findInstallDir } = require('./updater');
@@ -1003,6 +1004,16 @@ handleSecure('chat:join', (_e, o) => {
 handleSecure('chat:leave', () => getChat().leave(), chatFail);
 handleSecure('chat:sendMsg', (_e, t) => getChat().sendMsg(str(t, 2000)), chatFail);
 handleSecure('chat:sendPm', (_e, to, t) => getChat().sendPm(str(to, 40), str(t, 2000)), chatFail);
+// Dosya sayfadan base64 gelir (kabuğun köprüsü yalnız JSON taşır); sayfaya ikili döner.
+handleSecure('chat:sendFile', (_e, o) => getChat().sendFile({ name: str(o && o.name, 300), to: str(o && o.to, 40), data: Buffer.from(str(o && o.data, 15e6), 'base64') }), chatFail);
+handleSecure('chat:getFile', (_e, id) => getChat().getFile(str(id, 40)), chatFail);
+handleSecure('chat:saveFile', async (_e, id) => {
+  const file = await getChat().getFile(str(id, 40));
+  if (!file.ok) return file;
+  const saved = saveDownload(app.getPath('downloads'), file.name, file.data);
+  shell.showItemInFolder(saved); // dosya asla kendiliğinden açılmaz
+  return { ok: true, name: path.basename(saved) };
+}, chatFail);
 handleSecure('chat:nudge', (_e, to) => getChat().nudge(str(to, 40)), chatFail);
 handleSecure('chat:mute', (_e, name, on) => getChat().mute(str(name, 40), on === true), chatFail);
 handleSecure('chat:tunnelInfo', () => getChat().tunnelInfo(), chatFail);

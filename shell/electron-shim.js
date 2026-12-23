@@ -131,7 +131,11 @@ process.on('unhandledRejection', hata);
 
 const app = Object.assign(new EventEmitter(), {
   isPackaged: true,
-  getPath: (n) => { if (n !== 'userData') throw new Error('desteklenmeyen yol: ' + n); return DATA; },
+  getPath: (n) => {
+    if (n === 'userData') return DATA;
+    if (n === 'downloads') return path.join(require('os').homedir(), 'Downloads');
+    throw new Error('desteklenmeyen yol: ' + n);
+  },
   getVersion: () => require(path.join(APP, 'package.json')).version,
   setAppUserModelId() {},
   whenReady: () => komut('init', { prelude: fs.readFileSync(path.join(__dirname, 'prelude.js'), 'utf8') }),

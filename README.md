@@ -30,7 +30,7 @@ It uses the CLIs you already have and the logins you already made. The app never
 | 🌿 **Git tab** | Changed files, diffs, commits and pushes through your own `gh` login. |
 | 🎵 **Music** | YouTube links and local files on a pixel gramophone. |
 | 🌐 **Browser** | Tabs next to your agents. Camera, microphone and location are always refused. |
-| 💬 **Chat** | A small mIRC-style room you host yourself. Off until you turn it on. |
+| 💬 **Chat** | A small mIRC-style room you host yourself, with pasted pictures, files and voice notes. Off until you turn it on. |
 | 🏆 **Levels** | Work earns XP. XP unlocks 60 outfits, furniture for your showroom and TV channels. All themes are free from level 1. |
 
 <p align="center"><img src="docs/images/showroom.webp" alt="The showroom: a pixel room with the knight, the chicken, a TV, a guitar and a telescope" width="600"><br>

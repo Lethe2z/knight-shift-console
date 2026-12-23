@@ -46,6 +46,7 @@ const {
 const VU = require('../../shared/showroom-utils');
 const RU = require('../../shared/radio-utils');
 const { createInstaller } = require('./tunnel-installer');
+const { FILE_LIMITS, cleanFileName, uploadFile, downloadFile } = require('./chat-files');
 const { readJson, writeJsonAtomic } = require('../json-store');
 
 const SERVER_READY_TIMEOUT = 10 * 1000;
@@ -54,6 +55,7 @@ const CONNECT_TIMEOUT = 15 * 1000;     // baglanti + dogrulama toplam siniri
 const HANDSHAKE_TIMEOUT = 8000;
 const PING_MS = 25 * 1000;
 const WS_OPEN = 1;
+const MAX_FILES = 200; // hatırlanan dosya duyurusu
 const CLIENT_MAX_PAYLOAD = 8192;
 const ERR_TEXT_MAX = 200;
 const SAVED_TUNNEL_FILE = 'chat-tunnel.json';
@@ -304,6 +306,7 @@ function createChatManager(opts = {}) {
   const findOnPath = typeof opts.findOnPath === 'function' ? opts.findOnPath : defaultFindOnPath;
   const networkInterfaces = typeof opts.networkInterfaces === 'function' ? opts.networkInterfaces : os.networkInterfaces;
   const WebSocketCtor = opts.WebSocket || require('ws');
+  const fetchFn = opts.fetch || fetch;
   // Vitrin saglayici: { visibility(): 'friends'|'all'|'off', summary(): ozet|null }. Yoksa vitrin paylasilmaz.
   const vitrinProvider = opts.vitrinProvider && typeof opts.vitrinProvider === 'object' ? opts.vitrinProvider : null;
   const skinWhite = loadSkinWhitelist(opts.skinIds);
@@ -1036,6 +1039,7 @@ function createChatManager(opts = {}) {
       return;
     }
     c.key = m.key;
+    c.fileMax = m.limits && Number.isInteger(m.limits.file) ? Math.min(m.limits.file, FILE_LIMITS.FILE) : 0; // eski sunucuda yok
     c.welcomed = true;
     clearTimeout(c.timer);
     c.timer = null;
@@ -1368,6 +1372,16 @@ function createChatManager(opts = {}) {
     emitEv({ type: 'radio', radio: v.radio, age, at: Date.now() });
   }
 
+  // Duyuru: dosyanın kendisi kullanıcı isteyince indirilir (getFile).
+  function onIncomingFile(c, m) {
+    const from = validateName(m.from), to = m.to === undefined ? null : validateName(m.to);
+    if (!from.ok || (to && !to.ok) || !/^[0-9a-f]{32}$/.test(m.id) || !Number.isInteger(m.size) || m.size <= 0 || m.size > FILE_LIMITS.FILE) return;
+    const file = { id: m.id, name: cleanFileName(m.name), size: m.size };
+    c.files.set(file.id, file);
+    if (c.files.size > MAX_FILES) c.files.delete(c.files.keys().next().value);
+    emitEv({ type: 'file', from: from.name, to: to ? to.name : null, file, ts: tsOf(m) });
+  }
+
   function onClientMessage(c, data, isBinary) {
     if (client !== c || c.closed || isBinary) return;
     const p = parseFrame(data, LIMITS.MAX_FRAME);
@@ -1411,6 +1425,8 @@ function createChatManager(opts = {}) {
         emitEv({ type: 'pm', from: from.name, to: to.name, text: clipText(m.text, LIMITS.MAX_TEXT), ts: tsOf(m) });
         return;
       }
+      case 'file':
+        return onIncomingFile(c, m);
       case 'nudge': {
         const from = validateName(m.from);
         if (from.ok) emitEv({ type: 'nudge', from: from.name });
@@ -1455,6 +1471,7 @@ function createChatManager(opts = {}) {
         password,
         ws: null,
         key: null,
+        files: new Map(),         // duyurulan dosyalar: id -> { id, name, size }
         welcomed: false,
         authSent: false,
         closed: false,
@@ -1563,6 +1580,30 @@ function createChatManager(opts = {}) {
       return sendFrame({ t: 'pm', to: nm.name, text: t.text });
     } catch {
       return fail(tr('Gönderilemedi'));
+    }
+  }
+
+  // data: Buffer; to boşsa odaya gider.
+  async function sendFile({ name, data, to }) {
+    if (!canSend()) return fail(tr('Sohbete bağlı değilsin'));
+    if (!client.fileMax) return fail(tr('Odayı açan kişinin sürümü dosya göndermeyi desteklemiyor'));
+    if (!data.length) return fail(tr('Dosya boş'));
+    if (data.length > client.fileMax) return fail(tr('Dosya çok büyük (en fazla 10 MB)'));
+    try {
+      await uploadFile(fetchFn, client.url, client.key, { name, data, to });
+      return { ok: true };
+    } catch (e) {
+      return fail(e.name === 'Error' ? e.message : tr('Dosya aktarılamadı'));
+    }
+  }
+
+  async function getFile(id) {
+    const file = canSend() ? client.files.get(id) : null;
+    if (!file) return fail(tr('Dosya artık yok ya da kişi odadan ayrıldı'));
+    try {
+      return { ok: true, name: file.name, data: await downloadFile(fetchFn, client.url, client.key, file) };
+    } catch (e) {
+      return fail(e.name === 'Error' ? e.message : tr('Dosya aktarılamadı'));
     }
   }
 
@@ -1780,6 +1821,8 @@ function createChatManager(opts = {}) {
     leave,
     sendMsg,
     sendPm,
+    sendFile,
+    getFile,
     nudge,
     mute,
     tunnelInfo,

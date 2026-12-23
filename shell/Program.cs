@@ -211,7 +211,7 @@ class HostForm : Form {
     s.IsPasswordAutosaveEnabled = false; s.IsGeneralAutofillEnabled = false; s.IsSwipeNavigationEnabled = false; s.IsBuiltInErrorPageEnabled = false;
     pageUrl = new Uri(Path.Combine(Program.AppDir, file)).AbsoluteUri;
     c.NewWindowRequested += (x, e) => e.Handled = true;
-    c.PermissionRequested += (x, e) => e.State = CoreWebView2PermissionState.Deny;
+    c.PermissionRequested += (x, e) => e.State = e.PermissionKind == CoreWebView2PermissionKind.Microphone && e.Uri.StartsWith("file:") ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; // sohbette ses kaydı
     c.DownloadStarting += (x, e) => e.Cancel = true;
     c.WindowCloseRequested += (x, e) => Program.Ui(Close);
     c.NavigationStarting += (x, e) => { if (!SamePage(e.Uri)) e.Cancel = true; };

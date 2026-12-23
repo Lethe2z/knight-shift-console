@@ -380,6 +380,19 @@
   border-top: 1px solid var(--border);
 }
 .chat-composer input { flex: 1 1 140px; }
+.chat-attbtn { flex: none; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; }
+.chat-attbtn:hover { border-color: var(--accent); }
+.chat-attbtn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); }
+#chatText { order: -1; flex: 1 0 100%; }
+.chat-composer .chat-count { margin-left: auto; }
+.chat-tray { order: -2; display: flex; flex-wrap: wrap; gap: 6px; flex: 1 0 100%; }
+.chat-tray[hidden] { display: none; }
+.chat-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 4px 3px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
+.chat-chip .chat-attbtn { padding: 1px 6px; }
+.chat-file { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.chat-filename { overflow-wrap: anywhere; }
+.chat-media { flex: 0 0 auto; order: -1; max-width: 100%; }
+img.chat-media { max-height: 260px; border-radius: 8px; }
 .chat-count { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- Bağlantı: sohbeti aç, tünel onay penceresi, gelişmiş ---------- */
