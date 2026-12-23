@@ -1,0 +1,35 @@
+/* Karakter ekranı (XP, tokluk, skinler). Renkler yalnız tema değişkenlerinden. */
+.prog-panel { width: min(760px, 96vw); }
+.prog-level { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.prog-lv-num { font-size: 22px; font-weight: 800; color: var(--accent); }
+.prog-xp-text { font-size: 12px; color: var(--muted); }
+.prog-bar { height: 12px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--border); overflow: hidden; }
+.prog-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 10px var(--glow); transition: width .5s ease; }
+.prog-bar.low .prog-fill { background: linear-gradient(90deg, #d9534f, #f0ad4e); box-shadow: none; }
+.prog-hint { font-size: 12px; color: var(--muted); margin: 6px 0 10px; line-height: 1.45; }
+.prog-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.prog-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.prog-stage { min-height: 120px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 60%, transparent); border-radius: 8px; padding: 8px; }
+.prog-stage canvas, .prog-skin-art canvas { image-rendering: pixelated; }
+.prog-name { font-weight: 700; color: var(--text); }
+.prog-sat-row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.prog-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.prog-risk { opacity: .75; font-size: 11px; }
+.prog-h { margin: 12px 0 6px; font-size: 14px; color: var(--text); }
+.prog-skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.prog-skin { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font: inherit; }
+.prog-skin:hover { border-color: var(--accent); }
+.prog-skin.sel { border-color: var(--accent); box-shadow: 0 0 10px var(--glow); }
+.prog-skin.locked { opacity: .55; cursor: not-allowed; }
+.prog-skin-art { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.prog-skin-lv { font-size: 10px; line-height: 1.2; text-align: center; color: var(--muted); }
+.prog-lv { font-size: 10px; padding: 1px 5px; border-radius: 99px; background: var(--accent); color: var(--on-accent); margin-left: 2px; }
+.prog-toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 1100; padding: 9px 16px; border-radius: 99px; background: var(--panel); color: var(--text); border: 1px solid var(--accent); box-shadow: 0 0 18px var(--glow); transition: opacity .25s, transform .25s; font-size: 13px; }
+.prog-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.prog-toast.bad { border-color: #d9534f; }
+@media (prefers-reduced-motion: reduce) { .prog-fill, .prog-toast { transition: none; } }
+@media (max-width: 1500px) { #charBtn .lbl { display: none; } }
+/* XP şüpheli sıfırlanma şeridi (progress-ui.js): üstte ortada, kapatılabilir. */
+.prog-reset-host { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1200; display: flex; align-items: center; gap: 8px; max-width: 560px; padding: 7px 12px; border-radius: 10px; font-size: 13px; color: #fca5a5; background: rgba(127, 29, 29, .45); border: 1px solid #7f1d1d; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.prog-reset-host:empty { display: none; }
+.prog-reset-text { flex: 1; }

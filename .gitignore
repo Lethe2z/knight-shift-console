@@ -1,0 +1,82 @@
+node_modules/
+.bak-*/
+shots/
+*.log
+.env
+.env.*
+Thumbs.db
+desktop.ini
+dist/
+test/.tmp-*/
+
+# Kisiye ozel veriler (cerez, oturum, kimlik) asla depoya girmesin
+Cookies*
+Local Storage/
+Session Storage/
+IndexedDB/
+Network/
+Partitions/
+progress.json*
+vitrin.json
+panel-data.json
+chat-identity.json
+chat-tunnel.json
+auth-self.json
+chat-friends.json
+chat-history.json
+chat-history.json.bak-*
+chat-prefs.json
+chat-session.json
+chat-session.json.bak-*
+lobi-config.json
+araclar/tema-inceleme/cevaplar.json*
+atari.json
+atari.json.tmp
+*.son-iyi
+*.son-iyi.tmp
+*.bozuk-*
+# Programin kullanici klasorune yazdigi diger kayitlar (sohbet, gecmis, hesap, sablon)
+webview2/
+acik-oturumlar/
+history/
+durum.json
+sessions.json
+profiles.json
+templates.json
+social.json
+agent-notes.json
+auth-helper.json
+git-config.json
+skill-config.json
+kural-sablonlari.json
+*.yarim
+
+# Anahtar, sifre ve sertifika
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+.npmrc
+.netrc
+.dev.vars
+.wrangler/
+
+# Ajanlarin yerel ayar, not ve hafizalari
+.claude/
+.codex/
+.gemini/
+.dc-beyin/
+CLAUDE.local.md
+GECE-PLANI.md
+tasarim/
+sabah-raporu*.md
+
+# Gecici ve derlenmis dosyalar
+.tmp/
+*.bak
+*.zip
+*.7z

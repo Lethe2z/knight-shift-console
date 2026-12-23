@@ -1,0 +1,168 @@
+/* Panel sekmeleri (Konsol / Kurallar / Notlar / Hatırlatıcılar), harici beyin kutusu, komut çıktısı,
+   sağ tık menüsü ve ikinci beyin diyaloğu. Renkler yalnız tema değişkenleriyle
+   (--bg --panel --panel2 --border --text --muted --accent --accent2 --on-accent --glow). */
+
+/* ---- Sekme çubuğu ---- */
+.pt-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px 0; }
+.pt-tab {
+  font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; background: transparent; color: var(--muted);
+  border: 1px solid transparent; border-bottom: none; border-radius: 99px 99px 0 0; cursor: pointer;
+}
+.pt-tab:hover { color: var(--text); }
+.pt-tab[aria-selected="true"], .pt-tab.pt-active { color: var(--text); background: var(--panel2); border-color: var(--border); }
+.pt-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pt-badge {
+  min-width: 16px; padding: 0 5px; border-radius: 99px; font-size: 10px; line-height: 16px; text-align: center;
+  background: var(--accent); color: var(--on-accent);
+}
+.pt-status { margin-left: auto; font-size: 11px; color: var(--muted); }
+.pt-status.bad { color: var(--accent2); }
+
+/* Sekme seçiliyken yalnız başlık ve sekme içeriği görünür; konsol öğeleri gizlenir. */
+.panel.pt-on > :not(.panel-head):not(.pt-bar):not(.pt-pane) { display: none !important; }
+.pt-pane {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  padding: 10px 12px; border-top: 1px solid var(--border);
+}
+.pt-pane[hidden], .pt-pane [hidden], .pt-mark [hidden], .pt-cmdout[hidden],
+.pt-badge[hidden], .pt-dialog [hidden], .pt-dialog-back[hidden] { display: none !important; }
+
+/* ---- Genel bileşenler ---- */
+.pt-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.pt-h { font-size: 12px; font-weight: 700; color: var(--text); margin: 0; }
+.pt-tpl, .pt-in {
+  font: inherit; font-size: 12px; min-width: 0; max-width: 100%; padding: 5px 8px;
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+}
+.pt-in { width: 100%; box-sizing: border-box; }
+.pt-text {
+  width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; font: inherit; font-size: 13px;
+  padding: 8px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+}
+.pt-tpl:focus, .pt-in:focus, .pt-text:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.pt-switch, .pt-radio, .pt-mark-label {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); cursor: pointer;
+}
+.pt-modes { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.pt-cost, .pt-mark-hint, .pt-empty, .pt-field, .pt-dlg-note {
+  font-size: 11px; color: var(--muted); margin: 0; line-height: 1.45;
+}
+.pt-field { display: flex; flex-direction: column; gap: 3px; }
+.pt-rule-warn {
+  font-size: 12px; color: var(--text); margin: 0; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--accent2); background: color-mix(in srgb, var(--accent2) 18%, transparent);
+}
+.pt-form-err { font-size: 12px; color: var(--accent2); margin: 0; }
+.pt-dlg-res { font-size: 12px; color: var(--muted); margin: 0; }
+.pt-dlg-res.bad { color: var(--accent2); }
+
+/* ---- Hatırlatıcılar ---- */
+.pt-due { display: flex; flex-direction: column; gap: 6px; }
+.pt-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 10px;
+  border: 1px solid var(--accent); background: color-mix(in srgb, var(--panel2) 85%, transparent);
+  box-shadow: 0 0 10px var(--glow);
+}
+.pt-card.missed { border-style: dashed; }
+.pt-card-text { font-size: 13px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pt-card-meta { font-size: 11px; color: var(--muted); }
+.pt-card-actions, .pt-rem-actions, .pt-dlg-actions, .pt-dlg-foot { display: flex; flex-wrap: wrap; gap: 6px; }
+.pt-rem-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pt-rem {
+  display: flex; flex-direction: column; gap: 3px; padding: 7px 8px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--panel2);
+}
+.pt-rem.off { opacity: 0.6; }
+.pt-rem-text { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.pt-rem-meta { font-size: 11px; color: var(--muted); }
+.pt-form {
+  display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 10px;
+  border: 1px dashed var(--border);
+}
+
+/* ---- Notlar ---- */
+/* (Notlar sekmesi .pt-sec, .pt-text, .pt-row ve .pt-cost öğelerini kullanır) */
+
+/* ---- Harici beyin kutusu ve komut çıktısı ---- */
+.pt-mark { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 10px 0; }
+.pt-mark-label[aria-disabled="true"] { opacity: 0.6; }
+.pt-mark-warn { flex-basis: 100%; font-size: 12px; color: var(--accent2); margin: 0; }
+.pt-cmdout {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; max-height: 8em; overflow-y: auto;
+  margin: 0; padding: 6px 10px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere;
+  border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+
+/* ---- Sağ tık menüsü ---- */
+.pt-menu {
+  position: fixed; z-index: 1200; min-width: 220px; display: flex; flex-direction: column; padding: 4px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 0 18px var(--glow);
+}
+.pt-menu-item {
+  font: inherit; font-size: 12px; text-align: left; padding: 6px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.pt-menu-item:hover, .pt-menu-item:focus-visible { background: var(--panel2); color: var(--accent); outline: none; }
+
+/* ---- İkinci beyin diyaloğu ---- */
+.pt-dialog-back {
+  position: fixed; inset: 0; z-index: 1150; display: flex; align-items: center; justify-content: center; padding: 12px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.pt-dialog {
+  width: min(480px, 94vw); max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px; background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 0 28px var(--glow);
+}
+.pt-dlg-title { margin: 0; font-size: 16px; color: var(--text); }
+.pt-dlg-status { font-size: 13px; margin: 0; color: var(--text); }
+.pt-plan {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px;
+  border: 1px solid var(--accent); background: var(--panel2);
+}
+.pt-plan-files { margin: 0; padding-left: 18px; font-size: 12px; }
+.pt-plan-pre {
+  margin: 0; max-height: 160px; overflow: auto; white-space: pre-wrap; font-size: 11px;
+  padding: 6px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+}
+.pt-link {
+  background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--accent);
+  text-decoration: underline; cursor: pointer;
+}
+
+/* ---- Hareket ve dar (portre) pencere ---- */
+@media (max-width: 700px) {
+  .pt-tab { padding: 4px 6px; }
+  .pt-row { flex-direction: column; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-tab, .pt-menu-item { transition: none; }
+}
+
+/* Kayıtlı kurallar (rule-presets-ui.js) */
+.rp-wrap { display: grid; gap: 6px; margin-bottom: 10px; }
+.rp { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--panel); }
+.rp-sum { cursor: pointer; font-weight: 600; font-size: 13px; }
+.rp-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.rp-search { flex: 1 1 140px; min-width: 110px; }
+.rp-box { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; display: grid; gap: 6px; margin: 6px 0; background: var(--panel2, var(--panel)); }
+.rp-field { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+.rp-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.rp-group { margin-top: 8px; }
+.rp-ghead { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 2px; }
+.rp-count { color: var(--muted); font-size: 12px; margin-right: auto; }
+.rp-rules { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.rp-rline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.rp-name { flex: 1 1 120px; text-align: left; background: transparent; border: 0; color: var(--text); font: inherit; cursor: pointer; padding: 2px 4px; }
+.rp-name:hover { color: var(--accent); }
+.rp-move { max-width: 90px; }
+.rp-prev { white-space: pre-wrap; max-height: 160px; overflow: auto; margin: 4px 0; padding: 6px 8px; border: 1px dashed var(--border); border-radius: 6px; font-size: 12px; color: var(--muted); }
+.rp-selbar { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 12.5px; }
+.rp-empty, .rp-note { color: var(--muted); font-size: 12.5px; margin: 4px 0; }
+.rp-msg { margin: 4px 0 0; font-size: 12.5px; color: var(--accent); }
+.rp-msg.is-bad, .rp-warn { color: #e66; }
+.rp-applied { margin: 0; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+.rp-askback { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.5); display: grid; place-items: center; }
+.rp-askbox { background: var(--panel2, var(--panel)); color: var(--text); border: 1px solid var(--accent); border-radius: 12px; padding: 14px 16px; width: min(460px, 92vw); display: grid; gap: 8px; }

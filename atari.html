@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'">
+  <title>Gece Otoyolu</title>
+  <link rel="stylesheet" href="atari.css">
+</head>
+<body>
+  <div class="tv" id="tv">
+    <div class="tv-top" id="tvTop" aria-hidden="true"><span class="tv-grill"></span></div>
+    <div class="screen" id="screen">
+      <canvas id="game" width="160" height="120" role="img" aria-label="Gece otoyolu oyun ekranı"></canvas>
+      <div class="scan" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <dl class="hud" id="hud" aria-label="Oyun göstergesi" hidden>
+        <div class="hud-c"><dt>SKOR</dt><dd id="hudScore">0</dd></div>
+        <div class="hud-c hud-m"><dt>HIZ</dt><dd><span id="hudSpeed">0</span><small>KM/SA</small></dd></div>
+        <div class="hud-c hud-r"><dt>KOMBO</dt><dd id="hudCombo">x1</dd></div>
+      </dl>
+
+      <div class="panel" id="vTitle" role="menu" aria-label="Ana menü" hidden>
+        <h1 class="title"><span>GECE</span> <span>OTOYOLU</span></h1>
+        <p class="best" id="bestLine"></p>
+        <button type="button" role="menuitem" class="mi" data-act="start">BAŞLA</button>
+        <button type="button" role="menuitem" class="mi" data-act="scores">SKOR TABLOSU</button>
+        <button type="button" role="menuitem" class="mi" data-act="quit">ÇIKIŞ</button>
+        <p class="hint">Yukarı/Aşağı seç · Enter onayla</p>
+      </div>
+
+      <div class="panel" id="vOver" role="menu" aria-label="Oyun sonu" hidden>
+        <h2 class="head">OYUN BİTTİ</h2>
+        <p class="big" id="overScore"></p>
+        <p class="status" id="overStatus" role="status"></p>
+        <button type="button" role="menuitem" class="mi" data-act="start">BAŞLA</button>
+        <button type="button" role="menuitem" class="mi" data-act="scores">SKOR TABLOSU</button>
+        <button type="button" role="menuitem" class="mi" data-act="quit">ÇIKIŞ</button>
+      </div>
+
+      <div class="panel" id="vConsent" role="group" aria-labelledby="consentText" hidden>
+        <p class="text" id="consentText">Takma adın ve skorun herkese açık skor tablosunda görünecek. Paylaşılsın mı?</p>
+        <div class="namebox" id="nameBox">
+          <label class="label" for="nameIn">Takma ad (2-20 karakter)</label>
+          <input id="nameIn" class="nameIn" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="err" id="consentErr" role="alert"></p>
+        <div class="row">
+          <button type="button" class="mi" data-act="yes">Evet</button>
+          <button type="button" class="mi" data-act="no">Hayır</button>
+        </div>
+      </div>
+
+      <div class="panel" id="vScores" role="group" aria-label="Skor tablosu" hidden>
+        <h2 class="head">SKOR TABLOSU</h2>
+        <p class="status" id="scoreSrc"></p>
+        <div class="cols" aria-hidden="true"><span class="col-rank">SIRA</span><span class="col-name">AD</span><span class="col-fp">KOD</span><span class="col-score">SKOR</span><span class="col-date">TARİH</span></div>
+        <ol class="list" id="scoreList" tabindex="0"></ol>
+        <div class="card">
+          <p class="status" id="scoreMe"></p>
+          <p class="hint">Yukarı/Aşağı kaydır · ESC geri</p>
+        </div>
+        <button type="button" class="mi" data-act="back">GERİ</button>
+      </div>
+
+      <div class="pause" id="pauseHint" role="status" hidden></div>
+    </div>
+    <div class="tv-bottom" aria-hidden="true">
+      <span class="knob"></span>
+      <span class="knob knob-b"></span>
+      <span class="led" id="led"></span>
+    </div>
+  </div>
+
+  <script src="atari-game-utils.js"></script>
+  <script src="atari-art.js"></script>
+  <script src="atari.js"></script>
+</body>
+</html>

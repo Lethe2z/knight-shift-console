@@ -1,0 +1,632 @@
+/* Gece otoyolu penceresi: 560x470, saydam zemin, ortada piksel TV kasası (540x440). */
+[hidden] { display: none !important; }
+
+/* Özgün piksel yazı tipi (üretici: araclar/atari-font.py). em = 8 piksel: 24px'te 1 font pikseli = 3 px = 1 oyun pikseli; başlık 48px (iki kat). */
+@font-face {
+  font-family: "DC Atari Pixel";
+  src: url("atari-pixel.ttf") format("truetype");
+  font-display: block;
+}
+
+/* 3x5 mikro yüz: küçük metinler de 24px'te, yani 1 font pikseli = 1 oyun pikseli (3 px). */
+@font-face {
+  font-family: "DC Atari Micro";
+  src: url("atari-micro.ttf") format("truetype");
+  font-display: block;
+}
+
+html, body {
+  margin: 0;
+  width: 560px;
+  height: 470px;
+  background: transparent;
+  overflow: hidden;
+  font-family: "DC Atari Pixel", "Courier New", Consolas, monospace;
+  -webkit-font-smoothing: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Kasa da oyun pikselinde (3 px) çizilir: basamaklı köşe, düz ton bantları, bulanıksız sert gölge. */
+body::before,
+.tv::before,
+.tv::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(0 21px, 3px 21px, 3px 12px, 6px 12px, 6px 9px, 9px 9px, 9px 6px, 12px 6px, 12px 3px, 21px 3px, 21px 0, calc(100% - 21px) 0, calc(100% - 21px) 3px, calc(100% - 12px) 3px, calc(100% - 12px) 6px, calc(100% - 9px) 6px, calc(100% - 9px) 9px, calc(100% - 6px) 9px, calc(100% - 6px) 12px, calc(100% - 3px) 12px, calc(100% - 3px) 21px, 100% 21px, 100% calc(100% - 21px), calc(100% - 3px) calc(100% - 21px), calc(100% - 3px) calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 9px), calc(100% - 9px) calc(100% - 9px), calc(100% - 9px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) calc(100% - 3px), calc(100% - 21px) calc(100% - 3px), calc(100% - 21px) 100%, 21px 100%, 21px calc(100% - 3px), 12px calc(100% - 3px), 12px calc(100% - 6px), 9px calc(100% - 6px), 9px calc(100% - 9px), 6px calc(100% - 9px), 6px calc(100% - 12px), 3px calc(100% - 12px), 3px calc(100% - 21px), 0 calc(100% - 21px));
+}
+
+body::before {
+  left: 16px;
+  top: 21px;
+  width: 540px;
+  height: 440px;
+  background: rgba(8, 6, 20, 0.42);
+}
+
+.tv {
+  position: relative;
+  width: 540px;
+  height: 440px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: #4f4638;
+  clip-path: polygon(0 21px, 3px 21px, 3px 12px, 6px 12px, 6px 9px, 9px 9px, 9px 6px, 12px 6px, 12px 3px, 21px 3px, 21px 0, calc(100% - 21px) 0, calc(100% - 21px) 3px, calc(100% - 12px) 3px, calc(100% - 12px) 6px, calc(100% - 9px) 6px, calc(100% - 9px) 9px, calc(100% - 6px) 9px, calc(100% - 6px) 12px, calc(100% - 3px) 12px, calc(100% - 3px) 21px, 100% 21px, 100% calc(100% - 21px), calc(100% - 3px) calc(100% - 21px), calc(100% - 3px) calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 9px), calc(100% - 9px) calc(100% - 9px), calc(100% - 9px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) calc(100% - 3px), calc(100% - 21px) calc(100% - 3px), calc(100% - 21px) 100%, 21px 100%, 21px calc(100% - 3px), 12px calc(100% - 3px), 12px calc(100% - 6px), 9px calc(100% - 6px), 9px calc(100% - 9px), 6px calc(100% - 9px), 6px calc(100% - 12px), 3px calc(100% - 12px), 3px calc(100% - 21px), 0 calc(100% - 21px));
+}
+
+/* Gövde: koyu dış kenarın 3 px içinde beş düz ton */
+.tv::before {
+  inset: 3px;
+  background: linear-gradient(180deg, #e0d3b2 0 3px, #c6b896 3px 27px, #b3a583 27px 303px, #a09271 303px 393px, #887b5e 393px 428px, #6b604a 428px 100%);
+}
+
+/* Ekran yuvası: içe göçük koyu çerçeve; altta ince ışık */
+.tv::after {
+  left: 24px;
+  top: 24px;
+  width: 492px;
+  height: 372px;
+  background: linear-gradient(180deg, #2c2638 0 3px, #15121f 3px 366px, #d3c6a4 366px 100%);
+}
+
+.tv > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Üst kasa şeridi: sürükleme bölgesi, içinde havalandırma ızgarası. */
+.tv-top {
+  height: 24px;
+  flex: 0 0 24px;
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tv-grill {
+  display: block;
+  width: 180px;
+  height: 6px;
+  margin-top: 3px;
+  background: repeating-linear-gradient(90deg, #4f4638 0 3px, transparent 3px 6px);
+}
+
+/* Ekran: 480x360 (ölçek 3x). Tıklamalar ekrana gider; sürükleme yok. */
+.screen {
+  flex: 0 0 360px;
+  width: 480px;
+  height: 360px;
+  margin: 6px auto;
+  overflow: hidden;
+  /* Tüp camı: köşeler oyun pikseli (3px) basamaklı; yumuşak yuvarlak kenar yok. */
+  clip-path: polygon(0 12px, 3px 12px, 3px 6px, 6px 6px, 6px 3px, 12px 3px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 3px, calc(100% - 6px) 3px, calc(100% - 6px) 6px, calc(100% - 3px) 6px, calc(100% - 3px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 3px) calc(100% - 12px), calc(100% - 3px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 3px), calc(100% - 12px) calc(100% - 3px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 3px), 6px calc(100% - 3px), 6px calc(100% - 6px), 3px calc(100% - 6px), 3px calc(100% - 12px), 0 calc(100% - 12px));
+  background: #05060c;
+  -webkit-app-region: no-drag;
+}
+
+#game {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #05060c;
+}
+
+.scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 3px);
+  z-index: 5;   /* cam en üstte: tarama çizgisi oyun ve menüde aynı */
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 64%, rgba(0, 0, 0, 0.3) 100%);
+  box-shadow: inset 0 0 0 3px rgba(4, 5, 20, 0.55), inset 0 0 0 6px rgba(4, 5, 20, 0.22);
+  z-index: 1;
+}
+
+/* TÜM metin 24px (başlık 48px), tüm ölçüler 3'ün katı: arayüz tuvalle aynı 3 px ızgarada, "mixel" yok. */
+.hud dt,
+.hud small,
+.best,
+.status,
+.hint,
+.err,
+.text,
+.label,
+.cols,
+.list,
+.pause {
+  font-family: "DC Atari Micro", "DC Atari Pixel", "Courier New", monospace;
+  font-size: 24px;
+  font-weight: normal;
+  letter-spacing: 0;
+}
+
+/* Oyun içi gösterge: 22 oyun pikseli üst şerit. Yazı 3..51 px, yazı gölgesi en fazla 54 px; ayırıcı çizgi 60..63 px'de
+   (yazıların altında 6 px boşluk). Ay bu şeridin altında kalır (bkz. atari-art.js moon.y). */
+.hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 3px 21px 0;
+  height: 66px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  /* Opak lacivert bantlar: bina çatıları ve antenler yazıların arkasına taşmaz. */
+  background: linear-gradient(180deg, #05061c 0 24px, #070a26 24px 45px, #0a0f34 45px 60px, #46619f 60px 63px, rgba(5, 6, 28, 0.5) 63px 66px);
+}
+
+.hud-c {
+  width: 144px;
+}
+
+.hud-m {
+  text-align: center;
+}
+
+.hud-r {
+  text-align: right;
+}
+
+.hud dt {
+  line-height: 24px;
+  color: #ff8ae2;
+}
+
+.hud dd {
+  margin: 0;
+  font-size: 24px;
+  line-height: 24px;
+  color: #6ff8ff;
+  text-shadow: 3px 3px 0 #1a1050;
+  white-space: nowrap;
+}
+
+/* Hız sağa yaslı üç hane: 99 -> 100 geçişinde birim ve sayı yerinden oynamaz. */
+#hudSpeed {
+  display: inline-block;
+  width: 54px;
+  text-align: right;
+}
+
+.hud small {
+  margin-left: 6px;
+  color: #b9d2ff;
+}
+
+.hud .hot {
+  color: #ffd58a;
+  text-shadow: 3px 3px 0 #b0207e;
+}
+
+/* Menü paneli: düz laciverte yıkama YOK; şehir silueti ve ufuk tonu arkada görünür.
+   Dikdörtgen çerçeve YOK; okunurluk metin şeritleriyle sağlanır. */
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  padding: 6px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(180deg, rgba(5, 6, 28, 0.6) 0 60px, rgba(5, 6, 28, 0.36) 60px 84px, rgba(5, 6, 28, 0) 84px 100%);
+  color: #e8f4ff;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+.title {
+  margin: 0;
+  font-size: 48px;
+  line-height: 48px;
+  font-weight: normal;
+  word-spacing: -6px;
+  color: #6ff8ff;
+  text-shadow: 3px 3px 0 #ff3fc4, 6px 6px 0 #2a1060;
+  white-space: nowrap;
+}
+
+.head {
+  margin: 0;
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: normal;
+  letter-spacing: 3px;
+  color: #6ff8ff;
+  text-shadow: 3px 3px 0 #ff3fc4;
+}
+
+.big {
+  margin: 0;
+  padding: 3px 12px 0;
+  min-height: 27px;
+  font-size: 24px;
+  line-height: 27px;
+  color: #ffffff;
+  text-align: center;
+  background: rgba(5, 6, 28, 0.78);
+}
+
+/* Metin şeritleri: koyu yarı saydam zemin; yıldız ve pencereler harflerin içinden geçmez. */
+.best,
+.status,
+.hint {
+  margin: 0;
+  padding: 0 12px;
+  min-height: 24px;
+  line-height: 24px;
+  color: #cfe0ff;
+  text-align: center;
+  white-space: nowrap;
+  background: rgba(5, 6, 28, 0.78);
+}
+
+.best {
+  color: #ffd58a;
+}
+
+/* Menü ipucu: ekranın alt kenarında tam genişlik şerit. Oyuncu arabası 273..324 px arasındadır; şerit 336'da başlar,
+   tavana ve tekerleklere binmez. */
+#vTitle > .hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #05061c;   /* opak: yol çizgisi ve şerit dikmeleri yazının içinden geçmez */
+}
+
+.best:empty,
+.status:empty {
+  visibility: hidden;
+}
+
+.text {
+  margin: 0;
+  padding: 6px 12px;
+  width: 432px;
+  box-sizing: border-box;
+  line-height: 30px;
+  text-align: center;
+  color: #e8f4ff;
+  background: rgba(5, 6, 28, 0.84);
+}
+
+.err {
+  margin: 0;
+  min-height: 24px;
+  line-height: 24px;
+  color: #ffb0b8;
+  text-align: center;
+  background: rgba(5, 6, 28, 0.78);
+}
+
+.err:empty {
+  visibility: hidden;
+}
+
+/* En iyi skor: yazının çevresinde 3 px (bir oyun pikseli) nefes payı. */
+#vTitle > .best {
+  margin-top: 3px;
+  padding: 3px 15px;
+}
+
+/* Ana menü düğmeleri: ince, dar ve hafif saydam. İlk düğme 147 px'te başlar: ufuk (132 px), kaçış noktası ve silüet açık kalır;
+   son düğme 276 px'te, arabanın (285 px) üstünde biter. Alt bevel yok: Ç/Ş kuyruğuna 3 px kalır. */
+#vTitle > .mi {
+  width: 222px;
+  height: 36px;
+  padding: 0;
+  line-height: 36px;
+  background: rgba(20, 28, 82, 0.78);
+  box-shadow: 0 -3px 0 #5f82ee, 0 3px 0 #5f82ee, -3px 0 0 #5f82ee, 3px 0 0 #5f82ee, inset 0 3px 0 #26348a;
+}
+
+#vTitle > .mi:hover {
+  background: rgba(34, 48, 124, 0.86);
+}
+
+#vTitle > .mi.sel,
+#vTitle > .mi:focus-visible {
+  background: rgba(20, 82, 126, 0.84);
+  box-shadow: 0 -3px 0 #6ff8ff, 0 3px 0 #6ff8ff, -3px 0 0 #6ff8ff, 3px 0 0 #6ff8ff, inset 0 3px 0 #2f8fc0;
+}
+
+#vTitle > .mi:first-of-type {
+  margin-top: 54px;
+}
+
+/* Oyun sonu: düğmeler arabanın üstünde biter; araba açık kalır. */
+#vOver > .mi:first-of-type {
+  margin-top: 6px;
+}
+
+.label {
+  line-height: 24px;
+  color: #cfe0ff;
+}
+
+.namebox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 12px 9px;
+  background: rgba(5, 6, 28, 0.84);
+}
+
+.nameIn {
+  width: 384px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  background: #05081a;
+  color: #ffffff;
+  border: 3px solid #5f82ee;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 24px;
+}
+
+.nameIn:focus-visible {
+  outline: none;
+  border-color: #6ff8ff;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+/* Düğme: ana menü dışında her ekranda aynı genişlik. Kenar katmanlı box-shadow: 3 px dış kenar (köşeler bir oyun pikseli
+   basamaklı), içte 3 px üst/sol ışık ve alt/sağ gölge bevel. Büyük harf gövdesi dikeyde ortada; üstte İ noktası,
+   altta Ç/Ş kuyruğu bevelden en az 3 px uzak kalır. */
+.mi {
+  width: 246px;
+  height: 45px;
+  margin: 3px;
+  flex: none;
+  box-sizing: border-box;
+  padding: 3px 0 0;
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 42px;
+  letter-spacing: 0;
+  color: #d6e4ff;
+  background: #141c52;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 -3px 0 #5f82ee, 0 3px 0 #5f82ee, -3px 0 0 #5f82ee, 3px 0 0 #5f82ee, inset 3px 3px 0 #26348a, inset -3px -3px 0 #0b1036;
+  cursor: pointer;
+}
+
+.row .mi {
+  width: 117px;
+}
+
+.mi:hover {
+  background: #22307c;
+}
+
+/* Odak: kenar camgöbeğine döner, zemin aydınlanır (dış çizgi yerine aynı basamaklı kenar). */
+.mi.sel,
+.mi:focus-visible {
+  outline: none;
+  background: #14527e;
+  color: #ffffff;
+  box-shadow: 0 -3px 0 #6ff8ff, 0 3px 0 #6ff8ff, -3px 0 0 #6ff8ff, 3px 0 0 #6ff8ff, inset 3px 3px 0 #2f8fc0, inset -3px -3px 0 #0a3560;
+  text-shadow: 3px 3px 0 #0a1c4a;
+}
+
+.list:focus-visible {
+  outline: none;
+  border-color: #6ff8ff;
+}
+
+/* Skor listesi: satır 24px (3x5 harf + Türkçe işaret payı); görünür alan TAM 6 satır (144px = 150 - 2*3 kenar;
+   dikey dolgu YOK, kaydırma alanı satır katı kalır; son satır yarım görünmez).
+   Sütunlar: 48+132+48+78+84 + 4 boşluk*6 = 414px; 444 - 2*3 kenar - 2*6 dolgu - 9 çubuk = 417px. */
+.list {
+  width: 444px;
+  height: 150px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-padding: 0;
+  list-style: none;
+  border: 3px solid #5f82ee;
+  background: #080b2c;
+  line-height: 24px;
+}
+
+.list::-webkit-scrollbar {
+  width: 9px;
+}
+
+.list::-webkit-scrollbar-track {
+  background: #141c52;
+}
+
+.list::-webkit-scrollbar-thumb {
+  background: #4df3ff;
+  border-radius: 0;
+}
+
+.list li {
+  display: flex;
+  gap: 6px;
+  height: 24px;
+  white-space: nowrap;
+  color: #dce8ff;
+  scroll-snap-align: start;
+}
+
+.list li:nth-child(even) {
+  background: #121846;
+}
+
+.list li .col-score {
+  color: #6ff8ff;
+}
+
+.list li .col-fp,
+.list li .col-date {
+  color: #9fb4e8;
+}
+
+.list li.me,
+.list li.me span {
+  color: #ffd58a;
+}
+
+.list li.me {
+  background: #4a1660;
+}
+
+.list li span {
+  flex: none;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-rank { width: 48px; }
+.col-name { width: 132px; }
+.col-fp { width: 48px; }
+.col-score { width: 78px; text-align: right; }
+.col-date { width: 84px; text-align: left; }   /* SKOR ile TARİH arasi: gap 6 px (2 oyun pikseli) */
+
+/* Sütun başlıkları: liste ile aynı sütun genişlikleri, dolgusu ve boşluğu; listeyle tek blok. */
+.cols {
+  display: flex;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  line-height: 24px;
+  color: #ff9ae4;
+  background: #221c66;
+}
+
+.cols span {
+  flex: none;
+}
+
+/* Skor tablosu paneli: künye, başlık satırı ve liste bitişik tek tablo; altında tek kart ve GERİ. */
+#vScores {
+  gap: 0;
+  padding-top: 3px;
+}
+
+#vScores > *:not(.mi) {
+  width: 444px;
+  box-sizing: border-box;
+}
+
+#vScores .head {
+  text-align: center;
+}
+
+#vScores #scoreSrc {
+  padding: 0 9px;
+  text-align: left;
+  background: #141c52;
+}
+
+/* "Sen" satırı ve ipucu TEK kartta: düğmelerle aynı basamaklı 3 px kenar. */
+.card {
+  margin: 9px 0 0;
+  background: #0c1040;
+  box-shadow: 0 -3px 0 #5f82ee, 0 3px 0 #5f82ee, inset 3px 0 0 #5f82ee, inset -3px 0 0 #5f82ee;
+}
+
+.card .status,
+.card .hint {
+  background: none;
+}
+
+#vScores #scoreMe {
+  color: #ffd58a;
+}
+
+#vScores > .mi {
+  margin-top: 9px;
+}
+
+.pause {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 165px;
+  z-index: 4;
+  padding: 6px 12px;
+  line-height: 24px;
+  text-align: center;
+  color: #ffd58a;
+  background: rgba(5, 6, 28, 0.88);
+}
+
+/* Alt kasa: iki düğme ve LED; hepsi 3 px basamaklı, sürüklenmez. */
+.tv-bottom {
+  flex: 0 0 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-right: 36px;
+  box-sizing: border-box;
+  -webkit-app-region: no-drag;
+}
+
+/* Kadran: kare gövde + dört yanda 3 px çıkıntı = basamaklı daire; işaret çizgisi düz ton. */
+.knob {
+  width: 12px;
+  height: 12px;
+  margin: 3px;
+  background: linear-gradient(90deg, transparent 0 6px, #cfc6e0 6px 9px, transparent 9px 100%) 0 0 / 100% 6px no-repeat, #4a4458;
+  box-shadow: 0 -3px 0 #5e5870, 0 3px 0 #25202e, -3px 0 0 #5e5870, 3px 0 0 #25202e;
+}
+
+.knob-b {
+  width: 21px;
+  height: 6px;
+  background: #4a4458;
+}
+
+.led {
+  width: 6px;
+  height: 6px;
+  margin: 3px;
+  background: #3a3a48;
+  box-shadow: 0 -3px 0 #2a2632, 0 3px 0 #2a2632, -3px 0 0 #2a2632, 3px 0 0 #2a2632;
+}
+
+.led.on {
+  background: #eaffff;
+  box-shadow: 0 -3px 0 #4df3ff, 0 3px 0 #4df3ff, -3px 0 0 #4df3ff, 3px 0 0 #4df3ff;
+}

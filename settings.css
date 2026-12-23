@@ -1,0 +1,267 @@
+/* Ayarlar penceresi (modal) ve İkinci Beyin bölümü.
+   Renkler yalnız CSS değişkenleriyle (--bg, --panel, --panel2, --border, --text, --muted, --accent, --accent2, --on-accent, --glow). */
+
+/* ==== Modal ==== */
+.settings-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.settings-modal[hidden],
+.settings-modal [hidden] { display: none !important; }
+
+.settings-panel {
+  width: min(640px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 0 28px var(--glow);
+  overflow: hidden;
+}
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.settings-title { margin: 0; font-size: 18px; color: var(--text); }
+.settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+}
+.settings-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+.settings-sec-t { margin: 0 0 6px; font-size: 15px; color: var(--accent2); }
+
+.settings-modal button:focus-visible,
+.settings-modal summary:focus-visible,
+.settings-modal input:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+/* ==== Satırlar ==== */
+.beyin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.beyin-top { position: relative; }
+.beyin-label { color: var(--muted); font-size: 13px; min-width: 110px; }
+.beyin-dir {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+  word-break: break-all;
+}
+.beyin-path {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+/* ==== Anahtar (role=switch) ==== */
+.beyin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px 4px 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.beyin-switch:hover { border-color: var(--accent); box-shadow: 0 0 12px var(--glow); }
+.beyin-track {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  transition: background 150ms;
+}
+.beyin-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 150ms;
+}
+.beyin-switch.on .beyin-track {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-color: transparent;
+}
+.beyin-switch.on .beyin-knob { transform: translateX(18px); }
+
+/* ==== Yardım balonu ==== */
+.beyin-help-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.beyin-balloon {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 0 14px var(--glow);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.beyin-balloon p { margin: 0; }
+
+/* ==== Çalışma klasörü önerisi ==== */
+.beyin-suggest {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  background: var(--panel2);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+.beyin-suggest-t { font-size: 12px; color: var(--muted); }
+.beyin-suggest-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ==== Mod seçimi ==== */
+.beyin-modes {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.beyin-modes legend { padding: 0 6px; color: var(--muted); font-size: 12px; }
+.beyin-radio {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: start;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.beyin-radio:hover { border-color: var(--border); }
+.beyin-radio:has(input:checked) { border-color: var(--accent); background: var(--panel2); }
+.beyin-radio input { accent-color: var(--accent); margin-top: 3px; }
+.beyin-radio-t { font-weight: 600; }
+.beyin-radio-s { grid-column: 2; color: var(--muted); font-size: 12px; }
+.beyin-mode-tokens {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: var(--panel2);
+  border-left: 3px solid var(--accent2);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+/* ==== Durum, kurulum ==== */
+.beyin-status { margin: 6px 0; color: var(--muted); font-size: 13px; }
+.beyin-install {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+.beyin-plan { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.beyin-plan:focus { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.beyin-plan-item { display: grid; gap: 2px; }
+.beyin-plan-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; cursor: pointer; }
+.beyin-plan-path { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+.beyin-plan-act {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.beyin-act-conflict { color: var(--accent2); border-color: var(--accent2); }
+.beyin-act-create,
+.beyin-act-append,
+.beyin-act-update { color: var(--accent); border-color: var(--accent); }
+.beyin-plan-note { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.beyin-preview summary { margin-top: 4px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.beyin-pre {
+  max-height: 240px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 8px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.beyin-warn { margin: 8px 0; color: var(--muted); font-size: 12px; }
+.beyin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.beyin-result { min-height: 1em; margin: 6px 0 0; color: var(--text); font-size: 13px; }
+.beyin-msg { margin: 6px 0; color: var(--accent2); font-size: 13px; font-weight: 600; }
+
+/* ==== Bilgi bölümü ==== */
+.beyin-info { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+.beyin-info summary { color: var(--accent2); font-weight: 600; cursor: pointer; }
+.beyin-info-block h4 { margin: 10px 0 4px; color: var(--accent); font-size: 13px; }
+.beyin-info ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 13px; line-height: 1.55; }
+
+/* ==== Dar ve dikey ekran ==== */
+@media (max-width: 480px) {
+  .beyin-label { min-width: 0; width: 100%; }
+  .beyin-balloon { max-width: none; }
+}
+
+/* ==== Hareket azaltma ==== */
+@media (prefers-reduced-motion: reduce) {
+  .beyin-switch,
+  .beyin-track,
+  .beyin-knob { transition: none; }
+}

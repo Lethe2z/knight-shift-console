@@ -1,0 +1,501 @@
+/* Sohbet paneli (chat-ui.js ile birlikte).
+ * Yalnız tema değişkenleri kullanılır (--panel, --panel2, --border, --text, --muted,
+ * --accent, --accent2, --on-accent, --glow); sabit renk yok. Hata/uyarı rengi color-mix ile.
+ */
+
+/* ---------- Konsol gövdesi: panel yanda (geniş) ya da altta (dikey) ---------- */
+#consoleBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+#split {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- Panel kabuğu ---------- */
+.chat-panel {
+  --cp-w: clamp(300px, 28vw, 420px);
+  flex: none;
+  position: relative;
+  width: var(--cp-w);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 96%, transparent), var(--panel));
+  border-left: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  transition: width .25s ease, height .25s ease, opacity .25s ease, border-width .25s ease;
+}
+.chat-panel[hidden] { display: none; }
+.chat-panel.opening { width: 0; opacity: 0; border-left-width: 0; }
+.chat-panel:focus-visible { outline: none; }
+.chat-panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Dikey monitör: panel alta açılır */
+@media (orientation: portrait) {
+  #consoleBody { flex-direction: column; }
+  .chat-panel {
+    --cp-h: clamp(260px, 38vh, 520px);
+    width: auto;
+    height: var(--cp-h);
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .chat-panel.opening { width: auto; height: 0; opacity: 0; border-top-width: 0; }
+}
+
+/* Sohbet düğmesi: açıkken hafif parıltı, okunmamış rozeti */
+#chatBtn[aria-expanded="true"] { box-shadow: 0 0 12px var(--glow); }
+#chatBtn .chat-badge { margin-left: 6px; }
+
+.chat-badge,
+.chat-tbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--accent2);
+  color: var(--on-accent);
+}
+.chat-badge[hidden] { display: none; }
+
+/* ---------- Üst çubuk ---------- */
+.chat-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel2);
+}
+.chat-title { font-weight: 700; letter-spacing: .3px; }
+.chat-conninfo {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-gmute {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* ---------- Ekranlar ---------- */
+.chat-screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  overflow-y: auto;
+}
+.chat-screen[hidden] { display: none; }
+.chat-talkscr { padding: 0; gap: 0; overflow: hidden; }
+
+.chat-h {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: .4px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.chat-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel2);
+}
+.chat-field,
+.chat-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.chat-kv .chat-row { min-width: 0; }
+.chat-flabel { font-size: 11px; color: var(--muted); }
+.chat-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.chat-check { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.chat-hint { font-size: 11px; line-height: 1.4; color: var(--muted); }
+.chat-status { min-height: 1.2em; font-size: 12px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.chat-warn { font-size: 12px; line-height: 1.4; color: color-mix(in srgb, var(--accent) 70%, var(--text)); }
+.chat-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text);
+  word-break: break-all;
+  min-width: 0;
+}
+.chat-srvinfo { display: flex; flex-direction: column; gap: 8px; }
+.chat-srvinfo[hidden] { display: none; }
+.chat-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+  border-radius: 8px;
+  background: var(--panel);
+}
+.chat-confirm[hidden] { display: none; }
+.chat-ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chat-li { min-width: 0; }
+
+/* Metin girişleri (panel içi) */
+.chat-panel input[type="text"],
+.chat-panel input[type="password"] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.chat-panel input[readonly] { opacity: .9; }
+.chat-pwrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.chat-pwrow input { flex: 1 1 auto; }
+.chat-pwrow .btn { flex: none; }
+
+/* Gizlilik notu: her zaman görünür */
+.chat-note {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  background: var(--panel2);
+}
+
+/* ---------- Sohbet ekranı ---------- */
+.chat-tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+.chat-tabwrap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel2);
+}
+.chat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chat-tab[aria-selected="true"] {
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.chat-tabx {
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.chat-tabx:hover { color: var(--text); }
+
+.chat-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+}
+.chat-users {
+  flex: 0 0 118px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+.chat-users-head { font-size: 11px; color: var(--muted); }
+.chat-user { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
+.chat-user .chat-addf { flex: 1 1 100%; justify-content: center; font-size: 11px; }
+.chat-user .chat-addf.chat-hint { text-align: left; padding: 0 4px; }
+.chat-uname {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chat-user.me .chat-uname { color: var(--accent); font-weight: 700; cursor: default; }
+.chat-user .btn.icon { padding: 2px 4px; min-width: 0; }
+
+/* Dar panel (ya da dikey ekran): kişi listesi üst yatay şerit */
+.chat-panel:not(.chat-wide) .chat-body { flex-direction: column; }
+.chat-panel:not(.chat-wide) .chat-users {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-right: 0;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+.chat-panel:not(.chat-wide) .chat-users-head { flex: none; white-space: nowrap; }
+.chat-panel:not(.chat-wide) .chat-ul { flex-direction: row; flex: none; }
+.chat-panel:not(.chat-wide) .chat-user { flex: none; }
+.chat-panel:not(.chat-wide) .chat-uname { max-width: 120px; }
+
+.chat-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.chat-pmbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.chat-pmbar[hidden] { display: none; }
+.chat-pmpeer {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+.chat-empty { margin: auto; color: var(--muted); font-size: 12px; text-align: center; }
+.chat-line {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+}
+.chat-line.sys,
+.chat-line.nudge,
+.chat-line.err {
+  grid-template-columns: auto minmax(0, 1fr);
+  font-style: italic;
+  color: var(--muted);
+}
+.chat-line.nudge { color: var(--accent2); }
+.chat-line.err { color: color-mix(in srgb, var(--accent) 70%, var(--text)); }
+.chat-t { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chat-n {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--accent2);
+}
+.chat-line.me .chat-n { color: var(--accent); }
+.chat-x { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.chat-composer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+.chat-composer input { flex: 1 1 140px; }
+.chat-count { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- Bağlantı: sohbeti aç, tünel onay penceresi, gelişmiş ---------- */
+.chat-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+.chat-modal[hidden] { display: none; }
+.chat-modalcard {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+  border-radius: 10px;
+  background: var(--panel2);
+  box-shadow: 0 0 12px var(--glow);
+}
+.chat-dtitle { margin: 0; font-size: 14px; font-weight: 700; }
+.chat-progress {
+  height: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.chat-progress[hidden] { display: none; }
+.chat-pfill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width .2s linear;
+}
+.chat-adv {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel2);
+}
+.chat-advsum { padding: 8px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.chat-advsum:hover { color: var(--text); }
+.chat-adv > .chat-sec { border: 0; border-radius: 0; background: transparent; padding: 0 10px 10px; }
+
+/* ---------- Arkadaşlar (sohbet ekranı, sekmelerin altında) ---------- */
+.chat-friendswrap {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.chat-frsum { padding: 6px 8px; font-size: 12px; color: var(--text); cursor: pointer; }
+.chat-friendsbody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(30vh, 180px);
+  overflow-y: auto;
+  padding: 2px 8px 8px;
+  scrollbar-width: thin;
+}
+.chat-fsub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.chat-fr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--panel2);
+  font-size: 12px;
+}
+.chat-frtxt { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+.chat-frname {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-uname.off { cursor: default; }
+.chat-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.chat-dot.on { background: var(--ok, var(--accent2)); }
+.chat-fnote { margin: 0; padding: 4px 8px 6px; font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+
+/* ---------- Titreşim: sallanma; azaltılmış hareket için çerçeve ---------- */
+body.dc-nudge { animation: dc-nudge-shake .6s linear; }
+@keyframes dc-nudge-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  10%, 30%, 50%, 70%, 90% { transform: translate3d(-5px, 0, 0); }
+  20%, 40%, 60%, 80% { transform: translate3d(5px, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel { transition: none !important; }
+  .chat-pfill { transition: none; }
+  body.dc-nudge {
+    animation: none;
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+}
+
+/* Durum noktaları için sabit yeşil (çevrimiçi göstergesi; temadan bağımsız anlam taşır) */
+:root { --ok: #35c46a; }
+.chat-fsub[hidden], .chat-ul[hidden] { display: none; }

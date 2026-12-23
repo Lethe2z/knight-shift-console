@@ -1,0 +1,17 @@
+# Lobi Worker ayarlari. Gizli degerler bu dosyaya YAZILMAZ; KURULUM.md'deki komutlarla secret olarak girilir:
+#   npx wrangler secret put ADMIN_PK     (yonetici genel anahtari; bos ya da yoksa yonetim kapali)
+#   npx wrangler secret put BAN_SALT     (opsiyonel; IP karmasi tuzu)
+# ADMIN_PK [vars] icine konmadi: wrangler deploy ayni adli bir var'i secret'in ustune yazabilir.
+
+name = "lobi"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "LOBI"
+class_name = "LobiRoom"
+
+# Ucretsiz katman SQLite tabanli Durable Object ister.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LobiRoom"]

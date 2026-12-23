@@ -1,0 +1,19 @@
+/* Tema arka plan bulanıklığı (bg-blur-utils.js). Yalnız <html class="bg-blur"> iken etkin; 0 iken bu kurallardan
+   hiçbiri eşleşmez ve filter eklenmez (CPU). Negatif inset: bulanıklık kenarlarda boşluk / soluk şerit bırakmasın.
+   Bu dosya tema CSS'lerinden SONRA yüklenir (aynı özgüllükte üstün olsun diye :root.bg-blur kullanılır). */
+:root.bg-blur body::before,
+:root.bg-blur body::after {
+  filter: blur(var(--bg-blur, 0px));
+  inset: calc(var(--bg-blur, 0px) * -1);
+}
+:root.bg-blur #fx {
+  filter: blur(var(--bg-blur, 0px));
+}
+:root.bg-blur canvas.theme-monster {
+  filter: blur(var(--bg-blur, 0px));
+}
+/* #aurora kendi 30px bulanıklığına (styles.css) ek olarak ayarı ekler: ayar 0 iken değişmez */
+:root.bg-blur #aurora {
+  filter: blur(calc(30px + var(--bg-blur, 0px)));
+}
+/* Ayarlar penceresi: kaydırıcı satırı (etiket, kaydırıcı, değer) */

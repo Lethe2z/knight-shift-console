@@ -1,0 +1,7 @@
+/* Oda radyosu çubuğu (Müzik sekmesi) */
+.radio-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 8px;
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.radio-bar[hidden] { display: none; }
+.radio-msg { flex: 1 1 200px; min-width: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.radio-ico { font-size: 16px; }
+body.radio-on .radio-bar { border-color: var(--accent); box-shadow: 0 0 10px var(--glow); }

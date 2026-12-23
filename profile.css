@@ -1,0 +1,68 @@
+/* Profil sekmesi (#view-profil). Tema değişkenleri: --accent, --text, --muted, --border, --panel, --panel2, --glow,
+   --on-accent. Sabit ölçek (canvas) profile-ui.js'te tam sayı hesaplanır; burada yalnızca yerleşim ve kenarlar var.
+   900px genişlikte ve dikey ekranda taşma olmaz (max-width / min-width:0 / wrap). */
+#view-profil.view { overflow: auto; }
+.profil-wrap {
+  display: flex; flex-direction: column; gap: 14px;
+  width: 100%; max-width: 900px; margin: 0 auto; padding: 16px; box-sizing: border-box;
+  min-width: 0; color: var(--text);
+}
+.profil-hero {
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  padding: 16px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--panel); box-shadow: 0 0 0 1px var(--glow) inset;
+  min-width: 0;
+}
+.profil-frame {
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px; border-radius: 16px; border: 2px solid var(--accent);
+  background: radial-gradient(ellipse at 50% 60%, var(--glow), transparent 70%), var(--panel2);
+  box-shadow: 0 0 18px var(--glow);
+  max-width: 100%; box-sizing: border-box;
+}
+.profil-canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; height: auto; }
+.profil-id { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.profil-name { margin: 0; font-size: 1.4em; overflow-wrap: anywhere; color: var(--text); }
+.profil-stats { display: flex; flex-direction: column; gap: 6px; }
+.profil-level { font-weight: 600; color: var(--accent); }
+.profil-xp {
+  height: 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--panel2); overflow: hidden;
+}
+.profil-xp-fill { height: 100%; width: 0; background: var(--accent); }
+.profil-xp-text, .profil-tokens { font-size: 0.9em; color: var(--muted); }
+
+.profil-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.profil-btn { min-height: 40px; padding: 8px 16px; font-size: 1em; }
+
+.profil-h { margin: 6px 0 0; font-size: 1.05em; color: var(--text); }
+.profil-grid {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+.profil-pose {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px; min-width: 0; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: var(--panel); color: var(--text); font: inherit;
+}
+.profil-pose:hover:not(:disabled) { border-color: var(--accent); }
+.profil-pose:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profil-pose.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; background: var(--panel2); }
+.profil-pose:disabled { cursor: not-allowed; opacity: 0.6; }
+.profil-pose-canvas { width: 128px; height: 112px; image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; height: auto; }
+.profil-pose-name { font-size: 0.9em; text-align: center; overflow-wrap: anywhere; }
+.profil-pose-lock { font-size: 0.8em; color: var(--muted); }
+
+.profil-look { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+.profil-lbl { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 200px; color: var(--muted); font-size: 0.9em; }
+.profil-sel {
+  min-width: 0; width: 100%; padding: 6px 8px; font: inherit; color: var(--text);
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+}
+.profil-msg { min-height: 1.2em; margin: 0; font-size: 0.9em; color: var(--muted); }
+.profil-msg.is-bad { color: var(--accent2, var(--accent)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .profil-pose:hover { transition: none; }
+}

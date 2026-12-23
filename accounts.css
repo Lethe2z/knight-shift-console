@@ -1,0 +1,100 @@
+/* Hesaplar penceresi ve kurulum yardımcısı.
+   Renkler yalnız CSS değişkenleriyle (--panel, --panel2, --border, --text, --muted, --accent, --accent2, --on-accent, --glow). */
+
+.acc-panel { width: min(900px, 94vw); }
+.acc-body { display: flex; flex-direction: column; gap: 10px; }
+.acc-intro, .acc-note, .acc-foot { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.acc-note.acc-bad { color: var(--text); font-weight: 600; }
+.acc-foot { font-size: 12px; }
+
+/* Kartlar: dar ekranda tek sütun, geniş ekranda üç sütun. */
+.acc-cards { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 900px) {
+  .acc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.acc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--panel2, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.acc-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.acc-name { margin: 0; font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+.acc-email { margin: 0; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+
+/* Rozet: renge ek olarak simge ve metin taşır. */
+.acc-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.acc-st-in { border-color: var(--accent2); }
+.acc-st-out { border-color: var(--accent); }
+.acc-st-missing { border-style: dashed; }
+.acc-st-unknown { color: var(--muted); }
+
+.acc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-foot-row { justify-content: flex-end; margin-top: 4px; }
+
+.acc-btn { max-width: 100%; white-space: normal; text-align: center; }
+.acc-btn.acc-primary {
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  border-color: var(--accent);
+}
+
+/* Çıkış onayı: uygulama içi, tarayıcı diyalogu yok. */
+.acc-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--panel2, var(--panel));
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+}
+.acc-confirm-text { margin: 0; font-size: 14px; color: var(--text); overflow-wrap: anywhere; }
+
+/* Kurulum komutu: tam metin, seçilebilir. */
+.acc-cmd {
+  margin: 0;
+  padding: 8px 10px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+}
+
+.acc-modal button:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+/* Dar ve kısa ekranlar: içerik kaydırılır, taşmaz. */
+@media (max-height: 560px) {
+  .acc-modal { padding: 6px; }
+  .acc-panel { max-height: 98vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-modal *,
+  .acc-modal *::before,
+  .acc-modal *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

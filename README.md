@@ -1,0 +1,428 @@
+<h1 align="center">⚔️ Knight Shift Console 🐔</h1>
+
+<p align="center"><b>Two AI coding agents, side by side, on the night shift.</b><br>
+Run any two of Claude Code, Gemini (Antigravity) and OpenAI Codex in one window,<br>while a pixel knight chases a chicken across 33 animated themes.</p>
+
+<p align="center">
+  <a href="https://github.com/Lethe2z/knight-shift-console/releases/latest"><b>⬇ Download for Windows</b></a> &nbsp;·&nbsp;
+  <a href="#-33-themes"><b>🎨 See the themes</b></a> &nbsp;·&nbsp;
+  <a href="README.tr.md"><b>🇹🇷 Türkçe</b></a>
+</p>
+
+<p align="center"><img src="docs/hero.webp" alt="Knight Shift Console cycling through eight of its themes" width="100%"></p>
+
+## Why
+
+Using two agent CLIs at once usually means two terminals and a lot of copy and paste. Here they share one window: send the same prompt to both, compare the answers, or hand one agent's reply to the other for review.
+
+It uses the CLIs you already have and the logins you already made. The app never asks for a password or an API key.
+
+## What is inside
+
+| | |
+|---|---|
+| ⚔️ **Two slots, three agents** | Claude Code, Gemini and Codex, any pair, even the same one twice. Each slot has its own folder, model and effort. |
+| 📣 **One prompt, both agents** | Send once to both, or pass a reply across with "review this", "criticise this" or "continue this". |
+| 🗂 **Sessions that stay** | Several sessions per slot. Close the app, come back later and carry on where you stopped. |
+| 🔐 **Permission prompts** | When an agent says it is not allowed to do something, a notification lets you grant it once or for good. |
+| 📊 **Quota view** | See how much of each agent's usage limit is left. |
+| 🧠 **Second Brain** | Optional shared Markdown notes that every agent can read, stored only in your project folder. |
+| 🌿 **Git tab** | Changed files, diffs, commits and pushes through your own `gh` login. |
+| 🎵 **Music** | YouTube links and local files on a pixel gramophone. |
+| 🌐 **Browser** | Tabs next to your agents. Camera, microphone and location are always refused. |
+| 💬 **Chat** | A small mIRC-style room you host yourself. Off until you turn it on. |
+| 🏆 **Levels** | Work earns XP. XP unlocks 60 outfits, furniture for your showroom and TV channels. All themes are free from level 1. |
+
+<p align="center"><img src="docs/showroom.webp" alt="The showroom: a pixel room with the knight, the chicken, a TV, a guitar and a telescope" width="600"><br>
+<sub>The showroom, furnished with things unlocked by levelling up</sub></p>
+
+## 🎨 33 themes
+
+<p align="center"><img src="docs/all-themes.webp" alt="All 33 themes" width="100%"></p>
+
+**Click a theme to open it.** Every picture is a real recording of the app: the console, the music tab and the browser.
+
+### Night & sky
+
+<details>
+<summary><b>Midnight Purple</b> <sub>(Gece Moru)</sub> · The default. A wizard's observatory after hours: telescope, bookshelves, purple neon.</summary>
+<br>
+<p align="center"><img src="docs/themes/gece-console.webp" alt="Midnight Purple: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/gece-music.webp" alt="Midnight Purple: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/gece-browser.webp" alt="Midnight Purple: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Moonlight</b> <sub>(Ay Işığı)</sub> · Calm silver blue above a sea of clouds.</summary>
+<br>
+<p align="center"><img src="docs/themes/ay-console.webp" alt="Moonlight: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/ay-music.webp" alt="Moonlight: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/ay-browser.webp" alt="Moonlight: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Celestial</b> <sub>(Semavi)</sub> · A golden halo in the night sky.</summary>
+<br>
+<p align="center"><img src="docs/themes/semavi-console.webp" alt="Celestial: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/semavi-music.webp" alt="Celestial: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/semavi-browser.webp" alt="Celestial: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Cosmic</b> <sub>(Kozmik)</sub> · Stardust, crystals and ringed planets.</summary>
+<br>
+<p align="center"><img src="docs/themes/kozmik-console.webp" alt="Cosmic: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/kozmik-music.webp" alt="Cosmic: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/kozmik-browser.webp" alt="Cosmic: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Northern Lights</b> <sub>(Kutup Işığı)</sub> · A drifting aurora, red cabins and a longship.</summary>
+<br>
+<p align="center"><img src="docs/themes/borealis-console.webp" alt="Northern Lights: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/borealis-music.webp" alt="Northern Lights: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/borealis-browser.webp" alt="Northern Lights: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Sunset</b> <sub>(Gün Batımı)</sub> · Orange fading into pink above the clouds.</summary>
+<br>
+<p align="center"><img src="docs/themes/gunbatimi-console.webp" alt="Sunset: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/gunbatimi-music.webp" alt="Sunset: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/gunbatimi-browser.webp" alt="Sunset: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+### Worlds & adventures
+
+<details>
+<summary><b>Despot's Labyrinth</b> <sub>(Despot Labirenti)</sub> · Grinning screens, a man-eating cabbage and a chicken that became a dinosaur.</summary>
+<br>
+<p align="center"><img src="docs/themes/despot-console.webp" alt="Despot's Labyrinth: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/despot-music.webp" alt="Despot's Labyrinth: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/despot-browser.webp" alt="Despot's Labyrinth: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Miami</b> · Palms, neon and a sunset skyline. The knight brought sunglasses.</summary>
+<br>
+<p align="center"><img src="docs/themes/miami-console.webp" alt="Miami: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/miami-music.webp" alt="Miami: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/miami-browser.webp" alt="Miami: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Ghetto</b> · Painted hillside houses at dusk and a boombox for a gramophone.</summary>
+<br>
+<p align="center"><img src="docs/themes/ghetto-console.webp" alt="Ghetto: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/ghetto-music.webp" alt="Ghetto: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/ghetto-browser.webp" alt="Ghetto: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Middle Realm</b> <sub>(Orta Dünya)</sub> · Green valleys, far mountains and a hooded ranger.</summary>
+<br>
+<p align="center"><img src="docs/themes/ortadunya-console.webp" alt="Middle Realm: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/ortadunya-music.webp" alt="Middle Realm: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/ortadunya-browser.webp" alt="Middle Realm: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Hellish</b> · A lava-lit fortress where the knight trades his sword for a shotgun and the chicken throws egg bombs.</summary>
+<br>
+<p align="center"><img src="docs/themes/doom-console.webp" alt="Hellish: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/doom-music.webp" alt="Hellish: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/doom-browser.webp" alt="Hellish: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Cthulhu</b> · Sunken ruins, drifting bubbles and tentacles in the dark.</summary>
+<br>
+<p align="center"><img src="docs/themes/cthulhu-console.webp" alt="Cthulhu: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/cthulhu-music.webp" alt="Cthulhu: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/cthulhu-browser.webp" alt="Cthulhu: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Wukong</b> · Crimson, gold and curling clouds.</summary>
+<br>
+<p align="center"><img src="docs/themes/wukong-console.webp" alt="Wukong: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/wukong-music.webp" alt="Wukong: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/wukong-browser.webp" alt="Wukong: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Realm of Ultima</b> <sub>(Ultima Diyarı)</sub> · A medieval fantasy wood in brown, gold and emerald.</summary>
+<br>
+<p align="center"><img src="docs/themes/ultima-console.webp" alt="Realm of Ultima: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/ultima-music.webp" alt="Realm of Ultima: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/ultima-browser.webp" alt="Realm of Ultima: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Desert Planet</b> <sub>(Çöl Gezegeni)</sub> · Sandstorms, giant bones and rusty machines.</summary>
+<br>
+<p align="center"><img src="docs/themes/col-console.webp" alt="Desert Planet: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/col-music.webp" alt="Desert Planet: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/col-browser.webp" alt="Desert Planet: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Galaxy War</b> <sub>(Galaksi Savaşı)</sub> · Deep space, laser fire and streaking stars.</summary>
+<br>
+<p align="center"><img src="docs/themes/galaksi-console.webp" alt="Galaxy War: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/galaksi-music.webp" alt="Galaxy War: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/galaksi-browser.webp" alt="Galaxy War: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+### Places & seasons
+
+<details>
+<summary><b>New Year</b> <sub>(Yılbaşı)</sub> · Falling snow, a string of lights and a knight in a Santa hat.</summary>
+<br>
+<p align="center"><img src="docs/themes/yilbasi-console.webp" alt="New Year: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/yilbasi-music.webp" alt="New Year: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/yilbasi-browser.webp" alt="New Year: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Sakura</b> · Cherry blossoms and a red bridge.</summary>
+<br>
+<p align="center"><img src="docs/themes/sakura-console.webp" alt="Sakura: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/sakura-music.webp" alt="Sakura: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/sakura-browser.webp" alt="Sakura: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Forest</b> <sub>(Orman)</sub> · A mossy glade with mushrooms, a waterfall and a deer.</summary>
+<br>
+<p align="center"><img src="docs/themes/orman-console.webp" alt="Forest: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/orman-music.webp" alt="Forest: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/orman-browser.webp" alt="Forest: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Ice Blue</b> <sub>(Buz Mavisi)</sub> · A crystal cave in cold blues.</summary>
+<br>
+<p align="center"><img src="docs/themes/buz-console.webp" alt="Ice Blue: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/buz-music.webp" alt="Ice Blue: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/buz-browser.webp" alt="Ice Blue: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Coral Reef</b> <sub>(Mercan Resifi)</sub> · Bubbles, corals and a passing sea turtle.</summary>
+<br>
+<p align="center"><img src="docs/themes/mercan-console.webp" alt="Coral Reef: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/mercan-music.webp" alt="Coral Reef: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/mercan-browser.webp" alt="Coral Reef: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Desert Oasis</b> <sub>(Çöl Vahası)</sub> · Golden arches, palms and warm sand.</summary>
+<br>
+<p align="center"><img src="docs/themes/vaha-console.webp" alt="Desert Oasis: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/vaha-music.webp" alt="Desert Oasis: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/vaha-browser.webp" alt="Desert Oasis: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Crimson Night</b> <sub>(Kızıl Gece)</sub> · An ember-red castle hall and a red tabard.</summary>
+<br>
+<p align="center"><img src="docs/themes/kizil-console.webp" alt="Crimson Night: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/kizil-music.webp" alt="Crimson Night: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/kizil-browser.webp" alt="Crimson Night: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Ink</b> <sub>(Mürekkep)</sub> · Brush strokes, paper and a red seal.</summary>
+<br>
+<p align="center"><img src="docs/themes/murekkep-console.webp" alt="Ink: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/murekkep-music.webp" alt="Ink: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/murekkep-browser.webp" alt="Ink: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+### Machines & neon
+
+<details>
+<summary><b>Cyberpunk</b> · Pink and cyan neon signs, glitches and scanlines.</summary>
+<br>
+<p align="center"><img src="docs/themes/cyberpunk-console.webp" alt="Cyberpunk: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/cyberpunk-music.webp" alt="Cyberpunk: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/cyberpunk-browser.webp" alt="Cyberpunk: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Steampunk</b> · Brass, copper, steam and very large gears.</summary>
+<br>
+<p align="center"><img src="docs/themes/steampunk-console.webp" alt="Steampunk: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/steampunk-music.webp" alt="Steampunk: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/steampunk-browser.webp" alt="Steampunk: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Retro Terminal</b> · Green phosphor, scanlines and an old control room.</summary>
+<br>
+<p align="center"><img src="docs/themes/terminal-console.webp" alt="Retro Terminal: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/terminal-music.webp" alt="Retro Terminal: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/terminal-browser.webp" alt="Retro Terminal: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+### Plain & quiet
+
+<details>
+<summary><b>Deep Ocean</b> <sub>(Derin Okyanus)</sub> · A plain gradient from navy to turquoise.</summary>
+<br>
+<p align="center"><img src="docs/themes/okyanus-console.webp" alt="Deep Ocean: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/okyanus-music.webp" alt="Deep Ocean: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/okyanus-browser.webp" alt="Deep Ocean: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Peach</b> <sub>(Şeftali)</sub> · Peach, coral and dusty rose.</summary>
+<br>
+<p align="center"><img src="docs/themes/seftali-console.webp" alt="Peach: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/seftali-music.webp" alt="Peach: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/seftali-browser.webp" alt="Peach: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Lavender Mist</b> <sub>(Lavanta Sisi)</sub> · Purple, lilac and pink haze.</summary>
+<br>
+<p align="center"><img src="docs/themes/lavanta-console.webp" alt="Lavender Mist: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/lavanta-music.webp" alt="Lavender Mist: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/lavanta-browser.webp" alt="Lavender Mist: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Emerald</b> <sub>(Zümrüt)</sub> · Emerald green to lime.</summary>
+<br>
+<p align="center"><img src="docs/themes/zumrut-console.webp" alt="Emerald: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/zumrut-music.webp" alt="Emerald: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/zumrut-browser.webp" alt="Emerald: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Amber</b> <sub>(Kehribar)</sub> · Warm amber and copper.</summary>
+<br>
+<p align="center"><img src="docs/themes/kehribar-console.webp" alt="Amber: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/kehribar-music.webp" alt="Amber: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/kehribar-browser.webp" alt="Amber: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+<details>
+<summary><b>Graphite</b> <sub>(Grafit)</sub> · Quiet grey with an ice-blue accent.</summary>
+<br>
+<p align="center"><img src="docs/themes/grafit-console.webp" alt="Graphite: Console" width="860" loading="lazy"></p>
+<table><tr>
+<td width="50%"><img src="docs/themes/grafit-music.webp" alt="Graphite: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/themes/grafit-browser.webp" alt="Graphite: Browser" width="100%" loading="lazy"></td>
+</tr></table>
+</details>
+
+## Install
+
+**You need:** Windows 10 or 11 (64-bit), and at least one of these CLIs, already signed in:
+
+| Agent | Command | Sign in |
+|---|---|---|
+| Claude Code | `claude` | run `claude` once |
+| Gemini (Antigravity CLI) | `agy` | run `agy` once |
+| OpenAI Codex | `codex` | `codex login` |
+
+**Download:** take the zip from [Releases](https://github.com/Lethe2z/knight-shift-console/releases/latest), unpack it and open `Knight Shift.exe`. There is no installer. It is about 41 MB because it uses the WebView2 engine that Windows already has instead of shipping a whole browser. The file is not signed, so Windows SmartScreen may warn you the first time.
+
+**Or run from source** (this uses Electron):
+
+```
+git clone https://github.com/Lethe2z/knight-shift-console.git
+cd knight-shift-console
+npm install
+npm start
+```
+
+Tests: `node --test`. To build the small version yourself: `python kabuk/paketle.py <new folder>` (needs the .NET SDK).
+
+## Good to know
+
+- **The interface is in Turkish.** The gallery above shows what is where, and the icons do most of the talking.
+- This is a hobby project and an early release. The small build is newer than the Electron one; its main flows were tested with stand-in agents, not with every real CLI.
+- In the small build, a web page hides for a moment while a menu is open on top of it.
+- Codex works in a workspace-write sandbox: it can only write to the folder you pick.
+- The chat is not end-to-end encrypted. Whoever hosts the room can read it.
+
+## Privacy
+
+Prompts go only to the CLIs you run. Sessions, history, notes and settings stay on your disk, in `%APPDATA%\dual-console` (Electron) or `%APPDATA%\dual-console-hafif` (small build). There is no telemetry.
+
+Contributing? `npm install` turns on a check that runs before each commit and stops it if it finds your user name, a personal e-mail address, a `C:\Users\...` path or an access key. You can run it any time with `npm run denetle`.
+
+## More
+
+[Full guide (Turkish)](docs/KILAVUZ.md) · [Git tab](docs/GIT-SEKMESI.md) · [Skill repository](docs/SKILL-DEPOSU.md) · [Guide for AI agents helping someone set up the chat](AJAN-REHBERI.md)
+
+The pixel art was drawn for this project. Some themes are affectionate nods to games and stories; the project is not affiliated with or endorsed by their owners, or by Anthropic, Google or OpenAI.
+
+No open-source licence has been chosen yet, so the usual copyright rules apply.

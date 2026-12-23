@@ -1,0 +1,1439 @@
+/* ==== Ek 12 tema (Tasarim 3 + Çöl Gezegeni, Galaksi Savaşı): palet, rozet, dekor, kilit etiketi ====
+   Bu dosya styles.css'ten SONRA yüklenir (index.html); eşit özgüllükte bu dosyadaki kurallar kazanır.
+   Sıra: değişken blokları -> rozetler -> dekor -> azaltılmış hareket. */
+
+/* ---------- 1) Değişken blokları (verilen hex değerleri aynen) ---------- */
+
+/* Ay Işığı: sakin gümüş-mavi, yuvarlak hatlar, serif olmayan ince başlık */
+:root[data-theme="ay"] {
+  --bg: #070a12; --panel: #0f1522; --panel2: #172033; --border: #34415f;
+  --text: #e8eefb; --muted: #93a0bf; --accent: #b8c7ea; --accent2: #7f9bd6;
+  --on-accent: #0a1020;
+  --glow: rgba(184, 199, 234, .45);
+  --claude-a: #b8c7ea; --claude-b: #e8eefb; --gemini-a: #5f7cc0; --gemini-b: #9fc2ff;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #4a5b86;
+  --aurora1: rgba(127, 155, 214, .30); --aurora2: rgba(184, 199, 234, .18); --aurora3: rgba(90, 110, 170, .28);
+}
+/* Sakura: pembe parıltı, çok yuvarlak, yaprak köşeli sekmeler */
+:root[data-theme="sakura"] {
+  --bg: #120712; --panel: #1e0d1e; --panel2: #2b132c; --border: #6b2f5f;
+  --text: #ffeef6; --muted: #d1a1bd; --accent: #ff8fb8; --accent2: #ffc2da;
+  --on-accent: #2a0618;
+  --glow: rgba(255, 143, 184, .5);
+  --claude-a: #ff8fb8; --claude-b: #ffc2da; --gemini-a: #b25fd0; --gemini-b: #ff9ad0;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #8a3b6a;
+  --aurora1: rgba(255, 143, 184, .30); --aurora2: rgba(255, 194, 218, .16); --aurora3: rgba(160, 80, 160, .30);
+}
+/* Mercan Resifi: deniz mavisi zemin, dalga çizgili üst kenar, mercan-turkuaz vurgu */
+:root[data-theme="mercan"] {
+  --bg: #04121a; --panel: #082030; --panel2: #0d2e44; --border: #1d5a74;
+  --text: #e6fbff; --muted: #86b9c8; --accent: #ff7a6b; --accent2: #2fd6c4;
+  --on-accent: #1a0603;
+  --glow: rgba(255, 122, 107, .5);
+  --claude-a: #ff7a6b; --claude-b: #ffb199; --gemini-a: #14a7b8; --gemini-b: #2fd6c4;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #1d6f86;
+  --aurora1: rgba(47, 214, 196, .28); --aurora2: rgba(255, 122, 107, .22); --aurora3: rgba(20, 110, 150, .35);
+}
+/* Çöl Vahası: kum tonları, altın çizgiler, kemerli köşeler, serif başlık */
+:root[data-theme="vaha"] {
+  --bg: #120d07; --panel: #1e160c; --panel2: #2c2012; --border: #6e4f26;
+  --text: #fff3dc; --muted: #cdb08a; --accent: #f0a63a; --accent2: #27c4b0;
+  --on-accent: #1c1004;
+  --glow: rgba(240, 166, 58, .5);
+  --claude-a: #f0a63a; --claude-b: #ffd28a; --gemini-a: #1a9e90; --gemini-b: #27c4b0;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #8a5a1c;
+  --aurora1: rgba(240, 166, 58, .28); --aurora2: rgba(39, 196, 176, .18); --aurora3: rgba(180, 90, 40, .28);
+}
+/* Retro Terminal: yeşil fosfor, siyah zemin, kare köşeler, monospace */
+:root[data-theme="terminal"] {
+  --bg: #020804; --panel: #05120a; --panel2: #08200f; --border: #14532d;
+  --text: #c8ffd8; --muted: #5fae78; --accent: #39ff7a; --accent2: #00d9a0;
+  --on-accent: #021006;
+  --glow: rgba(57, 255, 122, .5);
+  --claude-a: #39ff7a; --claude-b: #b6ffd0; --gemini-a: #00a876; --gemini-b: #00d9a0;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #14532d;
+  --aurora1: rgba(57, 255, 122, .20); --aurora2: rgba(0, 217, 160, .14); --aurora3: rgba(20, 90, 50, .30);
+}
+/* Wukong: kızıl-altın, bulut kıvrımlı köşeler, altın çerçeve */
+:root[data-theme="wukong"] {
+  --bg: #130503; --panel: #200a06; --panel2: #2f100a; --border: #8a2d18;
+  --text: #fff0d2; --muted: #d7a98a; --accent: #ffc53d; --accent2: #e8402b;
+  --on-accent: #1c0800;
+  --glow: rgba(255, 197, 61, .5);
+  --claude-a: #ffc53d; --claude-b: #ff8a3d; --gemini-a: #e8402b; --gemini-b: #ffc53d;
+  --gpt-a: #0f9d74; --gpt-b: #34e0a8;
+  --tabard: #a8291a;
+  --aurora1: rgba(232, 64, 43, .32); --aurora2: rgba(255, 197, 61, .22); --aurora3: rgba(120, 40, 20, .35);
+}
+/* Kutup Işığı: buzlu cam paneller, kayan aurora şeritleri */
+:root[data-theme="borealis"] {
+  --bg: #040b12; --panel: #08161f; --panel2: #0d2230; --border: #1f5a5a;
+  --text: #e9fff7; --muted: #8fc2b5; --accent: #3dffb0; --accent2: #8f7bff;
+  --on-accent: #031510;
+  --glow: rgba(61, 255, 176, .45);
+  --claude-a: #3dffb0; --claude-b: #8f7bff; --gemini-a: #00b4c8; --gemini-b: #3dffb0;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #1f7a6a;
+  --aurora1: rgba(61, 255, 176, .38); --aurora2: rgba(143, 123, 255, .32); --aurora3: rgba(0, 180, 200, .28);
+}
+/* Mürekkep: kâğıt-mürekkep tonları, kırmızı mühür, ince çizgiler */
+:root[data-theme="murekkep"] {
+  --bg: #0b0a09; --panel: #14120f; --panel2: #1d1a16; --border: #4a4338;
+  --text: #f4ecdc; --muted: #a79c88; --accent: #d9382c; --accent2: #e9dcc0;
+  --on-accent: #fff6e8;
+  --glow: rgba(217, 56, 44, .4);
+  --claude-a: #d9382c; --claude-b: #e9dcc0; --gemini-a: #6b6155; --gemini-b: #e9dcc0;
+  --gpt-a: #3f6b5a; --gpt-b: #9ac7b0;
+  --tabard: #3a342b;
+  --aurora1: rgba(217, 56, 44, .16); --aurora2: rgba(233, 220, 192, .08); --aurora3: rgba(80, 70, 60, .25);
+}
+/* Semavi: gece lacivertı, altın halo, altın-beyaz çerçeve */
+:root[data-theme="semavi"] {
+  --bg: #070b1e; --panel: #0e1634; --panel2: #16214a; --border: #4a5a9a;
+  --text: #fbf5e0; --muted: #aab3da; --accent: #f4c95d; --accent2: #8fd0ff;
+  --on-accent: #1c1304;
+  --glow: rgba(244, 201, 93, .5);
+  --claude-a: #f4c95d; --claude-b: #fff1b8; --gemini-a: #5b7fe0; --gemini-b: #8fd0ff;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #3a4c9a;
+  --aurora1: rgba(143, 208, 255, .28); --aurora2: rgba(244, 201, 93, .22); --aurora3: rgba(90, 110, 220, .32);
+}
+/* Kozmik: derin uzay moru-mavisi, yıldız tozu zemin, geniş harf aralıklı başlık */
+:root[data-theme="kozmik"] {
+  --bg: #03030c; --panel: #0a0b1e; --panel2: #11142e; --border: #2c3a7a;
+  --text: #eef0ff; --muted: #9aa3d8; --accent: #7aa2ff; --accent2: #c77dff;
+  --on-accent: #060818;
+  --glow: rgba(122, 162, 255, .5);
+  --claude-a: #7aa2ff; --claude-b: #c77dff; --gemini-a: #6a4cff; --gemini-b: #c77dff;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #2c3a7a;
+  --aurora1: rgba(122, 162, 255, .28); --aurora2: rgba(199, 125, 255, .24); --aurora3: rgba(255, 211, 110, .12);
+}
+/* Çöl Gezegeni: sıcak koyu kum-kahve zemin, bakır vurgu, kum sarısı; gökte iki soluk mavi ay izi */
+:root[data-theme="col"] {
+  --bg: #1a0f07; --panel: #2a1a0d; --panel2: #3a2412; --border: #7a4a22;
+  --text: #fff1dc; --muted: #dcb48a; --accent: #e07a3c; --accent2: #f4cf7a;
+  --on-accent: #1e0c02;
+  --glow: rgba(224, 122, 60, .5);
+  --claude-a: #e07a3c; --claude-b: #ffd9a0; --gemini-a: #8fa9e6; --gemini-b: #c9d8ff;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #8a4a1c;
+  --aurora1: rgba(224, 122, 60, .26); --aurora2: rgba(143, 169, 230, .16); --aurora3: rgba(244, 207, 122, .18);
+}
+/* Galaksi Savaşı: derin uzay lacivert-siyahı, neon mavi ana vurgu, sıcak sarı-kırmızı ikincil */
+:root[data-theme="galaksi"] {
+  --bg: #02040c; --panel: #08102a; --panel2: #0e1a3d; --border: #24447a;
+  --text: #eaf6ff; --muted: #9db8dc; --accent: #35c8ff; --accent2: #ffc53d;
+  --on-accent: #001425;
+  --glow: rgba(53, 200, 255, .5);
+  --claude-a: #35c8ff; --claude-b: #ffc53d; --gemini-a: #2a6bff; --gemini-b: #7fe3ff;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #1f4f9a;
+  --aurora1: rgba(53, 200, 255, .26); --aurora2: rgba(255, 197, 61, .18); --aurora3: rgba(255, 77, 94, .16);
+}
+/* Ultima Diyarı: koyu kahve-bordo zemin, parşömen metin, altın ve zümrüt vurgu (özgün palet) */
+:root[data-theme="ultima"] {
+  --bg: #1b0f09; --panel: #2a1810; --panel2: #3a2416; --border: #6b4a2a;
+  --text: #fbf1d6; --muted: #e3cfa2; --accent: #d6a646; --accent2: #2f8f5b;
+  --on-accent: #1a0e06;
+  --glow: rgba(214, 166, 70, .45);
+  --claude-a: #d6a646; --claude-b: #f4e7c9; --gemini-a: #2f8f5b; --gemini-b: #7fd1a0;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #7a1f2b;
+  --aurora1: rgba(214, 166, 70, .22); --aurora2: rgba(47, 143, 91, .18); --aurora3: rgba(122, 31, 43, .22);
+}
+
+/* ---------- 2) Rozetler: yalnız kendi temasında görünür, dar ekranda gizlenir ---------- */
+.badge-ay { background: linear-gradient(90deg, #b8c7ea, #5f7cc0); color: #0a1020; }
+.badge-sakura { background: linear-gradient(90deg, #ff8fb8, #ffc2da); color: #2a0618; }
+.badge-mercan { background: linear-gradient(90deg, #ff7a6b, #2fd6c4); color: #1a0603; }
+.badge-vaha { background: linear-gradient(90deg, #f0a63a, #27c4b0); color: #1c1004; }
+.badge-tty { background: #39ff7a; color: #021006; border-radius: 0; font-family: Consolas, 'Courier New', monospace; }
+.badge-wukong { background: linear-gradient(90deg, #ffc53d, #e8402b); color: #1c0800; }
+.badge-aurora { background: linear-gradient(90deg, #3dffb0, #8f7bff); color: #031510; }
+.badge-sumi { background: #d9382c; color: #fff6e8; border-radius: 2px; border: 1px solid #7a1c14; font-family: 'Yu Mincho', Georgia, serif; letter-spacing: 2px; }
+.badge-semavi { background: linear-gradient(90deg, #f4c95d, #8fd0ff); color: #1c1304; }
+.badge-kozmik { background: linear-gradient(90deg, #7aa2ff, #c77dff); color: #060818; }
+.badge-col { background: linear-gradient(90deg, #e07a3c, #f4cf7a); color: #1e0c02; }
+.badge-galaksi { background: linear-gradient(90deg, #35c8ff, #ffc53d); color: #001425; }
+.badge-ultima { background: linear-gradient(90deg, #c9a04a, #2f8f5b); color: #1a0e06; border: 1px solid #6b4a2a; border-radius: 2px; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; letter-spacing: 2px; }
+
+:root[data-theme="ay"] .badge-ay,
+:root[data-theme="sakura"] .badge-sakura,
+:root[data-theme="mercan"] .badge-mercan,
+:root[data-theme="vaha"] .badge-vaha,
+:root[data-theme="terminal"] .badge-tty,
+:root[data-theme="wukong"] .badge-wukong,
+:root[data-theme="borealis"] .badge-aurora,
+:root[data-theme="murekkep"] .badge-sumi,
+:root[data-theme="semavi"] .badge-semavi,
+:root[data-theme="kozmik"] .badge-kozmik,
+:root[data-theme="col"] .badge-col,
+:root[data-theme="galaksi"] .badge-galaksi,
+:root[data-theme="ultima"] .badge-ultima { display: inline-block; }
+@media (max-width: 1000px) {
+  :root[data-theme="ay"] .badge-ay,
+  :root[data-theme="sakura"] .badge-sakura,
+  :root[data-theme="mercan"] .badge-mercan,
+  :root[data-theme="vaha"] .badge-vaha,
+  :root[data-theme="terminal"] .badge-tty,
+  :root[data-theme="wukong"] .badge-wukong,
+  :root[data-theme="borealis"] .badge-aurora,
+  :root[data-theme="murekkep"] .badge-sumi,
+  :root[data-theme="semavi"] .badge-semavi,
+  :root[data-theme="kozmik"] .badge-kozmik,
+  :root[data-theme="col"] .badge-col,
+  :root[data-theme="galaksi"] .badge-galaksi,
+  :root[data-theme="ultima"] .badge-ultima { display: none; }
+}
+
+/* ---------- 3) Dekor ---------- */
+
+/* Ay Işığı: sakin, yuvarlak, ince gümüş kenar, serif olmayan ince başlık */
+:root[data-theme="ay"] .brand-t,
+:root[data-theme="ay"] .name,
+:root[data-theme="ay"] .h,
+:root[data-theme="ay"] .pl-head h3,
+:root[data-theme="ay"] .th-name,
+:root[data-theme="ay"] .now-title {
+  font-weight: 300;
+  letter-spacing: .06em;
+  text-shadow: 0 0 14px rgba(184, 199, 234, .35);
+}
+:root[data-theme="ay"] #topwrap {
+  background-image: linear-gradient(90deg, transparent, rgba(184, 199, 234, .45), transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: 0 100%;
+}
+:root[data-theme="ay"] .btn,
+:root[data-theme="ay"] .tab,
+:root[data-theme="ay"] .seg button,
+:root[data-theme="ay"] .br-tab { border-radius: 999px; }
+:root[data-theme="ay"] .panel,
+:root[data-theme="ay"] .music-left,
+:root[data-theme="ay"] .music-right {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(232, 238, 251, .08), 0 0 24px rgba(127, 155, 214, .08);
+}
+:root[data-theme="ay"] .msg { border-radius: 18px; }
+:root[data-theme="ay"] .msg.user { border-radius: 18px 18px 6px 18px; }
+:root[data-theme="ay"] .msg.assistant {
+  border-radius: 6px 18px 18px 18px;
+  box-shadow: inset 3px 0 0 rgba(184, 199, 234, .55);
+}
+:root[data-theme="ay"] *:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sakura: çok yuvarlak, yaprak köşeli sekmeler, yumuşak pembe parıltı */
+:root[data-theme="sakura"] .brand-t,
+:root[data-theme="sakura"] .name,
+:root[data-theme="sakura"] .h,
+:root[data-theme="sakura"] .pl-head h3,
+:root[data-theme="sakura"] .th-name,
+:root[data-theme="sakura"] .now-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-shadow: 0 0 10px rgba(255, 143, 184, .45);
+}
+:root[data-theme="sakura"] .btn,
+:root[data-theme="sakura"] .tab,
+:root[data-theme="sakura"] .seg button,
+:root[data-theme="sakura"] .br-tab {
+  border-radius: 16px 4px 16px 4px;
+}
+:root[data-theme="sakura"] .tab.active,
+:root[data-theme="sakura"] .seg button.on,
+:root[data-theme="sakura"] .seg button.sel,
+:root[data-theme="sakura"] .br-tab.on {
+  border-radius: 4px 16px 4px 16px;
+  box-shadow: inset 0 0 0 1px rgba(255, 194, 218, .7), inset 0 0 12px rgba(255, 143, 184, .35);
+}
+:root[data-theme="sakura"] .panel,
+:root[data-theme="sakura"] .music-left,
+:root[data-theme="sakura"] .music-right {
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: inset 0 2px 0 rgba(255, 143, 184, .22);
+}
+:root[data-theme="sakura"] .msg { border-radius: 20px 6px 20px 6px; }
+:root[data-theme="sakura"] .msg.user { border-radius: 20px 6px 6px 20px; }
+:root[data-theme="sakura"] .msg.assistant { box-shadow: inset 3px 0 0 #ff8fb8, 0 0 12px rgba(255, 143, 184, .15); }
+:root[data-theme="sakura"] *:focus-visible {
+  outline: 2px dotted var(--accent2);
+  outline-offset: 3px;
+}
+
+/* Mercan Resifi: dalga çizgili üst kenar, kabarcıklı paneller, yuvarlak hatlar */
+:root[data-theme="mercan"] .brand-t,
+:root[data-theme="mercan"] .name,
+:root[data-theme="mercan"] .h,
+:root[data-theme="mercan"] .pl-head h3,
+:root[data-theme="mercan"] .th-name,
+:root[data-theme="mercan"] .now-title {
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-shadow: 0 0 10px rgba(47, 214, 196, .25);
+}
+:root[data-theme="mercan"] #topwrap {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='8' viewBox='0 0 120 8'%3E%3Cpath d='M0 4 Q15 0 30 4 T60 4 T90 4 T120 4' fill='none' stroke='%232fd6c4' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 120px 8px;
+  background-position: center bottom;
+}
+:root[data-theme="mercan"] .btn,
+:root[data-theme="mercan"] .tab,
+:root[data-theme="mercan"] .seg button,
+:root[data-theme="mercan"] .br-tab { border-radius: 14px; }
+:root[data-theme="mercan"] .panel,
+:root[data-theme="mercan"] .music-left,
+:root[data-theme="mercan"] .music-right {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px rgba(47, 214, 196, .10);
+}
+:root[data-theme="mercan"] .panel {
+  background-image:
+    radial-gradient(circle at 92% 8%, rgba(47, 214, 196, .18) 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 15%, rgba(255, 122, 107, .14) 0 2px, transparent 3px),
+    radial-gradient(circle at 96% 20%, rgba(47, 214, 196, .12) 0 2px, transparent 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent));
+}
+:root[data-theme="mercan"] .msg { border-radius: 14px; }
+:root[data-theme="mercan"] .msg.user { border-radius: 14px 14px 4px 14px; }
+:root[data-theme="mercan"] .msg.assistant { box-shadow: inset 3px 0 0 #2fd6c4, 0 0 12px rgba(47, 214, 196, .12); }
+:root[data-theme="mercan"] *:focus-visible {
+  outline: 2px solid #2fd6c4;
+  outline-offset: 2px;
+}
+
+/* Çöl Vahası: altın çizgiler, kemerli (ogival) köşeler, serif başlık */
+:root[data-theme="vaha"] .brand-t,
+:root[data-theme="vaha"] .name,
+:root[data-theme="vaha"] .h,
+:root[data-theme="vaha"] .pl-head h3,
+:root[data-theme="vaha"] .th-name,
+:root[data-theme="vaha"] .now-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .5);
+}
+:root[data-theme="vaha"] #topwrap {
+  background-image: linear-gradient(90deg, transparent, #f0a63a 30%, #f0a63a 70%, transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: 0 100%;
+}
+/* Kemer: üst köşeler yuvarlak, alt köşeler düz; düğme ve sekmeler kemer gibi */
+:root[data-theme="vaha"] .btn,
+:root[data-theme="vaha"] .tab,
+:root[data-theme="vaha"] .seg button,
+:root[data-theme="vaha"] .br-tab {
+  border-radius: 999px 999px 6px 6px;
+}
+:root[data-theme="vaha"] .panel,
+:root[data-theme="vaha"] .music-left,
+:root[data-theme="vaha"] .music-right {
+  border: 1px solid var(--border);
+  border-radius: 40px 40px 10px 10px;
+}
+:root[data-theme="vaha"] .panel {
+  background-image:
+    radial-gradient(120% 40% at 50% 100%, rgba(240, 166, 58, .12), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent));
+}
+:root[data-theme="vaha"] .msg { border-radius: 16px 16px 4px 4px; }
+:root[data-theme="vaha"] .msg.user { border-radius: 16px 16px 4px 16px; }
+:root[data-theme="vaha"] .msg.assistant { box-shadow: inset 3px 0 0 #f0a63a; }
+:root[data-theme="vaha"] *:focus-visible {
+  outline: 2px solid #f0a63a;
+  outline-offset: 2px;
+}
+
+/* Retro Terminal: her yerde monospace, kare köşe, CRT tarama çizgileri, yanıp sönen imleç */
+:root[data-theme="terminal"] body,
+:root[data-theme="terminal"] button,
+:root[data-theme="terminal"] input,
+:root[data-theme="terminal"] textarea,
+:root[data-theme="terminal"] select {
+  font-family: Consolas, 'Courier New', monospace;
+}
+:root[data-theme="terminal"] body {
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px);
+  background-attachment: fixed;
+}
+:root[data-theme="terminal"] .brand-t,
+:root[data-theme="terminal"] .name,
+:root[data-theme="terminal"] .h,
+:root[data-theme="terminal"] .pl-head h3,
+:root[data-theme="terminal"] .th-name,
+:root[data-theme="terminal"] .now-title {
+  letter-spacing: .04em;
+  text-shadow: 0 0 8px rgba(57, 255, 122, .6);
+}
+:root[data-theme="terminal"] .brand-t::after {
+  content: '_';
+  margin-left: 2px;
+  animation: tty-blink 1s steps(1) infinite;
+}
+:root[data-theme="terminal"] .btn,
+:root[data-theme="terminal"] .tab,
+:root[data-theme="terminal"] .seg button,
+:root[data-theme="terminal"] .br-tab,
+:root[data-theme="terminal"] .panel,
+:root[data-theme="terminal"] .music-left,
+:root[data-theme="terminal"] .music-right,
+:root[data-theme="terminal"] .msg,
+:root[data-theme="terminal"] .th-card,
+:root[data-theme="terminal"] .th-sw,
+:root[data-theme="terminal"] input,
+:root[data-theme="terminal"] select,
+:root[data-theme="terminal"] textarea {
+  border-radius: 0;
+}
+:root[data-theme="terminal"] .panel {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(57, 255, 122, .05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent));
+}
+:root[data-theme="terminal"] .tab.active,
+:root[data-theme="terminal"] .seg button.on,
+:root[data-theme="terminal"] .br-tab.on {
+  box-shadow: inset 0 0 0 1px #39ff7a, inset 0 0 10px rgba(57, 255, 122, .25);
+}
+:root[data-theme="terminal"] .msg.assistant { box-shadow: inset 3px 0 0 #39ff7a; }
+:root[data-theme="terminal"] *:focus-visible {
+  outline: 1px solid #39ff7a;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(57, 255, 122, .25);
+}
+
+/* Wukong: altın çerçeve, bulut kıvrımlı köşe süslemeleri, kabartmalı serif başlık */
+:root[data-theme="wukong"] .brand-t,
+:root[data-theme="wukong"] .name,
+:root[data-theme="wukong"] .h,
+:root[data-theme="wukong"] .pl-head h3,
+:root[data-theme="wukong"] .th-name,
+:root[data-theme="wukong"] .now-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-shadow: 0 2px 0 #5a1005, 0 0 12px rgba(255, 197, 61, .35);
+}
+:root[data-theme="wukong"] #topwrap {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='14' viewBox='0 0 160 14'%3E%3Cpath d='M0 12 C20 2 40 2 50 9 S80 12 90 5 S130 2 160 10' fill='none' stroke='%23ffc53d' stroke-opacity='.18' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 160px 14px;
+  background-position: center bottom;
+}
+:root[data-theme="wukong"] .btn,
+:root[data-theme="wukong"] .tab,
+:root[data-theme="wukong"] .seg button,
+:root[data-theme="wukong"] .br-tab {
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, .35), inset 0 -2px 0 rgba(0, 0, 0, .25);
+}
+:root[data-theme="wukong"] .tab.active,
+:root[data-theme="wukong"] .seg button.on,
+:root[data-theme="wukong"] .br-tab.on {
+  box-shadow: inset 0 0 0 1px #ffc53d, 0 0 12px rgba(255, 197, 61, .35);
+}
+/* Altın çerçeve: gradyan kenar (border-box katmanı), köşelerde bulut parıltısı */
+:root[data-theme="wukong"] .panel,
+:root[data-theme="wukong"] .music-left,
+:root[data-theme="wukong"] .music-right {
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background-image:
+    radial-gradient(circle at 0 0, rgba(255, 197, 61, .30) 0 6px, transparent 14px),
+    radial-gradient(circle at 100% 100%, rgba(232, 64, 43, .22) 0 6px, transparent 14px),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent)),
+    linear-gradient(135deg, #ffc53d, #8a2d18 50%, #ffc53d);
+  background-clip: padding-box, padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, padding-box, border-box;
+  background-repeat: no-repeat;
+}
+:root[data-theme="wukong"] .msg { border-radius: 10px; }
+:root[data-theme="wukong"] .msg.assistant { box-shadow: inset 3px 0 0 #ffc53d, 0 0 12px rgba(255, 197, 61, .15); }
+:root[data-theme="wukong"] *:focus-visible {
+  outline: 2px solid #ffc53d;
+  outline-offset: 2px;
+}
+
+/* Kutup Işığı: buzlu cam paneller (yarı saydam degrade, backdrop-filter yok), kayan aurora şeridi */
+:root[data-theme="borealis"] .brand-t,
+:root[data-theme="borealis"] .name,
+:root[data-theme="borealis"] .h,
+:root[data-theme="borealis"] .pl-head h3,
+:root[data-theme="borealis"] .th-name,
+:root[data-theme="borealis"] .now-title {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-shadow: 0 0 12px rgba(61, 255, 176, .45);
+}
+:root[data-theme="borealis"] #aurora {
+  animation: bor-drift 28s ease-in-out infinite alternate;
+}
+@keyframes bor-drift {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(40deg); }
+}
+:root[data-theme="borealis"] .btn,
+:root[data-theme="borealis"] .tab,
+:root[data-theme="borealis"] .seg button,
+:root[data-theme="borealis"] .br-tab {
+  border-radius: 999px;
+  border-color: rgba(61, 255, 176, .35);
+}
+:root[data-theme="borealis"] .panel,
+:root[data-theme="borealis"] .music-left,
+:root[data-theme="borealis"] .music-right {
+  border: 1px solid rgba(61, 255, 176, .22);
+  border-radius: 20px;
+  background-image:
+    linear-gradient(160deg, rgba(61, 255, 176, .10), rgba(143, 123, 255, .06) 55%, transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 80%, transparent), color-mix(in srgb, var(--panel) 80%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 8px 30px rgba(0, 0, 0, .35);
+}
+:root[data-theme="borealis"] .msg { border-radius: 16px; }
+:root[data-theme="borealis"] .msg.assistant { box-shadow: inset 3px 0 0 #8f7bff; }
+:root[data-theme="borealis"] *:focus-visible {
+  outline: 2px solid #3dffb0;
+  outline-offset: 2px;
+}
+
+/* Mürekkep: serif başlık, geniş harf aralığı, kırmızı mühür, fırça darbesi alt çizgi, kâğıt dokusu */
+:root[data-theme="murekkep"] .brand-t,
+:root[data-theme="murekkep"] .name,
+:root[data-theme="murekkep"] .h,
+:root[data-theme="murekkep"] .pl-head h3,
+:root[data-theme="murekkep"] .th-name,
+:root[data-theme="murekkep"] .now-title {
+  font-family: 'Yu Mincho', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: .18em;
+  text-shadow: none;
+}
+:root[data-theme="murekkep"] .h,
+:root[data-theme="murekkep"] .pl-head h3 {
+  background-image: linear-gradient(90deg, transparent, #d9382c 20%, #d9382c 80%, transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: 0 100%;
+  padding-bottom: 4px;
+}
+:root[data-theme="murekkep"] .btn,
+:root[data-theme="murekkep"] .tab,
+:root[data-theme="murekkep"] .seg button,
+:root[data-theme="murekkep"] .br-tab {
+  border-radius: 2px;
+  border-color: var(--border);
+}
+:root[data-theme="murekkep"] .tab.active,
+:root[data-theme="murekkep"] .seg button.on,
+:root[data-theme="murekkep"] .seg button.sel,
+:root[data-theme="murekkep"] .br-tab.on {
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+:root[data-theme="murekkep"] .panel,
+:root[data-theme="murekkep"] .music-left,
+:root[data-theme="murekkep"] .music-right {
+  border: 1px solid #4a4338;
+  border-radius: 3px;
+}
+:root[data-theme="murekkep"] .panel {
+  background-image:
+    radial-gradient(ellipse at 100% 0%, rgba(217, 56, 44, .10), transparent 55%),
+    repeating-radial-gradient(circle at 30% 70%, rgba(233, 220, 192, .025) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent));
+}
+:root[data-theme="murekkep"] .msg { border-radius: 2px; }
+:root[data-theme="murekkep"] .msg.user { box-shadow: inset 2px 0 0 #6b6155; }
+:root[data-theme="murekkep"] .msg.assistant { box-shadow: inset 2px 0 0 #d9382c; }
+:root[data-theme="murekkep"] *:focus-visible {
+  outline: 1px solid #d9382c;
+  outline-offset: 2px;
+}
+
+/* Semavi: altın halo parıltısı üst çubukta, altın-beyaz gradyan çerçeve, büyük yuvarlak hatlar */
+:root[data-theme="semavi"] .brand-t,
+:root[data-theme="semavi"] .name,
+:root[data-theme="semavi"] .h,
+:root[data-theme="semavi"] .pl-head h3,
+:root[data-theme="semavi"] .th-name,
+:root[data-theme="semavi"] .now-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-shadow: 0 0 10px rgba(244, 201, 93, .45);
+}
+:root[data-theme="semavi"] .brand-t { filter: drop-shadow(0 0 6px rgba(244, 201, 93, .5)); }
+:root[data-theme="semavi"] #topwrap {
+  background-image: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(244, 201, 93, .22), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+:root[data-theme="semavi"] .btn,
+:root[data-theme="semavi"] .tab,
+:root[data-theme="semavi"] .seg button,
+:root[data-theme="semavi"] .br-tab { border-radius: 999px; }
+:root[data-theme="semavi"] .tab.active,
+:root[data-theme="semavi"] .seg button.on,
+:root[data-theme="semavi"] .seg button.sel,
+:root[data-theme="semavi"] .br-tab.on {
+  box-shadow: inset 0 0 0 1px rgba(255, 241, 184, .7), 0 0 14px rgba(244, 201, 93, .35);
+  animation: sem-halo 6s ease-in-out infinite;
+}
+@keyframes sem-halo {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 241, 184, .7), 0 0 14px rgba(244, 201, 93, .35); }
+  50% { box-shadow: inset 0 0 0 1px rgba(255, 241, 184, .9), 0 0 20px rgba(244, 201, 93, .5); }
+}
+/* Altın-beyaz çerçeve (border-box katmanı) ve üstten hafif halo */
+:root[data-theme="semavi"] .panel,
+:root[data-theme="semavi"] .music-left,
+:root[data-theme="semavi"] .music-right {
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background-image:
+    radial-gradient(120% 55% at 50% 0%, rgba(244, 201, 93, .14), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent)),
+    linear-gradient(135deg, #fff1b8, #f4c95d 40%, #8fd0ff 75%, #fff1b8);
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  background-repeat: no-repeat;
+}
+:root[data-theme="semavi"] .msg { border-radius: 22px; }
+:root[data-theme="semavi"] .msg.assistant {
+  border-radius: 6px 22px 22px 22px;
+  box-shadow: 0 0 14px rgba(244, 201, 93, .2), inset 3px 0 0 #f4c95d;
+}
+:root[data-theme="semavi"] *:focus-visible {
+  outline: 2px solid #fff1b8;
+  outline-offset: 2px;
+  box-shadow: 0 0 10px rgba(244, 201, 93, .6);
+}
+
+/* Kozmik: yıldız tozu zemin (body arka planı, sabit), geniş harf aralıklı başlık, yörünge halkalı düğmeler */
+:root[data-theme="kozmik"] body {
+  background-image:
+    radial-gradient(60% 50% at 20% 20%, rgba(199, 125, 255, .10), transparent 70%),
+    radial-gradient(50% 40% at 80% 70%, rgba(122, 162, 255, .10), transparent 70%),
+    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1px 1px at 120px 80px, rgba(201, 212, 255, .6), transparent),
+    radial-gradient(1.5px 1.5px at 260px 170px, rgba(255, 255, 255, .8), transparent),
+    radial-gradient(1px 1px at 330px 40px, rgba(154, 163, 216, .6), transparent);
+  background-size: 100% 100%, 100% 100%, 360px 240px, 360px 240px, 360px 240px, 360px 240px;
+  background-attachment: fixed;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, repeat;
+}
+:root[data-theme="kozmik"] .brand-t,
+:root[data-theme="kozmik"] .name,
+:root[data-theme="kozmik"] .h,
+:root[data-theme="kozmik"] .pl-head h3,
+:root[data-theme="kozmik"] .th-name,
+:root[data-theme="kozmik"] .now-title {
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: .28em;
+  text-shadow: 0 0 14px rgba(122, 162, 255, .5);
+}
+:root[data-theme="kozmik"] .btn,
+:root[data-theme="kozmik"] .tab,
+:root[data-theme="kozmik"] .seg button,
+:root[data-theme="kozmik"] .br-tab {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(154, 163, 216, .35);
+}
+:root[data-theme="kozmik"] .btn:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px #c77dff, 0 0 14px rgba(199, 125, 255, .35);
+}
+:root[data-theme="kozmik"] .tab.active,
+:root[data-theme="kozmik"] .seg button.on,
+:root[data-theme="kozmik"] .seg button.sel,
+:root[data-theme="kozmik"] .br-tab.on {
+  box-shadow: inset 0 0 0 1px #7aa2ff, 0 0 12px rgba(122, 162, 255, .35);
+}
+:root[data-theme="kozmik"] .panel,
+:root[data-theme="kozmik"] .music-left,
+:root[data-theme="kozmik"] .music-right {
+  border: 1px solid #2c3a7a;
+  border-radius: 16px;
+}
+:root[data-theme="kozmik"] .panel {
+  background-image:
+    radial-gradient(circle at 85% 12%, transparent 0 22px, rgba(154, 163, 216, .10) 22px 23px, transparent 23px),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, transparent), color-mix(in srgb, var(--panel) 92%, transparent));
+}
+:root[data-theme="kozmik"] .msg { border-radius: 14px; }
+:root[data-theme="kozmik"] .msg.assistant { box-shadow: inset 3px 0 0 #c77dff, 0 0 12px rgba(199, 125, 255, .15); }
+:root[data-theme="kozmik"] *:focus-visible {
+  outline: 2px dashed #c77dff;
+  outline-offset: 3px;
+}
+
+/* Çöl Gezegeni: bakır parıltılı başlık, sıcak üst ışık, köşesi az yuvarlak düğmeler (hareketsiz, animasyon yok) */
+:root[data-theme="col"] .brand-t,
+:root[data-theme="col"] .name,
+:root[data-theme="col"] .h,
+:root[data-theme="col"] .pl-head h3,
+:root[data-theme="col"] .th-name,
+:root[data-theme="col"] .now-title {
+  letter-spacing: .04em;
+  text-shadow: 0 0 10px rgba(224, 122, 60, .45);
+}
+:root[data-theme="col"] #topwrap {
+  background-image: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(244, 207, 122, .16), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+:root[data-theme="col"] .btn,
+:root[data-theme="col"] .tab,
+:root[data-theme="col"] .seg button,
+:root[data-theme="col"] .br-tab { border-radius: 6px; }
+:root[data-theme="col"] .tab.active,
+:root[data-theme="col"] .seg button.on,
+:root[data-theme="col"] .seg button.sel,
+:root[data-theme="col"] .br-tab.on { box-shadow: inset 0 -2px 0 #f4cf7a; }
+:root[data-theme="col"] .panel,
+:root[data-theme="col"] .music-left,
+:root[data-theme="col"] .music-right {
+  border: 1px solid #7a4a22;
+  border-radius: 12px;
+}
+:root[data-theme="col"] .msg.assistant { box-shadow: inset 3px 0 0 #e07a3c; }
+:root[data-theme="col"] *:focus-visible {
+  outline: 2px solid #f4cf7a;
+  outline-offset: 2px;
+}
+
+/* Galaksi Savaşı: neon mavi başlık ışıması, ince mavi çerçeve, sarı-mavi seçili sekme (hareketsiz) */
+:root[data-theme="galaksi"] .brand-t,
+:root[data-theme="galaksi"] .name,
+:root[data-theme="galaksi"] .h,
+:root[data-theme="galaksi"] .pl-head h3,
+:root[data-theme="galaksi"] .th-name,
+:root[data-theme="galaksi"] .now-title {
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-shadow: 0 0 12px rgba(53, 200, 255, .55);
+}
+:root[data-theme="galaksi"] .tab.active,
+:root[data-theme="galaksi"] .seg button.on,
+:root[data-theme="galaksi"] .seg button.sel,
+:root[data-theme="galaksi"] .br-tab.on {
+  box-shadow: inset 0 0 0 1px #35c8ff, 0 0 12px rgba(53, 200, 255, .35), inset 0 -2px 0 #ffc53d;
+}
+:root[data-theme="galaksi"] .panel,
+:root[data-theme="galaksi"] .music-left,
+:root[data-theme="galaksi"] .music-right {
+  border: 1px solid #24447a;
+  box-shadow: inset 0 1px 0 rgba(53, 200, 255, .25);
+}
+:root[data-theme="galaksi"] .msg.assistant { box-shadow: inset 3px 0 0 #35c8ff, 0 0 12px rgba(53, 200, 255, .15); }
+:root[data-theme="galaksi"] *:focus-visible {
+  outline: 2px solid #35c8ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 10px rgba(255, 197, 61, .5);
+}
+
+/* Ultima Diyarı: ortaçağ serif başlıklar, parşömen üst şerit, taş-ahşap çerçeveli paneller, yavaş meşale parıltısı */
+@keyframes ultima-torch {
+  0%, 100% { text-shadow: 1px 0 0 #1a0e06, -1px 0 0 #1a0e06, 0 1px 0 #1a0e06, 0 -1px 0 #1a0e06, 0 0 8px rgba(214, 166, 70, .30); }
+  50% { text-shadow: 1px 0 0 #1a0e06, -1px 0 0 #1a0e06, 0 1px 0 #1a0e06, 0 -1px 0 #1a0e06, 0 0 14px rgba(255, 140, 60, .50); }
+}
+:root[data-theme="ultima"] .brand-t,
+:root[data-theme="ultima"] .name,
+:root[data-theme="ultima"] .h,
+:root[data-theme="ultima"] .pl-head h3,
+:root[data-theme="ultima"] .th-name,
+:root[data-theme="ultima"] .now-title {
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif;
+  font-weight: 800;
+  letter-spacing: .06em;
+  /* Okunaklılık: degrade dolgulu şeffaf metin yerine düz parşömen-altın renk; gölge yalnız ince koyu kontur + hafif parıltı */
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #f6dd9a;
+  color: #f6dd9a;
+  text-shadow: 1px 0 0 #1a0e06, -1px 0 0 #1a0e06, 0 1px 0 #1a0e06, 0 -1px 0 #1a0e06, 0 0 8px rgba(214, 166, 70, .30);
+}
+/* Genel metin: Segoe UI biraz daha dolgun; ikincil metin ve etiketler daha açık */
+:root[data-theme="ultima"] body { font-weight: 500; }
+:root[data-theme="ultima"] ::placeholder { color: #c9b184; opacity: 1; }
+:root[data-theme="ultima"] .now-sub,
+:root[data-theme="ultima"] .muted,
+:root[data-theme="ultima"] label,
+:root[data-theme="ultima"] small { color: #e3cfa2; }
+:root[data-theme="ultima"] .tab,
+:root[data-theme="ultima"] .btn,
+:root[data-theme="ultima"] .seg button,
+:root[data-theme="ultima"] .br-tab { font-weight: 600; }
+:root[data-theme="ultima"] .brand-t { animation: ultima-torch 3.2s ease-in-out infinite; }
+:root[data-theme="ultima"] #topwrap {
+  background-image: linear-gradient(180deg, rgba(214, 166, 70, .14), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .08) 0 1px, transparent 1px 6px);
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, auto;
+}
+:root[data-theme="ultima"] .btn,
+:root[data-theme="ultima"] .tab,
+:root[data-theme="ultima"] .seg button,
+:root[data-theme="ultima"] .br-tab { border-radius: 3px; }
+:root[data-theme="ultima"] .tab.active,
+:root[data-theme="ultima"] .seg button.on,
+:root[data-theme="ultima"] .seg button.sel,
+:root[data-theme="ultima"] .br-tab.on { box-shadow: inset 0 0 0 1px #d6a646, inset 0 -3px 0 #2f8f5b; }
+:root[data-theme="ultima"] .panel,
+:root[data-theme="ultima"] .music-left,
+:root[data-theme="ultima"] .music-right {
+  border: 2px solid #6b4a2a;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(214, 166, 70, .25), inset 0 0 18px rgba(0, 0, 0, .35);
+}
+:root[data-theme="ultima"] .msg.assistant { box-shadow: inset 3px 0 0 #2f8f5b; }
+:root[data-theme="ultima"] *:focus-visible {
+  outline: 2px solid #d6a646;
+  outline-offset: 2px;
+}
+
+/* ---------- 4) Azaltılmış hareket: süreli efektler durur ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="terminal"] .brand-t::after { animation: none; }
+  :root[data-theme="borealis"] #aurora { animation: none; }
+  :root[data-theme="semavi"] .tab.active,
+  :root[data-theme="semavi"] .seg button.on,
+  :root[data-theme="semavi"] .seg button.sel,
+  :root[data-theme="semavi"] .br-tab.on { animation: none; }
+  :root[data-theme="ultima"] .brand-t { animation: none; }
+}
+
+/* Tema canavar katmanlari (theme-monsters.js): piksel buyutme net kalsin */
+canvas.theme-monster { image-rendering: pixelated; image-rendering: crisp-edges; }
+/* Retro Terminal imleci */
+@keyframes tty-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* ==== ORTA DUNYA ==== */
+/* Orta Dünya: yeşil vadi, eski orman, altın ve parşömen. Özgün palet ve çizim (marka görseli yok).
+   Hareket yalnız fx.js 'fireflies' modunda (ateş böceği + düşen yaprak); bu blokta CSS animasyonu yok. */
+
+/* ---------- 1) Değişkenler ---------- */
+:root[data-theme="ortadunya"] {
+  --bg: #0f1914; --panel: #17241d; --panel2: #1f3026; --border: #525f4b;
+  --text: #f2e8cf; --muted: #aeb79e; --accent: #d9a74a; --accent2: #6bbf73;
+  --on-accent: #0f1914;
+  --glow: rgba(217, 167, 74, .40);
+  --claude-a: #d9a74a; --claude-b: #f2e8cf; --gemini-a: #6bbf73; --gemini-b: #a8dcae;
+  --gpt-a: #0f766e; --gpt-b: #5eead4;
+  --tabard: #4f6b3a;
+  --aurora1: rgba(217, 167, 74, .20); --aurora2: rgba(107, 191, 115, .16); --aurora3: rgba(79, 107, 58, .24);
+}
+
+/* ---------- 2) Rozet: yalnız kendi temasında; dar ekranda gizlenir ---------- */
+.badge-ortadunya { background: linear-gradient(90deg, #d9a74a, #6bbf73); color: #0f1914; border: 1px solid #525f4b; border-radius: 2px; font-family: Georgia, 'Palatino Linotype', serif; letter-spacing: 2px; }
+:root[data-theme="ortadunya"] .badge-ortadunya { display: inline-block; }
+@media (max-width: 1000px) {
+  :root[data-theme="ortadunya"] .badge-ortadunya { display: none; }
+}
+
+/* ---------- 3) Dekor ---------- */
+/* Üst çubuk: vadi ışığı + uzak dağ sırası (açık) + yakın orman sırası (koyu); hepsi statik CSS/SVG */
+:root[data-theme="ortadunya"] #topwrap {
+  background-image:
+    radial-gradient(60% 120% at 50% 0%, rgba(217, 167, 74, .14), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='40' viewBox='0 0 480 40'%3E%3Cpath d='M0 40 L0 26 L38 12 L64 22 L104 4 L140 20 L172 10 L214 26 L250 8 L292 22 L330 14 L372 24 L410 6 L446 18 L480 12 L480 40 Z' fill='%23243829'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='40' viewBox='0 0 480 40'%3E%3Cpath d='M0 40 L0 30 L60 18 L96 28 L150 14 L200 30 L262 20 L320 31 L380 16 L430 28 L480 22 L480 40 Z' fill='%231a2b1f'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #17241d, #0f1914);
+  background-repeat: no-repeat, repeat-x, repeat-x, no-repeat;
+  background-position: 0 0, 0 100%, 0 100%, 0 0;
+  background-size: 100% 100%, 480px 40px, 480px 40px, 100% 100%;
+  /* Üst kenarda ince altın vurgu: dağ silüetini çerçeveler */
+  box-shadow: inset 0 1px 0 rgba(217, 167, 74, .45);
+}
+/* Başlıklar: serif (Georgia ağırlıklı), düz parşömen-altın renk; degrade metin yok */
+:root[data-theme="ortadunya"] .brand-t,
+:root[data-theme="ortadunya"] .name,
+:root[data-theme="ortadunya"] .h,
+:root[data-theme="ortadunya"] .pl-head h3,
+:root[data-theme="ortadunya"] .th-name,
+:root[data-theme="ortadunya"] .now-title,
+:root[data-theme="ortadunya"] .settings-sec-t,
+:root[data-theme="ortadunya"] .chat-h,
+:root[data-theme="ortadunya"] .lobi-title,
+:root[data-theme="ortadunya"] .tab .lbl {
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: .05em;
+  background: none;
+  -webkit-text-fill-color: #f2d68f;
+  color: #f2d68f;
+  text-shadow: 0 1px 0 #0f1914, 0 0 10px rgba(217, 167, 74, .18);
+}
+/* Paneller: ince zeytin-taş kenar, üstte altın yansıma, köşelerde L-tırnak süsü, çok soluk parşömen dokusu */
+:root[data-theme="ortadunya"] .panel,
+:root[data-theme="ortadunya"] .music-left,
+:root[data-theme="ortadunya"] .music-right {
+  border: 1px solid #525f4b;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 #e8c15f, inset 0 0 18px rgba(0, 0, 0, .22), 0 8px 24px rgba(0, 0, 0, .35);
+  background-image:
+    linear-gradient(#d9a74a, #d9a74a), linear-gradient(#d9a74a, #d9a74a),
+    linear-gradient(#d9a74a, #d9a74a), linear-gradient(#d9a74a, #d9a74a),
+    linear-gradient(#d9a74a, #d9a74a), linear-gradient(#d9a74a, #d9a74a),
+    linear-gradient(#d9a74a, #d9a74a), linear-gradient(#d9a74a, #d9a74a),
+    repeating-linear-gradient(45deg, rgba(242, 232, 207, .025) 0 1px, transparent 1px 5px);
+  background-size: 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, auto;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+}
+/* Sekmeler ve butonlar: hafif köşe, seçili sekmede altın çerçeve + zümrüt alt çizgi */
+:root[data-theme="ortadunya"] .btn,
+:root[data-theme="ortadunya"] .tab,
+:root[data-theme="ortadunya"] .seg button,
+:root[data-theme="ortadunya"] .br-tab { border-radius: 3px; }
+:root[data-theme="ortadunya"] .tab.active,
+:root[data-theme="ortadunya"] .seg button.on,
+:root[data-theme="ortadunya"] .seg button.sel,
+:root[data-theme="ortadunya"] .br-tab.on { box-shadow: inset 0 0 0 1px #d9a74a, inset 0 -3px 0 #6bbf73; }
+:root[data-theme="ortadunya"] .msg.assistant { box-shadow: inset 3px 0 0 #6bbf73; }
+:root[data-theme="ortadunya"] *:focus-visible {
+  outline: 2px solid #d9a74a;
+  outline-offset: 2px;
+}
+/* ---------- 4) Atmosfer: tüm pencere arkasında sabit sahne (dağ sıraları, sis, altın ufuk, orman) ---------- */
+/* Gövde şeffaf; sahne body::before (z-index -1) ile çizilir. Paneller yarı saydam: sahne kenarlardan sezilir. */
+:root[data-theme="ortadunya"] body { background: transparent; }
+:root[data-theme="ortadunya"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #0f1914;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%230a110d'/><stop offset='.55' stop-color='%23142219'/><stop offset='.8' stop-color='%231c2c21'/><stop offset='1' stop-color='%232a2a1c'/></linearGradient><radialGradient id='h' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='%23f2d68f' stop-opacity='.60'/><stop offset='.45' stop-color='%23d9a74a' stop-opacity='.22'/><stop offset='1' stop-color='%23d9a74a' stop-opacity='0'/></radialGradient><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23a8b89a' stop-opacity='0'/><stop offset='.5' stop-color='%23a8b89a' stop-opacity='.22'/><stop offset='1' stop-color='%23a8b89a' stop-opacity='0'/></linearGradient></defs><rect width='1600' height='900' fill='url(%23s)'/><ellipse cx='800' cy='560' rx='700' ry='330' fill='url(%23h)'/><path d='M0 420 L120 330 L210 380 L320 280 L430 370 L540 300 L660 390 L780 290 L900 380 L1010 310 L1130 385 L1240 295 L1360 375 L1480 320 L1600 380 L1600 900 L0 900 Z' fill='%232f4a38'/><rect y='330' width='1600' height='160' fill='url(%23f)'/><path d='M0 520 L150 440 L260 500 L380 420 L500 510 L640 450 L760 520 L880 440 L1000 505 L1120 430 L1250 515 L1380 445 L1500 500 L1600 460 L1600 900 L0 900 Z' fill='%2324402d'/><rect y='470' width='1600' height='90' fill='url(%23f)'/><circle cx='880' cy='440' r='3' fill='%23f2d68f' opacity='.85'/><circle cx='1250' cy='515' r='2.5' fill='%23f2d68f' opacity='.75'/><path d='M0 660 L16 600 L24 612 L40 660 L56 608 L64 620 L80 660 L96 616 L104 628 L120 660 L136 600 L144 612 L160 660 L176 608 L184 620 L200 660 L216 616 L224 628 L240 660 L256 600 L264 612 L280 660 L296 608 L304 620 L320 660 L336 616 L344 628 L360 660 L376 600 L384 612 L400 660 L416 608 L424 620 L440 660 L456 616 L464 628 L480 660 L496 600 L504 612 L520 660 L536 608 L544 620 L560 660 L576 616 L584 628 L600 660 L616 600 L624 612 L640 660 L656 608 L664 620 L680 660 L696 616 L704 628 L720 660 L736 600 L744 612 L760 660 L776 608 L784 620 L800 660 L816 616 L824 628 L840 660 L856 600 L864 612 L880 660 L896 608 L904 620 L920 660 L936 616 L944 628 L960 660 L976 600 L984 612 L1000 660 L1016 608 L1024 620 L1040 660 L1056 616 L1064 628 L1080 660 L1096 600 L1104 612 L1120 660 L1136 608 L1144 620 L1160 660 L1176 616 L1184 628 L1200 660 L1216 600 L1224 612 L1240 660 L1256 608 L1264 620 L1280 660 L1296 616 L1304 628 L1320 660 L1336 600 L1344 612 L1360 660 L1376 608 L1384 620 L1400 660 L1416 616 L1424 628 L1440 660 L1456 600 L1464 612 L1480 660 L1496 608 L1504 620 L1520 660 L1536 616 L1544 628 L1560 660 L1576 600 L1584 612 L1600 660 L1600 900 L0 900 Z' fill='%231a3022'/><g fill='%232b4433'><rect x='60' y='750' width='10' height='150'/><rect x='190' y='720' width='14' height='180'/><rect x='330' y='690' width='18' height='210'/><rect x='470' y='660' width='10' height='240'/><rect x='610' y='750' width='14' height='150'/><rect x='760' y='720' width='18' height='180'/><rect x='900' y='690' width='10' height='210'/><rect x='1040' y='660' width='14' height='240'/><rect x='1180' y='750' width='18' height='150'/><rect x='1320' y='720' width='10' height='180'/><rect x='1460' y='690' width='14' height='210'/><rect x='1560' y='660' width='18' height='240'/></g></svg>");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+}
+/* Canvas (yaprak/ateş böceği) sahnenin üstünde, İÇERİĞİN ALTINDA: sekme başlıkları ve metin parçacıklarla örtülmez */
+:root[data-theme="ortadunya"] #fx { z-index: -1; }
+/* Paneller ~%90 opak: sahne kenar ve iç boşluklardan sezilir; metin kontrastı panel rengine göre ölçülür */
+:root[data-theme="ortadunya"] .panel,
+:root[data-theme="ortadunya"] .music-left,
+:root[data-theme="ortadunya"] .music-right {
+  background-color: rgba(23, 36, 29, .74);
+}
+/* Karakterlerin durduğu boş sahne: panel neredeyse saydam, arkadaki dağ/orman görünür.
+   Mesaj ve giriş alanları (textarea/input) katı koyu kalır; boş ekran metni (.muted) ~5:1 kontrastta. */
+:root[data-theme="ortadunya"] .panel:has(.empty) {
+  background-color: rgba(23, 36, 29, .28);
+}
+/* Boş sahnede mesaj kabı da saydam: dağ/orman siluetleri ve fener karakterlerin arkasında görünür */
+:root[data-theme="ortadunya"] .panel:has(.empty) .messages { background: transparent; }
+:root[data-theme="ortadunya"] textarea,
+:root[data-theme="ortadunya"] input[type=text],
+:root[data-theme="ortadunya"] select {
+  background: #0f1914;
+  color: #f2e8cf;
+}
+
+/* ---------- 5) Okunabilirlik ve tutarlılık ---------- */
+/* Placeholder: koyu panelde açık, ikincil ama okunur (>= 5:1) */
+:root[data-theme="ortadunya"] ::placeholder { color: #b7c7b5; opacity: 1; }
+/* İkincil metinler (>= 4.5:1 panel üstünde; pasif/ikincil ton #b7c7b5) */
+:root[data-theme="ortadunya"] .now-sub,
+:root[data-theme="ortadunya"] .muted,
+:root[data-theme="ortadunya"] small { color: #b7c7b5; }
+/* Pasif düğmeler: opaklık düşürülmez (metin kontrastı korunur); metin ve kenar ayrı ayrı belirgin */
+:root[data-theme="ortadunya"] .btn:disabled,
+:root[data-theme="ortadunya"] .seg button:disabled {
+  opacity: 1;
+  color: #b7c7b5;
+  border-color: #6b7a64;
+  cursor: not-allowed;
+}
+/* Seçili segment / efor / model düğmesi: altın zemin + koyu metin (sekmelerdeki zümrüt alt çizgi korunur) */
+:root[data-theme="ortadunya"] .seg button.on,
+:root[data-theme="ortadunya"] .seg button.sel {
+  background: #d9a74a;
+  color: #0f1914;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #f2d68f, inset 0 -3px 0 #6bbf73;
+}
+/* Yerel native onay kutuları ve kaydırıcılar: parlak beyaz yerine tema altını */
+:root[data-theme="ortadunya"] input[type=checkbox],
+:root[data-theme="ortadunya"] input[type=radio],
+:root[data-theme="ortadunya"] input[type=range] { accent-color: #d9a74a; color-scheme: dark; }
+/* Özel onay kutusu / radyo: orman zemini, altın dolgu (yerel beyaz kutu yok) */
+:root[data-theme="ortadunya"] input[type=checkbox],
+:root[data-theme="ortadunya"] input[type=radio] {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin: 0 6px 0 0; vertical-align: middle;
+  background: #0f1914; border: 1px solid #8a9a7a; cursor: pointer;
+}
+:root[data-theme="ortadunya"] input[type=checkbox] { border-radius: 3px; display: inline-grid; place-content: center; }
+:root[data-theme="ortadunya"] input[type=radio] { border-radius: 50%; }
+:root[data-theme="ortadunya"] input[type=checkbox]:checked { background: #d9a74a; border-color: #f2d68f; }
+:root[data-theme="ortadunya"] input[type=checkbox]:checked::after {
+  content: ''; width: 4px; height: 8px; border: solid #0f1914; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px);
+}
+:root[data-theme="ortadunya"] input[type=radio]:checked { background: #0f1914; border: 4px solid #d9a74a; }
+:root[data-theme="ortadunya"] input:focus-visible { outline: 2px solid #d9a74a; outline-offset: 2px; }
+/* İnce altın kaydırma çubuğu (WebKit/Chromium) */
+:root[data-theme="ortadunya"] *::-webkit-scrollbar { width: 6px; height: 6px; }
+:root[data-theme="ortadunya"] *::-webkit-scrollbar-thumb { background: #8a7340; border-radius: 6px; opacity: .6; }
+/* Paneller ve gönderim kutusu: aynı parşömen-orman zemini (blur yok) */
+:root[data-theme="ortadunya"] .send-all,
+:root[data-theme="ortadunya"] .chat-panel {
+  background: rgba(23, 36, 29, .78);
+  box-shadow: inset 0 1px 0 rgba(226, 193, 112, .2), 0 8px 24px rgba(0, 0, 0, .35);
+}
+/* Birincil düğme (Gönder, Her ikisine gönder, Sohbeti aç): tekil antik altın dolgu, koyu metin */
+:root[data-theme="ortadunya"] .btn.primary {
+  background: linear-gradient(180deg, #e2c170, #b78d39);
+  color: #121a14;
+  border: 1px solid #f0d58c;
+}
+/* Yardımcı / bırak düğmeleri (Durdur, Ayrıl vb.): ikincil ton */
+:root[data-theme="ortadunya"] .btn.ghost { color: #b7c7b5; }
+
+/* ---------- 6) Tur 3b: sahne şeffaflığı, sekme/rozet, segment, emoji, karakter gölgesi ---------- */
+/* Boş sahne metni: saydam panelde okunurluk için koyu yarı saydam plaket (opaklık düşürülmez) */
+:root[data-theme="ortadunya"] .panel:has(.empty) .empty p {
+  opacity: 1; color: #b7c7b5; background: rgba(15, 25, 20, .72);
+  padding: 3px 10px; border-radius: 3px;
+}
+/* Karakter sahnesi: piksel figürler için zemin gölgesi (boş sahnede) */
+:root[data-theme="ortadunya"] .panel:has(.empty) .slot-big canvas {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45));
+}
+/* Aktif sekme: koyu orman + altın çerçeve (parlak degrade yok) */
+:root[data-theme="ortadunya"] .tab.active {
+  background: rgba(201, 168, 92, .16);
+  border: 1px solid #c9a85c;
+  color: #f0d78c;
+}
+/* Rozet: düz altın zemin, koyu metin */
+:root[data-theme="ortadunya"] .badge-ortadunya { background: #c9a85c; color: #121a14; padding: 2px 8px; letter-spacing: .08em; }
+/* Revizyon 3: üst serit karakteri üst kenara değmesin (kutu içinde 4px boşluk) */
+:root[data-theme="ortadunya"] .mini-chase { padding-top: 6px; box-sizing: border-box; }
+/* Revizyon 3: ikincil/form/durum metinleri #b6c4b2 (koyu orman üstünde >= 4.5:1) */
+:root[data-theme="ortadunya"] label,
+:root[data-theme="ortadunya"] .tab:not(.active),
+:root[data-theme="ortadunya"] .pt-mark-hint,
+:root[data-theme="ortadunya"] .pt-cost,
+:root[data-theme="ortadunya"] .pt-field,
+:root[data-theme="ortadunya"] .pt-empty { color: #b6c4b2; }
+/* Segment düğmeleri: pasif etiket okunur; seçili durum altın kenar + altın zemin + koyu metin */
+:root[data-theme="ortadunya"] .seg button { color: #b8c4b4; }
+:root[data-theme="ortadunya"] .seg button.on,
+:root[data-theme="ortadunya"] .seg button.sel { border: 1px solid #c9a85c; }
+/* Sekme ikonları: tema tonu (etiket metnine dokunmaz). Düğme içi emojiler düz metin olduğundan filtrelenmez. */
+:root[data-theme="ortadunya"] .tab .ico {
+  filter: grayscale(.55) sepia(.75) hue-rotate(8deg) saturate(1.1);
+}
+/* "Harici beyne kaydet" satırı: ayırıcı üst çizgi ve daha ferah boşluk */
+:root[data-theme="ortadunya"] .pt-mark {
+  padding: 6px 10px 0; margin-top: 6px; border-top: 1px solid rgba(201, 168, 92, .14);
+}
+/* Efor/model seçili durum: belirgin altın kenar + zemin (model seçicisiyle aynı dil) */
+:root[data-theme="ortadunya"] .seg button.on,
+:root[data-theme="ortadunya"] .seg button.sel { border-color: #d4a84f; background: #d4a84f; }
+/* ==== /ORTA DUNYA ==== */
+
+/* ==== MIAMI ==== */
+/* Miami: 80'ler sahil-neon havası (özgün; marka adı ve logo yok). Gün batımı ile gece yarısı arasında 48 sn'lik
+   yumuşak döngü. İki sabit gökyüzü katmanı: body::before = gün batımı (sabit), body::after = gece yarısı
+   (yalnız opaklığı animasyonlanır). Okunabilirlik: panel ve metin renkleri İKİ safhada da AYNI ve koyu kalır;
+   gün batımı/gece farkı yalnız arka plan katmanlarında. Ayrıca düşük grafik kalitesinde ve azaltılmış harekette gece sabit. */
+
+/* ---------- M1) Değişkenler (tek palet, iki safhada aynı) ---------- */
+:root[data-theme="miami"] {
+  --bg: #0b1026; --panel: #111836; --panel2: #18224a; --border: #2e3e7a;
+  --text: #eef7ff; --muted: #b8c8e8; --accent: #2bf0ff; --accent2: #ff4fd8;
+  --on-accent: #0b1026;
+  --glow: rgba(43, 240, 255, .35);
+  --claude-a: #2bf0ff; --claude-b: #eef7ff; --gemini-a: #ff4fd8; --gemini-b: #ffb3ec;
+  --gpt-a: #7c3aed; --gpt-b: #c4b5fd;
+  --tabard: #3a2a7a;
+  --aurora1: rgba(255, 79, 216, .20); --aurora2: rgba(43, 240, 255, .16); --aurora3: rgba(255, 122, 69, .16);
+}
+
+/* ---------- M2) Rozet: yalnız kendi temasında görünür, dar ekranda gizlenir ---------- */
+.badge-miami { background: linear-gradient(90deg, #007ea7, #c81d77); color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); border-radius: 2px; letter-spacing: 2px; }
+:root[data-theme="miami"] .badge-miami { display: inline-block; }
+@media (max-width: 1000px) {
+  :root[data-theme="miami"] .badge-miami { display: none; }
+}
+
+/* ---------- M3) Arka plan: iki sabit katman (gün batımı ve gece yarısı), yalnız gece katmanının opaklığı animasyonlu ---------- */
+/* Gövde arka planı şeffaf: renk html'den gelir; katmanlar z-index -1 ile gövde arka planının üstünde durur. */
+:root[data-theme="miami"] body { background: transparent; }
+:root[data-theme="miami"] body::before,
+:root[data-theme="miami"] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Gün batımı: piksel sahne theme-miami.css'te */
+:root[data-theme="miami"] body::before {
+  background-color: #160a2a;
+}
+/* Gece yarısı: aynı sahnenin gece safhası (theme-miami.css); opaklığı 48 sn döngüde artar/azalır */
+:root[data-theme="miami"] body::after {
+  background-color: #0b1026;
+  opacity: 0;
+  animation: miami-night 48s ease-in-out infinite;
+  will-change: opacity;
+}
+/* Yalnız opaklık: %0-35 gün batımı, %35-50 geçiş, %50-85 gece, %85-100 geçiş (48 sn) */
+@keyframes miami-night {
+  0%, 35% { opacity: 0; }
+  50%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Ekran görüntüsü/geliştirme: safhayı sabitle (kullanıcı arayüzünde ayarlanmaz) */
+html[data-theme="miami"][data-miami-phase="sunset"] body::after { animation: none; opacity: 0; }
+html[data-theme="miami"][data-miami-phase="midnight"] body::after { animation: none; opacity: 1; }
+
+/* ---------- M4) Metin ve yüzeyler: düz açık renk, gölge yalnız hafif neon parıltı (degrade metin yok) ---------- */
+:root[data-theme="miami"] .brand-t,
+:root[data-theme="miami"] .name,
+:root[data-theme="miami"] .h,
+:root[data-theme="miami"] .pl-head h3,
+:root[data-theme="miami"] .th-name,
+:root[data-theme="miami"] .now-title {
+  font-weight: 800;
+  letter-spacing: .1em;
+  /* Okunaklılık: temanın degrade metni yerine düz açık renk; parıltı en fazla 6px, düşük opaklık */
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #eef7ff;
+  color: #eef7ff;
+  text-shadow: 0 0 6px rgba(43, 240, 255, .30);
+}
+:root[data-theme="miami"] body { font-weight: 500; }
+:root[data-theme="miami"] ::placeholder { color: #a7b6da; opacity: 1; }
+:root[data-theme="miami"] .now-sub,
+:root[data-theme="miami"] .muted,
+:root[data-theme="miami"] label,
+:root[data-theme="miami"] small { color: #b8c8e8; }
+/* Pasif düğmeler (Durdur, Ayrıl vb.): opaklık düşürülmez, metin #9aa4c8 ile okunur kalır */
+:root[data-theme="miami"] .btn:disabled:not(.primary) {
+  opacity: 1;
+  color: #9aa4c8;
+  background: rgba(17, 24, 54, .6);
+  border-color: rgba(46, 62, 122, .7);
+}
+/* Birincil düğmeler: koyulaştırılmış camgöbeği→pembe degrade, beyaz yazı (iki uçta kontrast >= 5.7:1) + hafif gölge */
+:root[data-theme="miami"] .btn.primary,
+:root[data-theme="miami"] .btn.icon.big {
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(90deg, #007ea7, #c81d77);
+  border-color: transparent;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+}
+:root[data-theme="miami"] .tab,
+:root[data-theme="miami"] .btn,
+:root[data-theme="miami"] .seg button,
+:root[data-theme="miami"] .br-tab { font-weight: 600; border-radius: 2px; }
+/* Aktif sekme / seçili seg düğmesi / bildirim ve ses düğmeleri: yarı saydam neon çerçeve (gradient dolgu yok) */
+:root[data-theme="miami"] .tab.active,
+:root[data-theme="miami"] .seg button.on,
+:root[data-theme="miami"] .seg button.sel,
+:root[data-theme="miami"] .br-tab.on,
+:root[data-theme="miami"] #notifyBtn[aria-pressed="true"],
+:root[data-theme="miami"] #soundBtn[aria-pressed="true"] {
+  background: rgba(255, 62, 201, .16);
+  border: 1px solid #ff3ec9;
+  color: #ffffff;
+  box-shadow: inset 0 -3px 0 #ff4fd8;
+}
+/* Paneller: yarı saydam koyu zemin (sahne arkadan seçilsin; blur yok, CPU maliyeti yok) */
+:root[data-theme="miami"] .panel,
+:root[data-theme="miami"] .music-left,
+:root[data-theme="miami"] .music-right,
+:root[data-theme="miami"] .send-all {
+  background: rgba(17, 24, 54, .74);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(43, 240, 255, .18), 0 0 20px rgba(43, 240, 255, .08);
+}
+/* Sohbet paneli ve alt müzik çubuğu: üst kenarda üst başlıkla aynı 1px cyan-magenta ayırıcı */
+:root[data-theme="miami"] .chat-panel {
+  background: linear-gradient(90deg, #2bf0ff, #ff4fd8) top 0 / 100% 1px no-repeat, rgba(17, 24, 54, .74);
+  box-shadow: 0 0 20px rgba(43, 240, 255, .08);
+}
+:root[data-theme="miami"] #miniplayer {
+  background: linear-gradient(90deg, #2bf0ff, #ff4fd8) top 0 / 100% 1px no-repeat, rgba(17, 24, 54, .74);
+}
+:root[data-theme="miami"] .msg.assistant { box-shadow: inset 3px 0 0 #ff4fd8; }
+:root[data-theme="miami"] *:focus-visible {
+  outline: 2px solid #2bf0ff;
+  outline-offset: 2px;
+}
+/* Üst çubuk altında iki paralel ince neon çizgi (art-deco tabela tarzı) */
+:root[data-theme="miami"] #topwrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 4px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #2bf0ff, #ff4fd8) bottom 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, #ff4fd8, #2bf0ff) bottom 3px / 100% 1px no-repeat;
+}
+
+/* ---------- M5a) Tutarlılık: onay kutusu, ince neon kaydırma çubuğu, art-deco başlıklar, üst çubuk kovalamacası ---------- */
+:root[data-theme="miami"] input[type=checkbox] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  flex: none;
+  vertical-align: middle;
+  background: #141a38;
+  border: 1px solid rgba(0, 229, 255, .5);
+  border-radius: 3px;
+  cursor: pointer;
+}
+:root[data-theme="miami"] input[type=checkbox]:checked {
+  background: #ff3ec9;
+  border-color: #ff3ec9;
+}
+:root[data-theme="miami"] input[type=checkbox]:checked::after {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 6px;
+  margin: 1px 0 0 4px;
+  border: solid #141a38;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+:root[data-theme="miami"] *::-webkit-scrollbar { width: 5px; height: 5px; }
+:root[data-theme="miami"] *::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, .45); border-radius: 3px; opacity: 1; }
+/* Panel ve bölüm başlıkları: büyük harf, geniş harf aralığı, ince neon alt çizgi (metin degradesi yok) */
+:root[data-theme="miami"] .panel-head h3,
+:root[data-theme="miami"] .pl-head h3,
+:root[data-theme="miami"] .chat-h {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  border-bottom: 1px solid #2bf0ff;
+  padding-bottom: 3px;
+}
+/* Sohbet panelinin alt uyarı metni: alttan nefes payı */
+:root[data-theme="miami"] .chat-panel .chat-warn { padding-bottom: 12px; }
+
+/* ---------- M5b) Konsol sahnesi, kaydırıcılar, harici beyin satırı, aktif sekme ---------- */
+/* Boş sahne (karakterlerin durduğu alan): panel neredeyse saydam; üst satır ve girdi alanı .74 kalır */
+:root[data-theme="miami"] .panel:has(.empty) {
+  background: rgba(17, 24, 54, .30);
+}
+:root[data-theme="miami"] .panel:has(.empty) .messages {
+  background: transparent;
+}
+:root[data-theme="miami"] .panel:has(.empty) > *:not(.messages) {
+  background: rgba(17, 24, 54, .74);
+}
+/* "Bir şey yaz…" metni: alttan koyu karartma gradyanı; metin tam opak açık renk */
+:root[data-theme="miami"] .panel:has(.empty) .empty {
+  background: linear-gradient(to bottom, transparent 55%, rgba(10, 12, 30, .85) 100%);
+}
+:root[data-theme="miami"] .panel:has(.empty) .empty p {
+  opacity: 1;
+  color: #eef7ff;
+}
+/* Kaydırıcılar: palet gradyanlı ince iz, beyaz başlık (WebKit ve Firefox) */
+:root[data-theme="miami"] input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 16px;
+  accent-color: #00e5ff;
+}
+:root[data-theme="miami"] input[type=range]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #00e5ff, #ff2a85);
+}
+:root[data-theme="miami"] input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #eef7ff;
+  border: 2px solid #ff2a85;
+}
+:root[data-theme="miami"] input[type=range]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #00e5ff, #ff2a85);
+}
+:root[data-theme="miami"] input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #eef7ff;
+  border: 2px solid #ff2a85;
+}
+/* Pasif etiketler (ör. Harici beyin kutusu devre dışı): opaklık düşmez, en az #9aa4c4 */
+:root[data-theme="miami"] .pt-mark-label[aria-disabled="true"] { opacity: 1; color: #9aa4c4; }
+/* "Harici beyne kaydet" satırı: kendi koyu zemini ve dengeli iç boşluk */
+:root[data-theme="miami"] .pt-mark-label {
+  padding: 6px 12px 10px;
+  background: rgba(11, 14, 34, .72);
+}
+/* Aktif sekmeler: tek vurgu ailesi (--accent = birincil cyan) */
+:root[data-theme="miami"] .st-tab.st-active,
+:root[data-theme="miami"] .st-gtab.st-active {
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* ---------- M5) Azaltılmış hareket ve düşük grafik kalitesi: gece safhası sabit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="miami"] body::after { animation: none; opacity: 1; }
+}
+html[data-gfx="low"][data-theme="miami"] body::after { animation: none; opacity: 1; }
+/* ==== /MIAMI ==== */
+
+/* ==== GHETTO ==== */
+/* Ghetto: alacakaranlıkta yamaca yığılmış boyalı evler. Burada palet, rozet ve metin kuralları var; sahne ve piksel arayüz
+   theme-ghetto.css + theme-ghetto-sanat.css'te, hareketli figürler theme-ghetto-figurler.js'te. Kıvılcım/duman fx.js 'embersmoke'. */
+
+/* ---------- G1) Değişkenler (mor gece zemini, kehribar ışık) ---------- */
+:root[data-theme="ghetto"] {
+  --bg: #170f26; --panel: #1e1430; --panel2: #2c1d40; --border: #7a5060;
+  --text: #fff2e2; --muted: #e4d0c4; --accent: #f08a38; --accent2: #ffc65a;
+  --on-accent: #1c0f18;
+  --glow: rgba(240, 138, 56, .35);
+  --claude-a: #f08a38; --claude-b: #ffe6c0; --gemini-a: #3aa8a0; --gemini-b: #9ae0d0;
+  --gpt-a: #c8503a; --gpt-b: #ffd9a8;
+  --tabard: #3a2820;
+  --aurora1: rgba(240, 138, 56, .16); --aurora2: rgba(232, 186, 84, .12); --aurora3: rgba(201, 109, 42, .14);
+}
+
+/* ---------- G2) Rozet: yalnız kendi temasında görünür, dar ekranda gizlenir ---------- */
+.badge-ghetto { background: #f08a38; color: #1c0f18; letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="ghetto"] .badge-ghetto { display: inline-block; }
+@media (max-width: 1000px) {
+  :root[data-theme="ghetto"] .badge-ghetto { display: none; }
+}
+
+/* ---------- G3) Metin ve yüzeyler: düz renk (degrade metin yok) ---------- */
+:root[data-theme="ghetto"] body { background: transparent; font-weight: 500; }
+:root[data-theme="ghetto"] .brand-t,
+:root[data-theme="ghetto"] .name,
+:root[data-theme="ghetto"] .h,
+:root[data-theme="ghetto"] .pl-head h3,
+:root[data-theme="ghetto"] .th-name,
+:root[data-theme="ghetto"] .now-title {
+  font-weight: 700;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: #fff2e2;
+  text-shadow: none;
+}
+:root[data-theme="ghetto"] .now-sub,
+:root[data-theme="ghetto"] .muted,
+:root[data-theme="ghetto"] label,
+:root[data-theme="ghetto"] small,
+:root[data-theme="ghetto"] #tCur,
+:root[data-theme="ghetto"] #tDur { color: #e4d0c4; }
+:root[data-theme="ghetto"] .br-tab.on { box-shadow: inset 0 0 0 1px #f08a38, inset 0 -3px 0 #ffc65a; }
+:root[data-theme="ghetto"] .msg.assistant { box-shadow: inset 3px 0 0 #ffc65a; }
+:root[data-theme="ghetto"] *:focus-visible { outline: 2px solid #ffb454; outline-offset: 2px; }
+/* Sohbet bölümleri: tek yüzey */
+:root[data-theme="ghetto"] .chat-head,
+:root[data-theme="ghetto"] .chat-sec,
+:root[data-theme="ghetto"] .chat-note,
+:root[data-theme="ghetto"] .lobi-set { background: rgba(23, 15, 38, .45); }
+:root[data-theme="ghetto"] .chat-adv > .chat-sec { background: transparent; }
+:root[data-theme="ghetto"] input[type="checkbox"] { -webkit-appearance: none; appearance: none; vertical-align: middle; cursor: pointer; }
+:root[data-theme="ghetto"] input[type="checkbox"]:disabled { opacity: .75; cursor: not-allowed; }
+/* Vitrin önizlemesi: sıcak tema tonu */
+:root[data-theme="ghetto"] #view-vitrin { filter: sepia(.35) saturate(1.15); }
+/* ==== /GHETTO ==== */
+
+/* ==== DESPOT ==== */
+/* Despot: distopik deney labirenti; duvardaki ekranlardan sırıtan yönetici ve etobur lahana. Burada palet, rozet ve metin kuralları var;
+   sahne ve piksel arayüz theme-despot.css + theme-despot-sanat.css'te, hareketli figürler theme-despot-figurler.js'te. */
+
+/* ---------- G1) Değişkenler (patlıcan moru zemin, çelik mavisi çerçeve, mercan ve camgöbeği vurgu) ---------- */
+:root[data-theme="despot"] {
+  --bg: #140b19; --panel: #1d1328; --panel2: #2a2146; --border: #4a5a94;
+  --text: #fff0e6; --muted: #d9cfe0; --accent: #f0788a; --accent2: #5fd4d6;
+  --on-accent: #220a16;
+  --glow: rgba(240, 120, 138, .32);
+  --claude-a: #f0788a; --claude-b: #ffd0bd; --gemini-a: #5fd4d6; --gemini-b: #c8fff2;
+  --gpt-a: #5cb068; --gpt-b: #c4ecae;
+  --tabard: #33457c;
+  --aurora1: rgba(240, 120, 138, .14); --aurora2: rgba(95, 212, 214, .12); --aurora3: rgba(92, 176, 104, .12);
+}
+
+/* ---------- G2) Rozet: yalnız kendi temasında görünür, dar ekranda gizlenir ---------- */
+.badge-despot { background: #f0788a; color: #220a16; letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="despot"] .badge-despot { display: inline-block; }
+@media (max-width: 1000px) {
+  :root[data-theme="despot"] .badge-despot { display: none; }
+}
+
+/* ---------- G3) Metin ve yüzeyler: düz renk (degrade metin yok) ---------- */
+:root[data-theme="despot"] body { background: transparent; font-weight: 500; }
+:root[data-theme="despot"] .brand-t,
+:root[data-theme="despot"] .name,
+:root[data-theme="despot"] .h,
+:root[data-theme="despot"] .pl-head h3,
+:root[data-theme="despot"] .th-name,
+:root[data-theme="despot"] .now-title {
+  font-weight: 700;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: #fff0e6;
+  text-shadow: none;
+}
+:root[data-theme="despot"] .now-sub,
+:root[data-theme="despot"] .muted,
+:root[data-theme="despot"] label,
+:root[data-theme="despot"] small,
+:root[data-theme="despot"] #tCur,
+:root[data-theme="despot"] #tDur { color: #d9cfe0; }
+:root[data-theme="despot"] .br-tab.on { box-shadow: inset 0 0 0 1px #f0788a, inset 0 -3px 0 #5fd4d6; }
+:root[data-theme="despot"] .msg.assistant { box-shadow: inset 3px 0 0 #5fd4d6; }
+:root[data-theme="despot"] *:focus-visible { outline: 2px solid #ff9a9c; outline-offset: 2px; }
+/* Sohbet bölümleri: tek yüzey */
+:root[data-theme="despot"] .chat-head,
+:root[data-theme="despot"] .chat-sec,
+:root[data-theme="despot"] .chat-note,
+:root[data-theme="despot"] .lobi-set { background: rgba(23, 16, 34, .45); }
+:root[data-theme="despot"] .chat-adv > .chat-sec { background: transparent; }
+:root[data-theme="despot"] input[type="checkbox"] { -webkit-appearance: none; appearance: none; vertical-align: middle; cursor: pointer; }
+:root[data-theme="despot"] input[type="checkbox"]:disabled { opacity: .75; cursor: not-allowed; }
+/* ==== /DESPOT ==== */

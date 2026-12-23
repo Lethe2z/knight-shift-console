@@ -1,0 +1,7 @@
+{
+  "name": "tema-inceleme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geliştirici aracı: tema gezgini (uygulamanın parçası değil)",
+  "main": "main.js"
+}

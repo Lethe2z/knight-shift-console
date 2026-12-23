@@ -1,0 +1,64 @@
+/* Gece Paketi B: yerleşim düzeltmeleri (tasarım değişmez). */
+
+/* Müzik düğmeleri: simge kutunun TAM ortasında (piksel temalarda glifler yamuk duruyordu). */
+.btn.icon, :root[data-theme] .btn.icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; padding: 0; line-height: 1; text-align: center;
+  font-family: "Segoe UI Symbol", "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+}
+.btn.icon > *, .btn.icon::before, .btn.icon::after { line-height: 1; }
+/* Piksel temalarda simge ::before ile çizilir, metin 0 boyla durur; aradaki boşluk simgeyi sola itiyordu. */
+.btn.icon { gap: 0; }
+/* Ok ve oynatma karakterleri satırda aşağıda durur: --kay kadar yukarı alınır (araçla ölçüldü, bütün temalarda aynı yazı tipi). */
+#btnShuffle, #btnPrev, #btnNext, #miniPrev, #miniNext { --kay: 1.5px; }
+#brBack, #brReload { --kay: 2px; }
+#brFwd { --kay: 2.5px; }
+:root .btn.icon, :root[data-theme] .btn.icon { padding: 0 0 calc(2 * var(--kay, 0px)); }
+:root:is([data-theme="miami"], [data-theme="ortadunya"], [data-theme="ghetto"], [data-theme="despot"]) :is(#btnPrev, #btnNext, #miniPrev, #miniNext),
+:root:is([data-theme="ghetto"], [data-theme="despot"]) #btnShuffle { --kay: 0px; }
+#brNew { padding-top: 2.5px; padding-bottom: 5.5px; }
+:root[data-theme="terminal"] #brNew { padding-top: 4px; padding-bottom: 4px; }
+#inboxBtn > span:first-child { position: relative; top: -2px; }
+/* Üst çubuk: piksel temalarda aynı görünmez metin boşluğu; etiket görünürse aralığı kendisi taşır. */
+:root:is([data-theme="miami"], [data-theme="ortadunya"], [data-theme="ghetto"], [data-theme="despot"]) .top-right :is(#notifyBtn, #soundBtn, #profBtn, #histBtn, #themeBtn, #settingsBtn, #fsBtn) { gap: 0; }
+:root:is([data-theme="miami"], [data-theme="ortadunya"], [data-theme="ghetto"], [data-theme="despot"]) .top-right :is(#notifyBtn, #soundBtn, #profBtn, #histBtn, #themeBtn, #settingsBtn, #fsBtn) > .lbl { margin-left: 8px; }
+.st-bar .st-add, .st-bar .st-more { padding-top: 2.5px; padding-bottom: 5.5px; }
+.st-bar .st-planbtn { padding-left: 7px; padding-right: 9px; }
+
+/* Otomatik çal: açık/kapalı bakınca anlaşılır (basılı görünüm + yazı). */
+:root .theme-music-btn[aria-pressed="true"], :root[data-theme] .theme-music-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--on-accent);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,.45), 0 0 10px var(--glow); transform: translateY(1px);
+}
+.theme-music-btn[aria-pressed="false"] { opacity: .85; }
+
+/* ==== Ayarlar penceresi: tek kaydırma alanı, sabit baş/alt, devamı ipucu ==== */
+#settingsModal .settings-panel { position: relative; max-height: min(90vh, 100% - 8px); }
+#settingsModal .settings-head, #settingsModal .settings-foot { flex: 0 0 auto; }
+#settingsModal .settings-body { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+#settingsModal .settings-body > * + * { margin-top: 12px; }
+.sl-more {
+  position: absolute; left: 16px; bottom: 9px; z-index: 3;
+  padding: 5px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+  background: var(--accent); color: var(--on-accent); border: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 10px var(--glow);
+}
+.sl-more[hidden] { display: none; }
+#settingsModal .settings-panel.has-more::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 49px; height: 22px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--panel) 92%, #000));
+}
+@media (max-height: 640px) { #settingsModal .settings-panel { max-height: calc(100vh - 16px); } #settingsModal { padding: 8px; } }
+@media (max-width: 700px) { #settingsModal .settings-panel { width: calc(100vw - 16px); } }
+
+/* Onay kutuları ve seçim düğmeleri tema vurgu renginde (tarayıcının varsayılan mavisi yerine). */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+
+/* GERÇEK HATA DÜZELTMESİ: body ızgarasının tek sütunu "auto" idi; üst çubuğun taşmayan (nowrap) çocukları sütunu
+   1841 px'e şişiriyor, pencere ne kadar dar olursa olsun sayfa genişliği sabit kalıyor, içerik kesiliyor ve
+   topbar-fit.js hiç devreye girmiyordu (çubuk genişliği = içerik genişliği). Sütun pencereyle sınırlanır. */
+body { grid-template-columns: minmax(0, 1fr); }
+#topwrap, #topbar { min-width: 0; max-width: 100%; }
+
+/* Pasif düğme metni kontrastı (en az 4.5:1 hedefi): yalnız Git, Sosyal ve Ayarlar kapsamlarında. */
+.git-wrap .btn:disabled, .soc-sec .btn:disabled, #settingsModal .btn:disabled { opacity: 1; color: color-mix(in srgb, var(--text) 62%, var(--panel)); border-style: dashed; }

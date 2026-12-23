@@ -1,0 +1,63 @@
+/* Tema inceleme kontrol paneli. Kontrast hedefi: metin/arka plan >= 4.5:1. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: #15131c;
+  color: #f1ecff;
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.ust { padding: 14px 16px 10px; border-bottom: 1px solid #2f2a44; }
+.ilerleme { color: #c9c2dd; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.tema-ad { margin: 4px 0 8px; font-size: 20px; font-weight: 700; color: #ffffff; }
+.tema-satir { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tema-sec { min-width: 0; font-weight: 600; cursor: pointer; }
+.ekran-satir { display: flex; align-items: center; gap: 8px; }
+.ekran-ad { flex: 1; text-align: center; color: #ffd27a; font-weight: 600; }
+.icerik { flex: 1; overflow: auto; padding: 14px 16px; }
+.soru { display: block; margin: 12px 0 6px; font-weight: 700; color: #ffffff; }
+.soru:first-child { margin-top: 0; }
+.satir { display: flex; gap: 8px; }
+.ipucu { margin: 6px 0 0; color: #c9c2dd; font-size: 12px; }
+.giris {
+  flex: 1;
+  width: 100%;
+  background: #0f0d15;
+  color: #f1ecff;
+  border: 1px solid #4a4266;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+}
+.giris:focus { outline: 2px solid #9d8cff; outline-offset: 1px; }
+.alan { resize: vertical; min-height: 120px; }
+.dugme {
+  background: #2b2740;
+  color: #f1ecff;
+  border: 1px solid #4a4266;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dugme:hover:not(:disabled) { background: #3a3455; }
+.dugme:focus-visible { outline: 2px solid #9d8cff; outline-offset: 2px; }
+.dugme:disabled { opacity: .45; cursor: default; }
+.dugme.ana { background: #5b4bb8; border-color: #7a68d6; color: #ffffff; }
+.dugme.ana:hover:not(:disabled) { background: #6a58cc; }
+.dugme.uygula { background: #1f7a4d; border-color: #2f9e66; color: #ffffff; }
+.dugme.uygula:hover:not(:disabled) { background: #26925d; }
+.dugme.ikincil { background: #221f30; }
+.uyari { min-height: 1.4em; margin: 12px 0 0; color: #ffd27a; font-weight: 600; }
+.alt {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid #2f2a44;
+}
+

@@ -1,0 +1,232 @@
+/* Sohbet depolama arayüzü: tercih penceresi, kota kutusu, uyarı çubuğu, Ayarlar'daki "Sohbet" bölümü.
+   Renkler yalnız tema değişkenleriyle (--bg, --panel, --panel2, --border, --text, --muted, --accent,
+   --accent2, --on-accent, --glow). Modal kalıbı chat.css / settings.css ile aynıdır. */
+
+/* ==== Modal (sayfa üstü, Ayarlar penceresinin de üstünde) ==== */
+.cs-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.cs-modal[hidden],
+.cs-modal [hidden] { display: none !important; }
+
+.cs-card {
+  width: min(460px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+  border-radius: 12px;
+  box-shadow: 0 0 22px var(--glow);
+}
+
+.cs-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+
+.cs-foot { justify-content: flex-end; }
+.cs-foot .btn { max-width: 100%; }
+
+.cs-status {
+  min-height: 1.2em;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.cs-hint { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.cs-note { margin: 4px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+
+.cs-fset {
+  margin: 0;
+  padding: 8px 10px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel2);
+}
+.cs-legend { padding: 0 4px; font-size: 12px; color: var(--accent2); }
+
+/* ==== Radyo ve onay kutusu satırları (etiket tıklanabilir, geniş dokunma alanı) ==== */
+.cs-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px;
+  min-width: 0;
+  cursor: pointer;
+}
+.cs-radio input,
+.cs-check input,
+.cs-row input { margin-top: 3px; accent-color: var(--accent); flex: 0 0 auto; }
+.cs-radio-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cs-radio-t { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.cs-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ==== Kota kutusu: konuşma listesi (dar/dikey pencerede kaydırılır, taşmaz) ==== */
+.cs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(40vh, 300px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.cs-list[hidden] { display: none; }
+.cs-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 6px;
+  min-width: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.cs-row:hover { background: var(--panel2); }
+.cs-row-t { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+
+/* ==== Kullanım çubuğu (Ayarlar) ==== */
+.cs-bar {
+  height: 8px;
+  margin: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.cs-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.25s ease;
+}
+.cs-set { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.cs-set > .settings-sec-t { margin-bottom: 0; }
+.cs-set .cs-hint { margin: 0; }
+
+/* ==== Uyarı çubuğu (sohbet paneli üstünde, bekleyen mesaj) ==== */
+.cs-warn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 6px 0;
+  padding: 6px 8px;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cs-warn[hidden] { display: none; }
+.cs-warn-t { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+
+/* Panel kapalıyken #chatBtn üstündeki küçük işaret */
+.cs-pend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.cs-pend[hidden] { display: none; }
+
+/* ==== Düğmeler ==== */
+.cs-modal .btn.danger,
+.cs-set .btn.danger { border-color: #f87171; color: #fca5a5; }
+.cs-modal .btn.danger:not(:disabled):hover { color: #fff; background: color-mix(in srgb, #ef4444 35%, transparent); }
+.cs-modal input[type=checkbox], .cs-modal input[type=radio], .cs-set input[type=checkbox], .cs-set input[type=radio], .chat-modal input { accent-color: var(--accent); color-scheme: dark; }
+.cs-modal .btn:disabled,
+.cs-set .btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ==== Odak: her etkileşimli öğe görünür odak alır ==== */
+.cs-modal button:focus-visible,
+.cs-modal input:focus-visible,
+.cs-set button:focus-visible,
+.cs-set input:focus-visible,
+#chatBtn .cs-pend:focus-visible,
+.cs-warn button:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .cs-card { padding: 10px; gap: 8px; }
+  .cs-foot { justify-content: stretch; }
+  .cs-foot .btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-fill { transition: none; }
+}
+
+/* Sekme bağlam menüsü (sağ tık / Shift+F10): gövde body'ye eklenir, sabit konumlu */
+.chat-ctx {
+  position: fixed;
+  z-index: 10000;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.chat-ctx-item {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-ctx-item:hover,
+.chat-ctx-item:focus-visible { background: color-mix(in srgb, var(--accent) 18%, transparent); outline: none; }
+
+/* Onay penceresi: "Sil" kırmızımsı vurgu (chat-modal içinde) */
+.chat-modal .btn.danger { border-color: #f87171; color: #fca5a5; background: color-mix(in srgb, #ef4444 14%, transparent); }
+
+/* Kendi oturum satırı ve arkadaş durum satırı: ince, ikinci satır */
+.chat-sess,
+.chat-fstat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex: 1 1 100%; font-size: 11px; color: var(--muted); }
+.chat-sess { padding: 0 4px; }
+.chat-fstat { padding: 0 0 0 22px; }
+.chat-np { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.chat-np-btn { font-size: 11px; padding: 1px 6px; }
+.chat-ctx-item:disabled { opacity: 0.5; }

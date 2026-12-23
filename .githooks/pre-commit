@@ -1,0 +1,3 @@
+#!/bin/sh
+# Kayittan once ozel bilgi denetimi. Kurulum: npm install (ya da node araclar/ozel-bilgi-denetimi.js --kur)
+exec node araclar/ozel-bilgi-denetimi.js

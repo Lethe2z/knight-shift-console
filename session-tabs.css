@@ -1,0 +1,81 @@
+/* Oturum sekmeleri, grup açılır listesi, Token tasarrufu penceresi. Renkler yalnız tema değişkenleriyle. */
+.messages[hidden] { display: none !important; }
+
+.st-bar { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 4px; padding: 6px 8px 0; min-width: 0; position: relative; z-index: 5; }
+/* Panel başka sekmedeyken de görünür kalsın (panel-tabs.css gizleme kuralından daha özgül). */
+.panel.pt-on > .st-bar.st-bar.st-bar.st-bar { display: flex !important; }
+.st-strip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.st-tab, .st-gtab {
+  font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; max-width: 170px;
+  padding: 4px 8px; background: transparent; color: var(--muted); cursor: pointer;
+  border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0;
+}
+.st-tab:hover, .st-gtab:hover { color: var(--text); }
+.st-tab.st-active, .st-gtab.st-active { color: var(--text); background: var(--panel2); border-color: var(--accent); box-shadow: 0 0 8px var(--glow); }
+.st-tab:focus-visible, .st-gtab:focus-visible, .st-add:focus-visible, .st-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.st-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex: 0 0 auto; }
+.st-dot.busy { background: var(--accent); box-shadow: 0 0 6px var(--glow); animation: st-pulse 1s ease-in-out infinite; }
+@keyframes st-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .st-dot.busy { animation: none; } }
+.st-flag { font-size: 10px; }
+.st-x { margin-left: 2px; padding: 0 3px; border-radius: 4px; opacity: .55; line-height: 1; }
+.st-x:hover { opacity: 1; background: var(--border); }
+.st-count { min-width: 14px; padding: 0 4px; border-radius: 99px; font-size: 10px; line-height: 14px; text-align: center; background: var(--accent); color: var(--on-accent); }
+.st-caret, .st-gico { font-size: 10px; }
+.st-add, .st-more {
+  font: inherit; font-size: 13px; line-height: 1; padding: 4px 8px; cursor: pointer; color: var(--muted);
+  background: transparent; border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0;
+}
+.st-add:hover, .st-more:hover { color: var(--text); border-color: var(--accent); }
+
+/* Grup: üzerine gelince altında açılır liste */
+.st-group { position: relative; }
+.st-drop {
+  display: none; position: absolute; left: 0; top: 100%; z-index: 30; min-width: 160px; flex-direction: column; gap: 2px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 0 8px 8px 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+}
+.st-group:hover > .st-drop, .st-group:focus-within > .st-drop, .st-group.st-open > .st-drop { display: flex; }
+.st-drop .st-tab { border: 1px solid transparent; border-radius: 6px; max-width: none; }
+.st-drop .st-tab.st-active { border-color: var(--accent); }
+.st-empty { padding: 4px 8px; font-size: 11px; color: var(--muted); }
+
+/* Pencere */
+.st-back { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); }
+.st-dlg, .st-ask {
+  background: var(--panel); color: var(--text); border: 1px solid var(--accent); border-radius: 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6), 0 0 18px var(--glow);
+}
+.st-dlg { width: min(680px, 94vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+.st-ask { width: min(360px, 92vw); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.st-dhead { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }
+.st-title { margin: 0; font-size: 14px; }
+.st-dx { font: inherit; font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted); background: transparent; border: none; padding: 2px 6px; border-radius: 6px; }
+.st-dx:hover { color: var(--text); background: var(--border); }
+.st-dtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--border); }
+.st-dtab { font: inherit; font-size: 12px; padding: 5px 10px; color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; cursor: pointer; }
+.st-dtab.st-on { color: var(--text); background: var(--panel2); border-color: var(--border); }
+.st-dtab:focus-visible, .st-dx:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.st-dbody { overflow-y: auto; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.st-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel2); }
+.st-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.st-row > .pt-field { flex: 1 1 140px; }
+.st-num { max-width: 150px; }
+.st-sep { height: 1px; margin: 3px 4px; background: var(--border); }
+.st-dir { min-height: 64px; }
+.st-roles { display: flex; flex-direction: column; gap: 8px; }
+.st-skhead { align-items: center; justify-content: space-between; }
+.st-q { min-width: 28px; font-weight: 700; border-radius: 99px; }
+.st-help { padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--panel2); }
+.st-help[hidden] { display: none; }
+.st-h4 { margin: 10px 0 4px; font-size: 12px; color: var(--accent2); }
+.st-p { margin: 0 0 6px; }
+.st-ul { margin: 0 0 6px; padding-left: 18px; font-size: 12px; line-height: 1.5; }
+.st-code { margin: 4px 0 8px; padding: 8px; font-size: 11px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.st-code[hidden] { display: none; }
+.st-planbtn.st-on { border-color: var(--accent); color: var(--accent); }
+.st-planbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 10px; margin: 0 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel2, var(--panel)); font-size: 12.5px; }
+.st-planbar[hidden] { display: none; }
+.st-plan-t { flex: 1 1 200px; }
+.st-setkeep, .st-setperm { margin: 12px 18px 16px; border-top: 1px solid var(--border); padding-top: 10px; display: grid; gap: 6px; }
+.st-setperm > summary { cursor: pointer; font-weight: 600; }
+.st-back-top { z-index: 200; }

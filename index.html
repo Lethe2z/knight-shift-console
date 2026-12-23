@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="gece">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: file:; media-src 'self' blob: file: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; child-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'none'; font-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none';">
+  <title>Knight Shift</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="lobi.css">
+  <link rel="stylesheet" href="chat-store.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="themes-extra.css">
+  <link rel="stylesheet" href="progress.css">
+  <link rel="stylesheet" href="vitrin.css">
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="accounts.css">
+  <link rel="stylesheet" href="radio.css">
+  <link rel="stylesheet" href="panel-tabs.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="session-tabs.css">
+  <link rel="stylesheet" href="social.css">
+  <link rel="stylesheet" href="ajan-bildirim.css">
+  <link rel="stylesheet" href="kota.css">
+  <link rel="stylesheet" href="theme-ortadunya-sanat.css">
+  <link rel="stylesheet" href="theme-ortadunya.css">
+  <link rel="stylesheet" href="theme-miami-sanat.css">
+  <link rel="stylesheet" href="theme-miami.css">
+  <link rel="stylesheet" href="theme-ghetto-sanat.css">
+  <link rel="stylesheet" href="theme-ghetto.css">
+  <link rel="stylesheet" href="theme-despot-sanat.css">
+  <link rel="stylesheet" href="theme-despot.css">
+  <link rel="stylesheet" href="theme-sade.css">
+  <link rel="stylesheet" href="theme-sahneler.css">
+  <link rel="stylesheet" href="bg-blur.css">
+  <link rel="stylesheet" href="gece-b.css">
+  <link rel="stylesheet" href="git.css">
+  <link rel="stylesheet" href="pencere.css">
+</head>
+<body>
+  <div id="aurora" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div id="pencereCubugu">
+    <span class="pc-ad">Knight Shift</span>
+    <div class="pc-dugmeler" role="group" aria-label="Pencere">
+      <button type="button" id="pcKucult" class="btn sm" title="Küçült" aria-label="Küçült"><svg class="pc-duz" viewBox="0 0 11 11" aria-hidden="true"><path d="M1.5 5.5h8"/></svg><svg class="pc-piksel" viewBox="0 0 11 11" aria-hidden="true"><path d="M0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1z"/></svg></button>
+      <button type="button" id="pcBuyut" class="btn sm" title="Büyüt" aria-label="Büyüt"><svg class="pc-duz" viewBox="0 0 11 11" aria-hidden="true"><rect class="pc-tek" x="1.5" y="1.5" width="8" height="8" rx="1.5"/><path class="pc-geri" d="M3.8 3.4V1.5h5.7v5.7H7.6M1.5 3.8h5.7v5.7H1.5z"/></svg><svg class="pc-piksel" viewBox="0 0 11 11" aria-hidden="true"><path class="pc-tek" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM10 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1z"/><path class="pc-geri" d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM3 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM7 8h1v1h-1zM0 9h1v1h-1zM7 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z"/></svg></button>
+      <button type="button" id="pcKapat" class="btn sm" title="Kapat" aria-label="Kapat"><svg class="pc-duz" viewBox="0 0 11 11" aria-hidden="true"><path d="M2 2l7 7M9 2l-7 7"/></svg><svg class="pc-piksel" viewBox="0 0 11 11" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1z"/></svg></button>
+    </div>
+  </div>
+
+  <header id="topwrap">
+    <div id="topbar">
+      <div class="brand">
+        <span class="brand-t">◆ Knight Shift</span>
+        <span class="badge badge-ny">NEW YEAR</span>
+        <span class="badge badge-hell">HELL</span>
+        <span class="badge badge-cth">R'LYEH</span>
+        <span class="badge badge-steam">STEAM</span>
+        <span class="badge badge-cyber">CYBER</span>
+        <span class="badge badge-ay">AY</span>
+        <span class="badge badge-sakura">SAKURA</span>
+        <span class="badge badge-mercan">MERCAN</span>
+        <span class="badge badge-vaha">VAHA</span>
+        <span class="badge badge-tty">TTY</span>
+        <span class="badge badge-wukong">WUKONG</span>
+        <span class="badge badge-aurora">AURORA</span>
+        <span class="badge badge-sumi">SUMI</span>
+        <span class="badge badge-semavi">SEMAVI</span>
+        <span class="badge badge-kozmik">KOZMIK</span>
+        <span class="badge badge-col">COL</span>
+        <span class="badge badge-galaksi">GALAKSI</span>
+        <span class="badge badge-ultima">ULTIMA</span>
+        <span class="badge badge-miami">MIAMI</span>
+        <span class="badge badge-ortadunya">ORTA DÜNYA</span>
+        <span class="badge badge-ghetto">GHETTO</span>
+        <span class="badge badge-despot">DESPOT</span>
+      </div>
+      <div id="miniChase" class="mini-chase" title="Şövalye ve tavuk"></div>
+      <nav class="tabs" role="tablist" aria-label="Bölümler">
+        <button class="tab active" role="tab" id="tab-console" aria-controls="view-console" aria-selected="true" data-tab="console" title="Konsol (Ctrl+1)" aria-label="Konsol (Ctrl+1)"><span class="ico">💬</span><span class="lbl">Konsol</span> <kbd>Ctrl+1</kbd></button>
+        <button class="tab" role="tab" id="tab-music" aria-controls="view-music" aria-selected="false" data-tab="music" title="Müzik (Ctrl+2)" aria-label="Müzik (Ctrl+2)"><span class="ico">🎵</span><span class="lbl">Müzik</span> <kbd>Ctrl+2</kbd></button>
+        <button class="tab" role="tab" id="tab-browser" aria-controls="view-browser" aria-selected="false" data-tab="browser" title="Tarayıcı (Ctrl+3)" aria-label="Tarayıcı (Ctrl+3)"><span class="ico">🌐</span><span class="lbl">Tarayıcı</span> <kbd>Ctrl+3</kbd></button>
+        <button class="tab" role="tab" id="tab-vitrin" aria-controls="view-vitrin" aria-selected="false" data-tab="vitrin" title="Vitrin (Ctrl+4)" aria-label="Vitrin (Ctrl+4)"><span class="ico">🪴</span><span class="lbl">Vitrin</span> <kbd>Ctrl+4</kbd></button>
+        <button class="tab" role="tab" id="tab-git" aria-controls="view-git" aria-selected="false" data-tab="git" title="Git" aria-label="Git" hidden><span class="ico">⎇</span><span class="lbl">Git</span></button>
+        <button class="tab" role="tab" id="tab-profil" aria-controls="view-profil" aria-selected="false" data-tab="profil" title="Profil (Ctrl+5)" aria-label="Profil (Ctrl+5)"><span class="ico">🪪</span><span class="lbl">Profil</span> <kbd>Ctrl+5</kbd></button>
+      </nav>
+      <div class="top-right">
+        <button id="notifyBtn" class="btn sm" aria-pressed="true" title="Masaüstü bildirimi" aria-label="Masaüstü bildirimi">🔔 <span class="lbl">Bildirim</span></button>
+        <button id="soundBtn" class="btn sm" aria-pressed="false" title="Bildirim sesi" aria-label="Bildirim sesi">🔇 <span class="lbl">Ses</span></button>
+        <div class="prof-wrap">
+          <button id="profBtn" class="btn sm" title="Çalışma alanı profilleri" aria-label="Çalışma alanı profilleri" aria-haspopup="dialog" aria-expanded="false" aria-controls="profPop">🗂 <span class="lbl">Profiller</span></button>
+          <div id="profPop" class="prof-pop" role="dialog" aria-label="Çalışma alanı profilleri" hidden>
+            <button type="button" class="btn sm primary prof-save-open">Mevcut düzeni profil olarak kaydet</button>
+            <div class="prof-savebox" hidden>
+              <input type="text" class="prof-name" maxlength="40" spellcheck="false" aria-label="Profil adı" placeholder="Profil adı">
+              <button type="button" class="btn sm primary prof-save-ok">Kaydet</button>
+              <button type="button" class="btn sm ghost prof-save-cancel">İptal</button>
+            </div>
+            <div class="prof-msg" role="status" hidden></div>
+            <div class="prof-head-t">Kayıtlı profiller</div>
+            <ul class="prof-list"></ul>
+          </div>
+        </div>
+        <button id="histBtn" class="btn sm" title="Oturum geçmişi" aria-label="Oturum geçmişi" aria-expanded="false" aria-controls="histDrawer">🕘 <span class="lbl">Geçmiş</span></button>
+        <div class="theme-wrap">
+          <button id="themeBtn" class="btn sm" title="Temalar" aria-label="Temalar" aria-haspopup="dialog" aria-expanded="false">🎨 <span class="lbl">Temalar</span></button>
+          <div id="themePop" class="theme-pop" role="dialog" aria-label="Temalar ve görünüm" hidden>
+            <div id="themeLook" class="tg"></div>
+            <div id="themeList" class="th-list" role="listbox" aria-label="Tema seç"></div>
+          </div>
+        </div>
+        <button id="settingsBtn" class="btn sm" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="dialog">⚙ <span class="lbl">Ayarlar</span></button>
+        <button id="fsBtn" class="btn sm" title="Tam ekran (F11)" aria-label="Tam ekran (F11)">⛶ <span class="lbl">Tam ekran</span></button>
+      </div>
+    </div>
+    <div id="lights" class="lights" aria-hidden="true"></div>
+    <div class="alert" aria-hidden="true">▲ CEHENNEM MODU ▲ HELLISH ▲ CEHENNEM MODU ▲ HELLISH ▲</div>
+  </header>
+
+  <main id="views">
+    <section id="view-console" class="view active" role="tabpanel" aria-labelledby="tab-console">
+      <div class="send-all">
+        <textarea id="sendAllText" rows="2" aria-label="İki yuvaya gönderilecek metin" placeholder="İki yuvaya aynı anda… (Enter gönderir, Shift+Enter satır)"></textarea>
+        <button id="sendAllBtn" class="btn primary">Her ikisine gönder</button>
+        <button id="chatBtn" class="btn" title="Sohbet (grup, özel mesaj, titreşim)" aria-label="Sohbet" aria-expanded="false" aria-controls="chatPanel">💬 <span class="lbl">Sohbet</span><span id="chatBadge" class="chat-badge" hidden></span></button>
+      </div>
+      <div id="consoleBody" class="console-body">
+      <div id="split" class="split">
+        <div class="panel" id="panel-left" data-provider="claude"></div>
+        <div id="splitter" class="splitter" role="separator" aria-orientation="vertical" aria-label="Panel genişliğini ayarla (sol/sağ ok tuşları)" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" tabindex="0" title="Genişliği ayarla"></div>
+        <div class="panel" id="panel-right" data-provider="gemini"></div>
+      </div>
+      <aside id="chatPanel" class="chat-panel" aria-label="Sohbet" hidden></aside>
+      </div>
+    </section>
+
+    <section id="view-music" class="view" role="tabpanel" aria-labelledby="tab-music">
+      <div class="music-left">
+        <div id="gramoWrap" class="gramo-wrap"></div>
+        <div class="now">
+          <div class="now-info">
+            <div id="nowTitle" class="now-title">Hiçbir şey çalmıyor</div>
+            <div id="nowSub" class="now-sub">Dosya ekle ya da bir URL yapıştır</div>
+          </div>
+        </div>
+        <div class="seek-row">
+          <span id="tCur">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Parça konumu">
+          <span id="tDur">0:00</span>
+        </div>
+        <div class="transport">
+          <button id="btnShuffle" class="btn icon" title="Karıştır" aria-label="Karıştır">⤮</button>
+          <button id="btnPrev" class="btn icon" title="Önceki" aria-label="Önceki">⏮</button>
+          <button id="btnPlay" class="btn icon big" title="Oynat / duraklat" aria-label="Oynat / duraklat">▶</button>
+          <button id="btnNext" class="btn icon" title="Sonraki" aria-label="Sonraki">⏭</button>
+          <button id="btnRepeat" class="btn icon" title="Tekrarla" aria-label="Tekrarla">🔁</button>
+          <label class="vol">🔊 <input id="volume" type="range" min="0" max="1" step="0.01" aria-label="Ses seviyesi"></label>
+        </div>
+        <div id="musicMsg" class="music-msg"></div>
+        <div id="danceWrap" class="dance-wrap"></div>
+      </div>
+
+      <div class="music-right">
+        <div class="theme-music-row">
+          <button id="btnThemeMusic" class="btn primary theme-music-btn" title="Bu temanın önerilen listesini çalma listesine ekleyip çalar">▶ Önerilen</button>
+          <button id="btnThemeOwn" class="btn theme-music-btn" title="Bu temanın kendi müziğini çalar"><span class="ico-e">🎼</span> Tema müziğini çal</button>
+          <button id="btnThemeAuto" class="btn theme-music-btn" aria-pressed="true" title="Açıkken uygulama açılışında ve tema değişince o temanın müziği çalar. Basılı = açık">✓ Otomatik çal: Açık</button>
+          <span id="themeMusicHint" class="theme-music-hint">Bu temanın önerilen listesi çalma listesine eklenir ve başlar</span>
+        </div>
+        <div class="url-row">
+          <input id="urlInput" type="text" placeholder="YouTube veya ses URL'si yapıştır…" spellcheck="false">
+          <button id="urlPlay" class="btn primary">Çal</button>
+          <button id="urlAdd" class="btn" title="YouTube video veya liste linkini çalma listesine ekle">+ Listeye ekle</button>
+        </div>
+        <div id="ytWrap" class="yt-wrap" hidden>
+          <iframe id="ytFrame" src="about:blank" title="YouTube oynatıcı" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="pl-head">
+          <h3>Çalma listesi</h3>
+          <div class="pl-btns">
+            <button id="addTracks" class="btn sm primary">+ Dosya ekle</button>
+            <button id="clearPl" class="btn sm ghost">Temizle</button>
+          </div>
+        </div>
+        <ol id="playlist" class="playlist"></ol>
+      </div>
+    </section>
+
+    <section id="view-browser" class="view" role="tabpanel" aria-labelledby="tab-browser">
+      <div class="br-top">
+        <div class="br-tabs">
+          <div id="brList" class="br-list"></div>
+          <button id="brNew" class="btn sm" title="Yeni sekme" aria-label="Yeni sekme">+</button>
+        </div>
+        <div class="br-bar">
+          <button id="brBack" class="btn icon sm" title="Geri" aria-label="Geri">←</button>
+          <button id="brFwd" class="btn icon sm" title="İleri" aria-label="İleri">→</button>
+          <button id="brReload" class="btn icon sm" title="Yenile" aria-label="Yenile">⟳</button>
+          <input id="brAddr" type="text" aria-label="Adres çubuğu" placeholder="Adres veya arama yaz, Enter ile git" spellcheck="false">
+        </div>
+      </div>
+      <div id="brStage" class="br-stage">
+        <div id="brHome" class="br-home">
+          <div id="brHomeScene" class="scene-host"></div>
+          <div class="home-caption">Adres yaz ya da bir arama yap</div>
+        </div>
+      </div>
+    </section>
+    <section id="view-vitrin" class="view" role="tabpanel" aria-labelledby="tab-vitrin"></section>
+    <section id="view-profil" class="view" role="tabpanel" aria-labelledby="tab-profil"></section>
+    <section id="view-git" class="view" role="tabpanel" aria-labelledby="tab-git"></section>
+  </main>
+
+  <footer id="miniplayer">
+    <div class="mini-rec" aria-hidden="true"></div>
+    <button id="miniTitle" class="mini-title" title="Müzik sekmesine git">Hiçbir şey çalmıyor</button>
+    <div class="mini-vol">
+      <button id="miniMute" class="btn icon sm mini-mute" type="button" title="Sessize al" aria-label="Sessize al" aria-pressed="false">🔊</button>
+      <input id="miniVolume" class="mini-volume" type="range" min="0" max="1" step="0.01" value="0.15" aria-label="Ses seviyesi">
+    </div>
+    <button id="miniPrev" class="btn icon sm" title="Önceki" aria-label="Önceki">⏮</button>
+    <button id="miniPlay" class="btn icon sm" title="Oynat / duraklat">▶</button>
+    <button id="miniNext" class="btn icon sm" title="Sonraki">⏭</button>
+    <button id="miniAdd" class="btn icon sm" type="button" title="Sıradaki olarak ekle" aria-label="Sıradaki olarak ekle" aria-haspopup="dialog" aria-expanded="false">＋</button>
+    <div id="miniAddPop" class="mini-pop" role="dialog" aria-label="Sıradaki olarak ekle" hidden>
+      <div class="mini-pop-row">
+        <input id="miniAddInput" type="text" placeholder="YouTube veya https ses adresi" autocomplete="off" spellcheck="false" aria-label="YouTube veya https ses adresi">
+        <button id="miniAddGo" class="btn sm" type="button">Ekle</button>
+      </div>
+      <div id="miniAddMsg" class="mini-pop-msg" role="status"></div>
+    </div>
+  </footer>
+
+  <aside id="histDrawer" class="hist-drawer" role="dialog" aria-labelledby="histTitle" hidden>
+    <div class="hist-head">
+      <h2 id="histTitle" class="hist-title">Oturum geçmişi</h2>
+      <button id="histClose" class="btn icon sm" title="Kapat (Esc)" aria-label="Kapat">✕</button>
+    </div>
+    <label class="hist-enable"><input type="checkbox" id="histEnable"> <span>Geçmişi kaydet</span></label>
+    <p id="histNote" class="hist-note" hidden>Yeni konuşmalar kaydedilmez; eskiler durur.</p>
+    <div id="histListView" class="hist-view">
+      <div class="hist-filters">
+        <input type="text" id="histQ" maxlength="200" spellcheck="false" aria-label="Geçmişte ara" placeholder="Geçmişte ara…">
+        <select id="histPanel" aria-label="Sağlayıcıya göre süz">
+          <option value="">Hepsi</option>
+          <option value="claude">Claude</option>
+          <option value="gemini">Gemini</option>
+          <option value="gpt">GPT</option>
+        </select>
+        <label class="hist-date"><span>Başlangıç</span><input type="date" id="histFrom" aria-label="Başlangıç tarihi"></label>
+        <label class="hist-date"><span>Bitiş</span><input type="date" id="histTo" aria-label="Bitiş tarihi"></label>
+      </div>
+      <div id="histCount" class="hist-count" role="status"></div>
+      <ul id="histList" class="hist-list"></ul>
+      <div class="hist-foot">
+        <button id="histClearAll" class="btn sm ghost" type="button">Tüm geçmişi sil</button>
+        <div id="histStats" class="hist-stats"></div>
+      </div>
+    </div>
+    <div id="histDetailView" class="hist-view" hidden>
+      <button id="histBack" class="btn sm ghost" type="button">← Liste</button>
+      <div id="histMeta" class="hist-meta"></div>
+      <div id="histConv" class="hist-conv"></div>
+      <div class="hist-actions">
+        <button id="histToLeft" class="btn sm" type="button">Sol yuvaya aktar</button>
+        <button id="histToRight" class="btn sm" type="button">Sağ yuvaya aktar</button>
+        <button id="histDel" class="btn sm ghost" type="button">Sil</button>
+      </div>
+    </div>
+    <div id="histNotice" class="hist-notice" role="status" hidden></div>
+  </aside>
+
+  <div id="settingsModal" class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden></div>
+
+  <audio id="audio" preload="auto"></audio>
+
+  <script src="providers.js"></script>
+  <script src="progress-utils.js"></script>
+  <script src="vitrin-data.js"></script>
+  <script src="flower-utils.js"></script>
+  <script src="vitrin-layout.js"></script>
+  <script src="vitrin-utils.js"></script>
+  <script src="radio-utils.js"></script>
+  <script src="panel-utils.js"></script>
+  <script src="rule-presets.js"></script>
+  <script src="layout-utils.js"></script>
+  <script src="skins-knight.js"></script>
+  <script src="skins-chicken.js"></script>
+  <script src="skins-acc.js"></script>
+  <script src="skins-knight-sekil.js"></script>
+  <script src="gfx-quality.js"></script>
+  <script src="bg-blur-utils.js"></script>
+  <script src="anim-hiz-utils.js"></script>
+  <script src="mini-look-utils.js"></script>
+  <script src="mascots.js"></script>
+  <script src="kostum-temalar.js"></script>
+  <script src="sprites-hd.js"></script>
+  <script src="gramophone.js"></script>
+  <script src="fx.js"></script>
+  <script src="moving-layers.js"></script>
+  <script src="theme-ghetto-figurler.js"></script>
+  <script src="theme-despot-figurler.js"></script>
+  <script src="theme-monsters.js"></script>
+  <script src="themes.js"></script>
+  <script src="render-utils.js"></script>
+  <script src="template-utils.js"></script>
+  <script src="yt-utils.js"></script>
+  <script src="music-defaults.js"></script>
+  <script src="theme-music-utils.js"></script>
+  <script src="session-utils.js"></script>
+  <script src="skill-utils.js"></script>
+  <script src="skill-ui.js"></script>
+  <script src="session-tabs.js"></script>
+  <script src="renderer.js"></script>
+  <script src="beyin-utils.js"></script>
+  <script src="settings-ui.js"></script>
+  <script src="tema-gorunum-ui.js"></script>
+  <script src="settings-layout.js"></script>
+  <script src="git-utils.js"></script>
+  <script src="git-ui.js"></script>
+  <script src="chat-ui.js"></script>
+  <script src="lobi-ui.js"></script>
+  <script src="chat-store-ui.js"></script>
+  <script src="atari-settings-ui.js"></script>
+  <script src="progress-ui.js"></script>
+  <script src="kayit-uyari-ui.js"></script>
+  <script src="vitrin-props-hd-a.js"></script>
+  <script src="vitrin-props-hd-b.js"></script>
+  <script src="vitrin-pencere.js"></script>
+  <script src="vitrin-rooms.js"></script>
+  <script src="vitrin-variants.js"></script>
+  <script src="vitrin-tvmodels.js"></script>
+  <script src="vitrin-atari.js"></script>
+  <script src="vitrin-scale.js"></script>
+  <script src="vitrin-art.js"></script>
+  <script src="vitrin-ui.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="profile-data.js"></script>
+  <script src="profile-art.js"></script>
+  <script src="profile-ui.js"></script>
+  <script src="social-utils.js"></script>
+  <script src="social-ui.js"></script>
+  <script src="ajan-bildirim-utils.js"></script>
+  <script src="dosya-penceresi-ui.js"></script>
+  <script src="ajan-bildirim-ui.js"></script>
+  <script src="kota-utils.js"></script>
+  <script src="kota-ui.js"></script>
+  <script src="accounts-ui.js"></script>
+  <script src="radio-ui.js"></script>
+  <script src="topbar-fit.js"></script>
+  <script src="pencere-ui.js"></script>
+  <script src="rule-presets-ui.js"></script>
+  <script src="panel-tabs.js"></script>
+  <script src="layout-edit.js"></script>
+</body>
+</html>

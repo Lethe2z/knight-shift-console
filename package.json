@@ -1,0 +1,18 @@
+{
+  "name": "dual-console",
+  "version": "1.0.0",
+  "description": "Knight Shift Console: two AI coding agents side by side, with 33 animated pixel themes",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare": "node araclar/ozel-bilgi-denetimi.js --kur",
+    "denetle": "node araclar/ozel-bilgi-denetimi.js --hepsi"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

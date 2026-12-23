@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>Tema inceleme · kontrol</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="ilerleme" id="ilerleme">Tema 0/0</div>
+    <h1 class="tema-ad" id="temaAd">Yükleniyor…</h1>
+    <div class="tema-satir">
+      <button type="button" id="temaGeri" class="dugme" aria-label="Önceki temaya geç">&lt;</button>
+      <select id="temaSec" class="giris tema-sec" aria-label="Temaya geç"></select>
+      <button type="button" id="temaIleri" class="dugme" aria-label="Sonraki temaya geç">&gt;</button>
+    </div>
+    <div class="ekran-satir">
+      <button type="button" id="geri" class="dugme" aria-label="Önceki ekran">&lt; Geri</button>
+      <span class="ekran-ad" id="ekranAd" aria-live="polite"></span>
+      <button type="button" id="ileri" class="dugme" aria-label="Sonraki ekran">İleri &gt;</button>
+    </div>
+  </header>
+
+  <main class="icerik">
+    <label class="soru" for="muzik">1. Tema müziği (URL)</label>
+    <div class="satir">
+      <input type="url" id="muzik" class="giris" placeholder="https://… (boş bırakabilirsin)" autocomplete="off" spellcheck="false">
+      <button type="button" id="dene" class="dugme ikincil">Dene</button>
+    </div>
+    <p class="ipucu">Yalnız https. YouTube bağlantısı video ya da liste olmalı. Dene, adresi uygulamanın oynatıcısında çalar; listeye eklemez.</p>
+
+    <label class="soru" for="not">2. Notun</label>
+    <textarea id="not" class="giris alan" rows="7" spellcheck="false" placeholder="Bu tema hakkında notun…"></textarea>
+
+    <p class="uyari" id="uyari" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="alt">
+    <button type="button" id="tamam" class="dugme ana">Tamam</button>
+    <button type="button" id="uygula" class="dugme uygula">Uygula</button>
+  </footer>
+
+  <script src="panel.js"></script>
+</body>
+</html>
