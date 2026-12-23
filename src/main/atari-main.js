@@ -1,4 +1,5 @@
 'use strict';
+const { tr } = require('../shared/i18n');
 // Atari penceresi (ana surec): tek ornek, ayri renderer. Modal DEGIL (parent verilmez); ana uygulamayi bloklamaz.
 // Pencere: cerceve yok, seffaf, boyutlandirilamaz; sayfa atari.html (CSP sayfada), preload atari-preload.js.
 // Gezinme ve yeni pencere engelli; yalniz atari.html yuklenebilir.
@@ -12,9 +13,9 @@ function createAtariWindowManager(opts) {
   const BrowserWindow = o.BrowserWindow;
   const pathMod = o.path;
   const dir = o.dir;
-  if (typeof BrowserWindow !== 'function') throw new TypeError('BrowserWindow gerekli');
-  if (!pathMod || typeof pathMod.join !== 'function') throw new TypeError('path gerekli');
-  if (!dir || typeof dir !== 'string') throw new TypeError('Atari dizini gerekli');
+  if (typeof BrowserWindow !== 'function') throw new TypeError(tr('BrowserWindow gerekli'));
+  if (!pathMod || typeof pathMod.join !== 'function') throw new TypeError(tr('path gerekli'));
+  if (!dir || typeof dir !== 'string') throw new TypeError(tr('Atari dizini gerekli'));
   const isDev = o.isDev === true;
 
   const pagePath = pathMod.join(dir, 'atari.html');

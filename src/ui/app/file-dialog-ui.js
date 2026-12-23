@@ -52,10 +52,10 @@
     const win = { key: o.key, max: false, dead: false };
     let box = clampBox({ w: o.w, h: o.h, x: (g.innerWidth - Math.min(o.w, g.innerWidth)) / 2 + off, y: Math.max(56, (g.innerHeight - o.h) / 2) + off });
     const title = h('span', { class: 'dw-title', text: o.title });
-    const esc = h('button', { type: 'button', class: 'btn sm dw-esc', title: 'Kapat (Esc)', on: { click: () => win.close() } }, [h('kbd', { text: 'Esc' }), ' Kapatmak için bas']);
-    const maxB = btn('⛶', 'Büyüt', () => win.toggleMax(), 'dw-ctl');
+    const esc = h('button', { type: 'button', class: 'btn sm dw-esc', title: tr('Kapat (Esc)'), on: { click: () => win.close() } }, [h('kbd', { text: 'Esc' }), tr(' Kapatmak için bas')]);
+    const maxB = btn('⛶', tr('Büyüt'), () => win.toggleMax(), 'dw-ctl');
     // Sıra: dosya adı solda; Esc ipucu sağdaki denetimlerin (büyüt, kapat) yanında.
-    const closeX = px(btn('✕', 'Kapat', () => win.close(), 'dw-ctl dw-x'), 'close');
+    const closeX = px(btn('✕', tr('Kapat'), () => win.close(), 'dw-ctl dw-x'), 'close');
     const head = h('div', { class: 'dw-head' }, [h('span', { class: 'dw-ico', text: o.icon || '📁', 'data-px': o.px || 'folder', 'aria-hidden': 'true' }), title, h('span', { class: 'dw-gap' }), esc, maxB, closeX]);
     win.body = h('div', { class: 'dw-body' });
     win.foot = h('div', { class: 'dw-foot', hidden: true });
@@ -66,7 +66,7 @@
     win.toggleMax = (f) => {
       win.max = typeof f === 'boolean' ? f : !win.max;
       win.el.classList.toggle('dw-max', win.max);
-      maxB.textContent = win.max ? '❐' : '⛶'; maxB.title = win.max ? 'Küçült' : 'Büyüt'; maxB.setAttribute('aria-label', maxB.title);
+      maxB.textContent = win.max ? '❐' : '⛶'; maxB.title = win.max ? tr('Küçült') : tr('Büyüt'); maxB.setAttribute('aria-label', maxB.title);
       place();
     };
     win.relayout = () => { box = clampBox(box); place(); };
@@ -117,7 +117,7 @@
   function openMenu(x, y, items, title) {
     const back = menu ? menu.back : document.activeElement;
     if (menu) menu.el.remove();
-    const el = h('div', { class: 'dw-menu', role: 'menu', 'aria-label': title || 'Dosya işlemleri' }, [title ? h('p', { class: 'dw-dim', text: title }) : null].concat(items.map((it) => h('button', {
+    const el = h('div', { class: 'dw-menu', role: 'menu', 'aria-label': title || tr('Dosya işlemleri') }, [title ? h('p', { class: 'dw-dim', text: title }) : null].concat(items.map((it) => h('button', {
       type: 'button', role: 'menuitem', class: 'dw-mi' + (it.danger ? ' bad' : ''), text: it.label, on: { click: () => { if (!it.keep) closeMenu(); it.run(); } } }))));
     document.body.appendChild(el);
     el.style.left = Math.max(4, Math.min(x, g.innerWidth - el.offsetWidth - 4)) + 'px';
@@ -144,14 +144,14 @@
     const r = await api().trash(note.id, list).catch(() => null);
     win.delAt = Date.now();
     if (win.dead) return;
-    if (!r || !r.ok) say(win, (r && r.error) || 'Silinemedi.', true);
-    else say(win, (list.length > 1 ? list.length + ' dosya' : 'Dosya') + ' Geri Dönüşüm Kutusu\'na taşındı.');
+    if (!r || !r.ok) say(win, (r && r.error) || tr('Silinemedi.'), true);
+    else say(win, (list.length > 1 ? list.length + tr(' dosya') : tr('Dosya')) + tr(' Geri Dönüşüm Kutusu\'na taşındı.'));
   }
   function askTrash(win, note, list, x, y) {
     if (list.length < 2) { closeMenu(); trash(win, note, list); return; }
-    openMenu(x, y, [{ label: list.length + ' dosyayı sil', danger: true, run: () => trash(win, note, list) }, { label: 'Vazgeç', run: () => {} }], list.length + ' dosya Geri Dönüşüm Kutusu\'na taşınacak.');
+    openMenu(x, y, [{ label: list.length + tr(' dosyayı sil'), danger: true, run: () => trash(win, note, list) }, { label: tr('Vazgeç'), run: () => {} }], list.length + tr(' dosya Geri Dönüşüm Kutusu\'na taşınacak.'));
   }
-  const TRASH = 'Sil (Geri Dönüşüm Kutusu)';
+  const TRASH = tr('Sil (Geri Dönüşüm Kutusu)');
   // Fareyle açılınca imlecin, klavyeyle (menü tuşu) açılınca öğenin yanında.
   const spot = (e) => { const r = e.currentTarget.getBoundingClientRect(); return e.clientX || e.clientY ? [e.clientX, e.clientY] : [r.left + 16, r.top + 16]; };
 
@@ -159,13 +159,13 @@
   const say = (win, text, bad) => { const m = win.foot.querySelector('.dw-msg'); if (m) { m.textContent = text || ''; m.classList.toggle('bad', !!bad); } };
   async function act(win, name, note, i) {
     const r = await api()[name](note.id, i).catch(() => null);
-    if (!r || !r.ok) say(win, (r && r.error) || 'İşlem yapılamadı.', true);
-    else if (name === 'run') say(win, 'Çalıştırıldı.');
+    if (!r || !r.ok) say(win, (r && r.error) || tr('İşlem yapılamadı.'), true);
+    else if (name === 'run') say(win, tr('Çalıştırıldı.'));
   }
   function openPreview(note, index) {
     const sorted = () => note.files.slice().sort((a, b) => a.rel.localeCompare(b.rel, 'tr', { numeric: true }));
     let list = sorted();
-    const win = openWin({ key: 'dosya:' + note.id + ':' + index, title: 'Dosya', icon: '📄', w: 780, h: 560, cls: 'dw-prev' });
+    const win = openWin({ key: 'dosya:' + note.id + ':' + index, title: tr('Dosya'), icon: '📄', w: 780, h: 560, cls: 'dw-prev' });
     if (win.show) return win;
     let token = 0;
     win.show = async (i) => {
@@ -190,31 +190,31 @@
       const dims = h('span', { class: 'dw-dim' });
       const pxBtn = (sym, k, text, title, click, cls) => { const b = btn(text, title, click, cls); b.prepend(h('span', { class: 'an-pxi', 'data-px': k, text: sym, 'aria-hidden': 'true' }), ' '); return b; };
       for (const c of [
-        list.length > 1 ? px(btn('‹', 'Önceki dosya', () => go(-1), 'dw-nav'), 'prev') : null,
+        list.length > 1 ? px(btn('‹', tr('Önceki dosya'), () => go(-1), 'dw-nav'), 'prev') : null,
         list.length > 1 ? h('span', { class: 'dw-dim', text: (pos + 1) + ' / ' + list.length }) : null,
-        list.length > 1 ? px(btn('›', 'Sonraki dosya', () => go(1), 'dw-nav'), 'next') : null,
+        list.length > 1 ? px(btn('›', tr('Sonraki dosya'), () => go(1), 'dw-nav'), 'next') : null,
         h('span', { class: 'dw-dim', text: U.KIND_NAME[kind] + (ok ? ', ' + U.sizeText(r.size) : '') }),
         ok && r.mode === 'image' ? dims : null,
         h('span', { class: 'dw-msg', role: 'status' }), h('span', { class: 'dw-gap' }),
-        ok && r.canRun ? pxBtn('▶', 'play', 'Çalıştır', 'Bu programı ya da betiği şimdi çalıştır', () => act(win, 'run', note, i), 'primary') : null,
-        ok && r.canOpen ? btn('Programla aç', 'Bilgisayardaki varsayılan programla aç', () => act(win, 'open', note, i)) : null,
-        ok ? btn('Klasörde göster', 'Dosyayı Windows Gezgini içinde göster', () => act(win, 'reveal', note, i)) : null,
-        ok ? btn('Sil', 'Dosyayı Geri Dönüşüm Kutusu\'na taşı (Delete)', () => trash(win, note, [i]), 'dw-del') : null,
+        ok && r.canRun ? pxBtn('▶', 'play', tr('Çalıştır'), tr('Bu programı ya da betiği şimdi çalıştır'), () => act(win, 'run', note, i), 'primary') : null,
+        ok && r.canOpen ? btn(tr('Programla aç'), tr('Bilgisayardaki varsayılan programla aç'), () => act(win, 'open', note, i)) : null,
+        ok ? btn(tr('Klasörde göster'), tr('Dosyayı Windows Gezgini içinde göster'), () => act(win, 'reveal', note, i)) : null,
+        ok ? btn(tr('Sil'), tr('Dosyayı Geri Dönüşüm Kutusu\'na taşı (Delete)'), () => trash(win, note, [i]), 'dw-del') : null,
       ]) if (c) win.foot.appendChild(c);
       const none = (t) => win.body.appendChild(h('div', { class: 'dw-none' }, [h('span', { class: 'dw-big', text: ICON[kind], 'data-px': kind, 'aria-hidden': 'true' }), h('p', { text: t })]));
       win.body.className = 'dw-body dw-' + (ok ? r.mode : 'none');
-      if (!ok) return none((r && r.error) || 'Dosya açılamadı.');
-      const fail = () => { clear(win.body); win.body.className = 'dw-body dw-none-b'; none('Bu dosya burada gösterilemiyor.' + (r.canOpen ? ' "Programla aç" ile deneyebilirsin.' : '')); };
+      if (!ok) return none((r && r.error) || tr('Dosya açılamadı.'));
+      const fail = () => { clear(win.body); win.body.className = 'dw-body dw-none-b'; none(tr('Bu dosya burada gösterilemiyor.') + (r.canOpen ? tr(' "Programla aç" ile deneyebilirsin.') : '')); };
       if (r.mode === 'image') {
-        const im = h('img', { class: 'dw-img', src: r.url, alt: name, title: 'Gerçek boyut için tıkla', draggable: 'false', on: { error: fail, load: () => { im.classList.toggle('dw-small', im.naturalWidth > 0 && im.naturalWidth <= 960); dims.textContent = im.naturalWidth + ' × ' + im.naturalHeight + ' px'; }, click: () => win.body.classList.toggle('dw-real') } });
+        const im = h('img', { class: 'dw-img', src: r.url, alt: name, title: tr('Gerçek boyut için tıkla'), draggable: 'false', on: { error: fail, load: () => { im.classList.toggle('dw-small', im.naturalWidth > 0 && im.naturalWidth <= 960); dims.textContent = im.naturalWidth + ' × ' + im.naturalHeight + ' px'; }, click: () => win.body.classList.toggle('dw-real') } });
         win.body.appendChild(im);
       } else if (r.mode === 'audio') {
         win.body.appendChild(h('div', { class: 'dw-none' }, [h('span', { class: 'dw-big', text: '🎵', 'data-px': 'audio', 'aria-hidden': 'true' }), h('p', { text: name }), h('audio', { controls: true, src: r.url, on: { error: fail } })]));
       } else if (r.mode === 'video') win.body.appendChild(h('video', { controls: true, src: r.url, on: { error: fail } }));
       else if (r.mode === 'text') {
-        win.body.appendChild(h('pre', { class: 'dw-text', tabindex: '0', text: r.text || '(dosya boş)' }));
-        if (r.cut) say(win, 'Dosya büyük; yalnız ilk 512 KB gösteriliyor.');
-      } else none('Bu tür dosyanın ön izlemesi yok.' + (r.canRun ? ' "Çalıştır" ile başlatabilirsin.' : r.canOpen ? ' "Programla aç" ile açabilirsin.' : ''));
+        win.body.appendChild(h('pre', { class: 'dw-text', tabindex: '0', text: r.text || tr('(dosya boş)') }));
+        if (r.cut) say(win, tr('Dosya büyük; yalnız ilk 512 KB gösteriliyor.'));
+      } else none(tr('Bu tür dosyanın ön izlemesi yok.') + (r.canRun ? tr(' "Çalıştır" ile başlatabilirsin.') : r.canOpen ? tr(' "Programla aç" ile açabilirsin.') : ''));
     };
     win.noteId = note.id;
     // Gösterilen dosya silindiyse sıradakine geçilir; dosya kalmadıysa pencere kapanır.
@@ -231,7 +231,7 @@
       if (String(g.getSelection() || '')) return; // seçili metinde kopyalama engellenmesin
       e.preventDefault();
       const i = win.at; const at = spot(e);
-      openMenu(at[0], at[1], [{ label: 'Klasörde göster', run: () => act(win, 'reveal', note, i) }, { label: TRASH, danger: true, run: () => trash(win, note, [i]) }]);
+      openMenu(at[0], at[1], [{ label: tr('Klasörde göster'), run: () => act(win, 'reveal', note, i) }, { label: TRASH, danger: true, run: () => trash(win, note, [i]) }]);
     });
     win.el.addEventListener('keydown', (e) => {
       if (e.key !== 'Delete' || e.repeat || !win.foot.querySelector('.dw-del')) return;
@@ -250,10 +250,10 @@
   // ---------- Dosya gezgini ----------
   let mode = 'grid';
   try { mode = localStorage.getItem('dosya.gorunum') === 'list' ? 'list' : 'grid'; } catch (e) { /* yoksay */ }
-  const when = (t) => (t ? new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+  const when = (t) => (t ? new Date(t).toLocaleString(DCI18n.locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
   function openFolder(note) {
-    const root = (note.cwd || '').split(/[\\/]/).filter(Boolean).pop() || 'Dosyalar';
-    const win = openWin({ key: 'klasor:' + note.id, title: 'Hazırlanan dosyalar', icon: '📁', w: 720, h: 480, cls: 'dw-folder' });
+    const root = (note.cwd || '').split(/[\\/]/).filter(Boolean).pop() || tr('Dosyalar');
+    const win = openWin({ key: 'klasor:' + note.id, title: tr('Hazırlanan dosyalar'), icon: '📁', w: 720, h: 480, cls: 'dw-folder' });
     if (win.paint) return win;
     let dir = U.startFolder(note.files);
     win.noteId = note.id;
@@ -275,7 +275,7 @@
         e.preventDefault(); e.stopPropagation();
         const at = spot(e);
         it.focus();
-        openMenu(at[0], at[1], items.concat({ label: list.length > 1 ? list.length + ' dosyayı sil…' : TRASH, danger: true, keep: true, run: () => askTrash(win, note, list, at[0], at[1]) }));
+        openMenu(at[0], at[1], items.concat({ label: list.length > 1 ? list.length + tr(' dosyayı sil…') : TRASH, danger: true, keep: true, run: () => askTrash(win, note, list, at[0], at[1]) }));
       });
       it.addEventListener('keydown', (e) => {
         if (e.key !== 'Delete') return;
@@ -290,18 +290,18 @@
       clear(win.body); clear(win.foot);
       win.body.className = 'dw-body dw-files';
       const parts = dir ? dir.split('/') : [];
-      const crumbs = h('nav', { class: 'dw-crumbs', 'aria-label': 'Klasör yolu' }, [h('button', { type: 'button', class: 'dw-crumb', text: root, disabled: !parts.length, on: { click: () => goto('') } })]);
+      const crumbs = h('nav', { class: 'dw-crumbs', 'aria-label': tr('Klasör yolu') }, [h('button', { type: 'button', class: 'dw-crumb', text: root, disabled: !parts.length, on: { click: () => goto('') } })]);
       parts.forEach((p, i) => { crumbs.appendChild(h('span', { text: '›', 'aria-hidden': 'true' })); crumbs.appendChild(h('button', { type: 'button', class: 'dw-crumb', text: p, disabled: i === parts.length - 1, on: { click: () => goto(parts.slice(0, i + 1).join('/')) } })); });
       const setMode = (m) => { mode = m; try { localStorage.setItem('dosya.gorunum', m); } catch (e) { /* yoksay */ } win.paint(); };
       const mb = (m, t) => h('button', { type: 'button', class: 'btn sm' + (mode === m ? ' primary' : ''), 'aria-pressed': String(mode === m), text: t, on: { click: () => setMode(m) } });
-      const up = px(btn('↑', 'Üst klasör', () => goto(parts.slice(0, -1).join('/'))), 'up');
+      const up = px(btn('↑', tr('Üst klasör'), () => goto(parts.slice(0, -1).join('/'))), 'up');
       up.disabled = !parts.length;
-      win.body.appendChild(h('div', { class: 'dw-bar' }, [up, crumbs, h('span', { class: 'dw-gap' }), mb('grid', 'Simgeler'), mb('list', 'Liste')]));
+      win.body.appendChild(h('div', { class: 'dw-bar' }, [up, crumbs, h('span', { class: 'dw-gap' }), mb('grid', tr('Simgeler')), mb('list', tr('Liste'))]));
       const v = U.listFolder(note.files, dir);
       const box = h('div', { class: 'dw-items dw-as-' + mode });
       for (const f of v.folders) {
         box.appendChild(withMenu(h('button', { type: 'button', class: 'dw-item', title: f.name, on: { click: () => goto(f.dir) } }, [
-          h('span', { class: 'dw-th', text: '📁', 'data-px': 'folder', 'aria-hidden': 'true' }), h('span', { class: 'dw-name', text: f.name }), h('span', { class: 'dw-dim', text: f.count + ' dosya' })]), [{ label: 'Aç', run: () => goto(f.dir) }], under(f.dir)));
+          h('span', { class: 'dw-th', text: '📁', 'data-px': 'folder', 'aria-hidden': 'true' }), h('span', { class: 'dw-name', text: f.name }), h('span', { class: 'dw-dim', text: f.count + tr(' dosya') })]), [{ label: tr('Aç'), run: () => goto(f.dir) }], under(f.dir)));
       }
       let left = THUMBS;
       for (const f of v.files) {
@@ -310,7 +310,7 @@
         const it = h('button', { type: 'button', class: 'dw-item', title: f.name, on: { click: () => openPreview(note, f.index) } }, [th, h('span', { class: 'dw-name', text: f.name }),
           h('span', { class: 'dw-dim', text: mode === 'list' ? U.KIND_NAME[kind] : U.sizeText(f.size) }),
           mode === 'list' ? h('span', { class: 'dw-dim', text: U.sizeText(f.size) }) : null, mode === 'list' ? h('span', { class: 'dw-dim', text: when(f.mtime) }) : null]);
-        box.appendChild(withMenu(it, [{ label: 'Aç', run: () => openPreview(note, f.index) }, { label: 'Klasörde göster', run: () => act(win, 'reveal', note, f.index) }], [f.index]));
+        box.appendChild(withMenu(it, [{ label: tr('Aç'), run: () => openPreview(note, f.index) }, { label: tr('Klasörde göster'), run: () => act(win, 'reveal', note, f.index) }], [f.index]));
         if (kind === 'image' && mode === 'grid' && left-- > 0) {
           api().file(note.id, f.index).then((r) => {
             if (!r || !r.ok || !r.url || !th.isConnected) return;
@@ -323,10 +323,10 @@
       const first = v.files[0] || note.files[0];
       // İki sayı: bu klasörde kaç öğe var, bütün bildirimde kaç dosya var.
       const items = v.folders.length + v.files.length;
-      win.foot.appendChild(h('span', { class: 'dw-dim', text: items + ' öğe, toplam ' + note.files.length + ' dosya' + (note.files.length >= U.LIMITS.files ? ' (ilk ' + U.LIMITS.files + ')' : '') }));
+      win.foot.appendChild(h('span', { class: 'dw-dim', text: items + tr(' öğe, toplam ') + note.files.length + tr(' dosya') + (note.files.length >= U.LIMITS.files ? tr(' (ilk ') + U.LIMITS.files + ')' : '') }));
       win.foot.appendChild(h('span', { class: 'dw-msg', role: 'status' }));
       win.foot.appendChild(h('span', { class: 'dw-gap' }));
-      if (first) win.foot.appendChild(btn('Klasörde göster', 'Klasörü Windows Gezgini içinde göster', () => act(win, 'reveal', note, first.index)));
+      if (first) win.foot.appendChild(btn(tr('Klasörde göster'), tr('Klasörü Windows Gezgini içinde göster'), () => act(win, 'reveal', note, first.index)));
     };
     // Ok tuşlarıyla gezinme (satırlar gerçek yerleşimden okunur).
     win.body.addEventListener('keydown', (e) => {

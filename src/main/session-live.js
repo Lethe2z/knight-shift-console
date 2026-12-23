@@ -5,6 +5,7 @@
    - <yuva>-<sid>.yarim : akan yanıtın o ana kadarki hali (ani kapanmada kaybolmasın diye birkaç saniyede bir yazılır)
    - durum.json         : ajan tarafındaki konuşma kimliği (--resume / thread) ve bağlam sayaçları
    Oturum elle kapatılınca ya da temizlenince dosyaları silinir. Hiçbir hata paneli bozmaz: yalnız konsola yazılır. */
+const { tr } = require('../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const JS = require('./json-store');
@@ -20,10 +21,10 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const cut = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const keyOf = (slot, sid) => { const k = slot + '-' + sid; return KEY_RE.test(k) ? k : ''; };
 
-const AUTH_TEXT = 'Giriş gerekli: bir terminalde ajanı çalıştırıp giriş yap (kod/şifreyi uygulamaya girme).';
+const AUTH_TEXT = tr('Giriş gerekli: bir terminalde ajanı çalıştırıp giriş yap (kod/şifreyi uygulamaya girme).');
 const cutNote = (canResume) => (canResume
-  ? 'Uygulama kapandığı için bu yanıt yarıda kaldı. "devam et" yazarsan ajan kaldığı yerden sürdürür.'
-  : 'Uygulama kapandığı için bu yanıt yarıda kaldı. Mesajı yeniden gönder.');
+  ? tr('Uygulama kapandığı için bu yanıt yarıda kaldı. "devam et" yazarsan ajan kaldığı yerden sürdürür.')
+  : tr('Uygulama kapandığı için bu yanıt yarıda kaldı. Mesajı yeniden gönder.'));
 
 // CLI olayını yanıt parçalarına işler. renderer.js'teki olay akışıyla aynı sonucu verir. t: { segs, delta, text }
 function applyEvent(t, ev) {
@@ -39,16 +40,16 @@ function applyEvent(t, ev) {
     case 'text': if (!t.delta && ev.text) add(ev.text, true); break;
     case 'tool': push({ kind: 'tool', name: cut(ev.name, 60), input: cut(typeof ev.input === 'string' ? ev.input : '', 160) }); break;
     case 'result':
-      if (ev.isError) push({ kind: 'err', text: cut(ev.text || 'Hata', LIMIT.small) });
+      if (ev.isError) push({ kind: 'err', text: cut(ev.text || tr('Hata'), LIMIT.small) });
       else if (!t.text && ev.text) add(ev.text, false);
       break;
     case 'raw': push({ kind: 'raw', text: cut(ev.text, LIMIT.small) }); break;
     case 'stderr': if (ev.text && ev.text.trim()) push({ kind: 'err', text: cut(ev.text.trimEnd(), LIMIT.small) }); break;
     case 'auth': push({ kind: 'err', text: cut(ev.text || AUTH_TEXT, LIMIT.small) }); break;
-    case 'error': push({ kind: 'err', text: cut('Hata: ' + ev.text, LIMIT.small) }); break;
+    case 'error': push({ kind: 'err', text: cut(tr('Hata: ') + ev.text, LIMIT.small) }); break;
     case 'exit':
-      if (ev.stopped) push({ kind: 'warn', text: 'Durduruldu.' });
-      else if (ev.code !== 0) push({ kind: 'err', text: cut('Süreç kodu ' + ev.code + ' ile bitti' + (ev.detail ? '\n' + ev.detail : ''), LIMIT.small) });
+      if (ev.stopped) push({ kind: 'warn', text: tr('Durduruldu.') });
+      else if (ev.code !== 0) push({ kind: 'err', text: cut(tr('Süreç kodu ') + ev.code + tr(' ile bitti') + (ev.detail ? '\n' + ev.detail : ''), LIMIT.small) });
       break;
     default: break;
   }

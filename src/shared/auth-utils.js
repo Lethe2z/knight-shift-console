@@ -93,9 +93,9 @@
   }
 
   const BADGE = Object.freeze({
-    in: 'giriş yapıldı',
-    out: 'giriş yok',
-    missing: 'CLI kurulu değil',
+    in: tr('giriş yapıldı'),
+    out: tr('giriş yok'),
+    missing: tr('CLI kurulu değil'),
     unknown: 'bilinmiyor',
   });
 
@@ -120,26 +120,15 @@
   }
 
   function logoutConfirmText(providerName, maskedEmail) {
-    return providerName + ' hesabından çıkış yapılsın mı? (hesap: ' + (maskedEmail || 'bilinmiyor') + ')';
+    return providerName + tr(' hesabından çıkış yapılsın mı? (hesap: ') + (maskedEmail || 'bilinmiyor') + ')';
   }
 
   // Yalnızca kesin bilinen kurulum bilgileri. Komut yoksa arayüz sadece resmi sayfayı gösterir.
   const INSTALL_INFO = Object.freeze({
-    claude: Object.freeze({ name: 'Claude', cmd: null, url: 'https://docs.claude.com/en/docs/claude-code/setup' }),
-    gemini: Object.freeze({ name: 'Gemini (agy)', cmd: null, url: 'https://antigravity.google/' }),
-    gpt: Object.freeze({ name: 'GPT (Codex)', cmd: 'npm install -g @openai/codex', url: 'https://github.com/openai/codex' }),
+    claude: Object.freeze({ name: 'Claude', url: 'https://docs.claude.com/en/docs/claude-code/setup' }),
+    gemini: Object.freeze({ name: 'Gemini (agy)', url: 'https://antigravity.google/' }),
+    gpt: Object.freeze({ name: 'GPT (Codex)', url: 'https://github.com/openai/codex' }),
   });
-
-  // Uygulamadan otomatik çalıştırılabilen tek kurulum (whitelist).
-  const RUNNABLE_INSTALL = Object.freeze({
-    gpt: Object.freeze({ bin: 'npm', args: Object.freeze(['install', '-g', '@openai/codex']) }),
-  });
-
-  function runnableInstall(id) {
-    if (!Object.prototype.hasOwnProperty.call(RUNNABLE_INSTALL, id)) return null;
-    const r = RUNNABLE_INSTALL[id];
-    return { bin: r.bin, args: r.args.slice() };
-  }
 
   // detect: {id: kurulu mu}, status: {id: durum}, dismissed: bir daha gösterme.
   function helperPlan(input) {
@@ -170,7 +159,7 @@
   const api = {
     PROVIDERS, COMMANDS, INSTALL_INFO, BADGE,
     commandFor, parseStatus, maskEmail, viewOf, logoutConfirmText,
-    runnableInstall, helperPlan, fakeFromEnv,
+    helperPlan, fakeFromEnv,
   };
   if (isNode) module.exports = api;
   else g.DCAuth = api;

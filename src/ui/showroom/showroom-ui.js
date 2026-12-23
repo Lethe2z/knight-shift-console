@@ -26,27 +26,27 @@
   const ID_RE = /^[a-z0-9_-]{1,24}$/;
   const KIND = { wall: 'duvar', shelf: 'raf', floor: 'zemin' };
   const REASON = {
-    bad_pot: 'Saksı bulunamadı.',
-    pot_locked: 'Bu saksı henüz açılmadı.',
-    bad_species: 'Bu tür tanınmıyor.',
-    species_locked: 'Bu tür henüz açılmadı.',
-    occupied: 'Saksıda zaten bir çiçek var.',
-    empty: 'Saksı boş.',
-    dead: 'Bu çiçek çürüdü; önce kaldırmalısın.',
-    already: 'Bu pencerede zaten sulandı.',
-    not_ready: 'Çiçek henüz kesilemez (tam açmış ve canlı olmalı).',
-    cut_full: 'Vitrin dolu (en çok 4 kesilmiş çiçek).',
-    alive: 'Çiçek canlı; yalnız çürüyenler kaldırılabilir.',
-    bad_slot: 'Yuva bulunamadı.',
-    bad_prop: 'Eşya bulunamadı.',
-    wrong_kind: 'Bu eşya bu yuvaya uymaz.',
-    locked: 'Bu öğe henüz açılmadı.',
-    bad_channel: 'Kanal bulunamadı.',
-    bad_value: 'Geçersiz seçim.',
-    bad_room: 'Oda bulunamadı.',
-    bad_model: 'TV modeli bulunamadı.',
-    bad_pos: 'Konum geçersiz.',
-    not_placed: 'Eşya yuvada değil; önce bir yuvaya yerleştir.',
+    bad_pot: tr('Saksı bulunamadı.'),
+    pot_locked: tr('Bu saksı henüz açılmadı.'),
+    bad_species: tr('Bu tür tanınmıyor.'),
+    species_locked: tr('Bu tür henüz açılmadı.'),
+    occupied: tr('Saksıda zaten bir çiçek var.'),
+    empty: tr('Saksı boş.'),
+    dead: tr('Bu çiçek çürüdü; önce kaldırmalısın.'),
+    already: tr('Bu pencerede zaten sulandı.'),
+    not_ready: tr('Çiçek henüz kesilemez (tam açmış ve canlı olmalı).'),
+    cut_full: tr('Vitrin dolu (en çok 4 kesilmiş çiçek).'),
+    alive: tr('Çiçek canlı; yalnız çürüyenler kaldırılabilir.'),
+    bad_slot: tr('Yuva bulunamadı.'),
+    bad_prop: tr('Eşya bulunamadı.'),
+    wrong_kind: tr('Bu eşya bu yuvaya uymaz.'),
+    locked: tr('Bu öğe henüz açılmadı.'),
+    bad_channel: tr('Kanal bulunamadı.'),
+    bad_value: tr('Geçersiz seçim.'),
+    bad_room: tr('Oda bulunamadı.'),
+    bad_model: tr('TV modeli bulunamadı.'),
+    bad_pos: tr('Konum geçersiz.'),
+    not_placed: tr('Eşya yuvada değil; önce bir yuvaya yerleştir.'),
   };
 
   // ---- Küçük yardımcılar ----
@@ -97,10 +97,10 @@
     return String(Math.round(v));
   }
   function fmtDur(ms) {
-    if (!(ms > 0)) return 'şimdi';
+    if (!(ms > 0)) return tr('şimdi');
     const m = Math.ceil(ms / 60000);
     const hh = Math.floor(m / 60), mm = m % 60;
-    return hh ? hh + ' sa ' + mm + ' dk' : mm + ' dk';
+    return hh ? hh + tr(' sa ') + mm + tr(' dk') : mm + tr(' dk');
   }
   // Saksı açılış seviyesi: i. saksı (0'dan) için POTS_BY_LEVEL'de ilk sayısı i'yi aşan seviye.
   function potLevel(i) {
@@ -374,7 +374,7 @@
       const cur = curPos(slot, pid);
       drag = { mode: 'kb', pid, sid, kind: slot.kind, w: prop.w, h: prop.h, x: cur.x, y: cur.y, from: cur, moved: true };
       showRegion(slot.kind);
-      announce(prop.name + ' taşınıyor. Ok tuşları kaydırır (Shift ile 8 piksel), Enter bırakır, Escape iptal eder. x ' + cur.x + ', y ' + cur.y);
+      announce(prop.name + tr(' taşınıyor. Ok tuşları kaydırır (Shift ile 8 piksel), Enter bırakır, Escape iptal eder. x ') + cur.x + ', y ' + cur.y);
       repaint();
     }
     // Yuva düğmesinde klavye: Enter ile taşıma modu; ok tuşları odağı yuvalar arasında gezdirir (roving).
@@ -399,14 +399,14 @@
           const d = endDrag();
           if (d.x !== d.from.x || d.y !== d.from.y) {
             commit(d.pid, d.x, d.y);
-            announce('Yerleştirildi: x ' + d.x + ', y ' + d.y);
+            announce(tr('Yerleştirildi: x ') + d.x + ', y ' + d.y);
           } else {
-            announce('Konum değişmedi: x ' + d.x + ', y ' + d.y);
+            announce(tr('Konum değişmedi: x ') + d.x + ', y ' + d.y);
             repaint();
           }
         } else if (key === 'Escape') {
           endDrag();
-          announce('Taşıma iptal edildi');
+          announce(tr('Taşıma iptal edildi'));
           repaint();
         }
         return;
@@ -468,7 +468,7 @@
       const A = window.DCVitrinAtari;
       if (!A || !A.RECT) return;
       const R = A.RECT;
-      const b = h('button', { type: 'button', class: 'vt-atari', 'aria-label': 'Atari oyunu: oynamak için tıkla', title: 'Atari: oynamak için tıkla' });
+      const b = h('button', { type: 'button', class: 'vt-atari', 'aria-label': tr('Atari oyunu: oynamak için tıkla'), title: tr('Atari: oynamak için tıkla') });
       b.style.left = R.x * scale + 'px';
       b.style.top = R.y * scale + 'px';
       b.style.width = R.w * scale + 'px';
@@ -505,8 +505,8 @@
           // Eşyanın yeri: serbest konum (sürükleme/bekleyen/kayıtlı) ya da yuva. Düğmeler y'ye göre üst üste biner.
           const cp = prop ? curPos(slot, prop.id) : { x: slot.ax, y: slot.ay };
           const label = prop
-            ? { t: prop.name, s: editing ? 'Değiştirmek için tıkla, taşımak için sürükle' : '' }
-            : { t: 'Boş yuva (' + kindName(slot.kind) + ')', s: 'Eşya seçmek için tıkla' };
+            ? { t: prop.name, s: editing ? tr('Değiştirmek için tıkla, taşımak için sürükle') : '' }
+            : { t: tr('Boş yuva (') + kindName(slot.kind) + ')', s: tr('Eşya seçmek için tıkla') };
           const b = hitBtn(cp.x - Math.floor(bw / 2), cp.y - bh, bw, bh, label, 'slot:' + slot.id,
             editing ? () => { if (edit && edit.onSlot) edit.onSlot(slot.id); } : null);
           b.style.zIndex = String(Math.round(cp.y));
@@ -521,7 +521,7 @@
         }
         if (model.tv) {
           const ch = own(D.CHANNEL_BY_ID, model.tv.ch);
-          const t = 'TV: ' + (ch ? ch.name : '') + (model.tv.on ? '' : ' (kapalı)');
+          const t = 'TV: ' + (ch ? ch.name : '') + (model.tv.on ? '' : tr(' (kapalı)'));
           const A = art(), P = D.TV_POS;
           const R = (A && A.TV_BOX) || { x: P.ax - P.w / 2, y: P.ay - P.h, w: P.w, h: P.h };
           hitBtn(R.x, R.y, R.w, R.h, { t, s: '' }, 'tv', null);
@@ -532,8 +532,8 @@
           const sp = own(D.SPECIES_BY_ID, c.s);
           const names = Object.keys(model.slots).map((k) => propName(model.slots[k])).filter(Boolean);
           hitBtn(v.ax - 4, v.ay - 16, 8, 16, {
-            t: 'Kesilmiş ' + (sp ? sp.name : 'çiçek') + ' · kombo: ' + F.comboLabel(c.cb).text,
-            s: names.length ? 'Vitrinde: ' + names.join(', ') : 'Vitrinde eşya yok',
+            t: tr('Kesilmiş ') + (sp ? sp.name : tr('çiçek')) + tr(' · kombo: ') + F.comboLabel(c.cb).text,
+            s: names.length ? tr('Vitrinde: ') + names.join(', ') : tr('Vitrinde eşya yok'),
           }, 'vase:' + i, null);
         });
       });
@@ -695,9 +695,9 @@
         if (okText) say(out, typeof okText === 'function' ? okText(r) : okText, false);
         return r;
       }
-      say(out, REASON[r && r.reason] || 'İşlem yapılamadı.', true);
+      say(out, REASON[r && r.reason] || tr('İşlem yapılamadı.'), true);
       return r;
-    }, () => say(out, 'İşlem yapılamadı.', true));
+    }, () => say(out, tr('İşlem yapılamadı.'), true));
   }
 
   function sceneOwn() {
@@ -791,7 +791,7 @@
     if (!S.ui.editing) S.ui.slot = null;
     S.editBtn.setAttribute('aria-pressed', String(S.ui.editing));
     S.editBtn.classList.toggle('on', S.ui.editing);
-    S.editBtn.textContent = S.ui.editing ? 'Bitti' : 'Düzenle';
+    S.editBtn.textContent = S.ui.editing ? tr('Bitti') : tr('Düzenle');
     S.resetBtn.hidden = !S.ui.editing;
     S.editHint.hidden = !S.ui.editing;
     refreshAll();
@@ -806,7 +806,7 @@
   function resetItems() {
     const v = VA();
     if (!v || typeof v.resetPos !== 'function') return;
-    act(v.resetPos(), 'Eşyalar yuvalarına döndü.', S.statusEl);
+    act(v.resetPos(), tr('Eşyalar yuvalarına döndü.'), S.statusEl);
   }
 
   function renderSummary() {
@@ -814,8 +814,8 @@
     const xp = ci(S.prog && S.prog.xp);
     keepFocus(S.sumEl, () => {
       clear(S.sumEl);
-      S.sumEl.appendChild(h('span', { text: 'Seviye ' + v.level + ' · ' + xp + ' XP' }));
-      S.sumEl.appendChild(h('span', { text: 'Ortalama günlük token ≈ ' + fmtTok(v.avgDailyTokens) }));
+      S.sumEl.appendChild(h('span', { text: tr('Seviye ') + v.level + ' · ' + xp + ' XP' }));
+      S.sumEl.appendChild(h('span', { text: tr('Ortalama günlük token ≈ ') + fmtTok(v.avgDailyTokens) }));
     });
   }
 
@@ -824,15 +824,15 @@
     keepFocus(el, () => {
       clear(el);
       const list = S.view.cut || [];
-      el.appendChild(h('div', { class: 'vt-h2', text: 'Vitrindeki kesilmiş çiçekler (' + list.length + '/' + D.RULES.MAX_CUT + ')' }));
-      if (!list.length) { el.appendChild(h('p', { class: 'vt-hint', text: 'Henüz kesilmiş çiçek yok.' })); return; }
+      el.appendChild(h('div', { class: 'vt-h2', text: tr('Vitrindeki kesilmiş çiçekler (') + list.length + '/' + D.RULES.MAX_CUT + ')' }));
+      if (!list.length) { el.appendChild(h('p', { class: 'vt-hint', text: tr('Henüz kesilmiş çiçek yok.') })); return; }
       const ul = h('ul', { class: 'vt-cl' });
       for (const c of list) {
         const sp = own(D.SPECIES_BY_ID, c.species);
         ul.appendChild(h('li', { class: 'vt-cl-i' }, [
-          h('span', { text: (sp ? sp.name : 'Çiçek') + ' · Kombo: ' + F.comboLabel(c.combo).text }),
-          h('button', { type: 'button', class: 'btn sm ghost', 'data-k': 'rm:' + c.id, text: 'Kaldır',
-            on: { click: () => act(VA().removeCut(c.id), 'Kaldırıldı.') } }),
+          h('span', { text: (sp ? sp.name : tr('Çiçek')) + tr(' · Kombo: ') + F.comboLabel(c.combo).text }),
+          h('button', { type: 'button', class: 'btn sm ghost', 'data-k': 'rm:' + c.id, text: tr('Kaldır'),
+            on: { click: () => act(VA().removeCut(c.id), tr('Kaldırıldı.')) } }),
         ]));
       }
       el.appendChild(ul);
@@ -846,7 +846,7 @@
       clear(el);
       el.appendChild(h('h3', { class: 'vt-h', text: 'TV' }));
       if (!v.tvUnlocked) {
-        el.appendChild(h('p', { class: 'vt-hint', text: 'TV seviye ' + D.TV_UNLOCK_LEVEL + "'te açılır." }));
+        el.appendChild(h('p', { class: 'vt-hint', text: tr('TV seviye ') + D.TV_UNLOCK_LEVEL + tr("'te açılır.") }));
         return;
       }
       const on = !!v.show.tv.on;
@@ -855,10 +855,10 @@
       el.appendChild(h('button', { type: 'button', class: 'vt-switch' + (on ? ' on' : ''), role: 'switch',
         'aria-checked': String(on), 'data-k': 'tv-on', on: { click: () => act(VA().setTv({ on: !on })) } }, [
         h('span', { class: 'vt-switch-dot', 'aria-hidden': 'true' }),
-        h('span', { class: 'vt-switch-txt', text: on ? 'TV: Açık' : 'TV: Kapalı' }),
+        h('span', { class: 'vt-switch-txt', text: on ? tr('TV: Açık') : tr('TV: Kapalı') }),
       ]));
       const cn = own(D.CHANNEL_BY_ID, cur);
-      el.appendChild(h('p', { class: 'vt-hint', text: 'Seçili kanal: ' + (cn ? cn.name : '') }));
+      el.appendChild(h('p', { class: 'vt-hint', text: tr('Seçili kanal: ') + (cn ? cn.name : '') }));
       // Kanal kontrolü: eski TV'de donen kadran, yeni nesilde kumanda tuşları (kanal adı listesi yok).
       const TM = window.DCTvModels || null;
       const kind = TM && typeof TM.control === 'function' ? TM.control(v.show.tv.model) : 'remote';
@@ -880,7 +880,7 @@
     const next = V.stepChannel(v.unlockedChannels, cur, dir);
     if (next && next !== cur) act(V.setTv({ channel: next }));
   }
-  const DIAL_TIP = 'Tıkla: sonraki, sağ tık: önceki';
+  const DIAL_TIP = tr('Tıkla: sonraki, sağ tık: önceki');
   function buildChannelControls() {
     const knob = h('span', { class: 'vt-dial-knob', 'aria-hidden': 'true' });
     const txt = h('span', { class: 'vt-dial-txt', 'aria-hidden': 'true' });
@@ -909,12 +909,12 @@
     });
     S.chDial = { btn, knob, txt, ticks };
     const num = h('span', { class: 'vt-remote-num', 'aria-hidden': 'true' });
-    const down = h('button', { type: 'button', class: 'btn sm', 'data-k': 'ch-down', 'aria-label': 'Önceki kanal', text: 'CH −',
+    const down = h('button', { type: 'button', class: 'btn sm', 'data-k': 'ch-down', 'aria-label': tr('Önceki kanal'), text: 'CH −',
       on: { click: () => chStep(-1) } });
-    const up = h('button', { type: 'button', class: 'btn sm', 'data-k': 'ch-up', 'aria-label': 'Sonraki kanal', text: 'CH +',
+    const up = h('button', { type: 'button', class: 'btn sm', 'data-k': 'ch-up', 'aria-label': tr('Sonraki kanal'), text: 'CH +',
       on: { click: () => chStep(1) } });
     const body = h('span', { class: 'vt-remote-body', 'aria-hidden': 'true' }, [h('span', { class: 'vt-remote-ir' }), num]);
-    S.chRemote = { wrap: h('div', { class: 'vt-remote', role: 'group', 'aria-label': 'Kumanda: kanal seçimi' }, [down, body, up]), num };
+    S.chRemote = { wrap: h('div', { class: 'vt-remote', role: 'group', 'aria-label': tr('Kumanda: kanal seçimi') }, [down, body, up]), num };
     S.chWrap = h('div', { class: 'vt-ch-ctl' });
   }
   // Açı: ilk kanal -135°, son kanal +135° (kanal sırası TV_CHANNELS'a göre; kilitli kanallar da yerini tutar).
@@ -925,9 +925,9 @@
     const idx = Math.max(0, list.findIndex((c) => c.id === cur));
     const cn = own(D.CHANNEL_BY_ID, cur);
     const name = cn ? cn.name : '';
-    const label = 'KANAL ' + (idx + 1) + '/' + list.length;
+    const label = tr('KANAL ') + (idx + 1) + '/' + list.length;
     const d = S.chDial;
-    d.btn.setAttribute('aria-label', 'Kanal: ' + name + ' (' + label + ')');
+    d.btn.setAttribute('aria-label', tr('Kanal: ') + name + ' (' + label + ')');
     d.btn.title = DIAL_TIP;
     d.txt.textContent = label;
     const ang = -135 + (270 * idx) / Math.max(1, list.length - 1);
@@ -935,7 +935,7 @@
     d.knob.style.transform = 'rotate(' + ang + 'deg)';
     d.ticks.forEach((tk, i) => { tk.classList.toggle('on', i === idx); });
     S.chRemote.num.textContent = (idx + 1) + '/' + list.length;
-    S.chRemote.wrap.setAttribute('aria-label', 'Kumanda: kanal ' + name + ' (' + label + ')');
+    S.chRemote.wrap.setAttribute('aria-label', tr('Kumanda: kanal ') + name + ' (' + label + ')');
   }
 
   // ---- Oda seçici: varsayılan + DCRooms.IDS (5 kart). Radyo grubu; ok tuşları; kart çizimi oda odasıdır (eşya yok). ----
@@ -945,7 +945,7 @@
     return ['varsayilan'].concat(R && Array.isArray(R.IDS) ? R.IDS : []);
   }
   function roomName(id) {
-    if (id === 'varsayilan') return 'Varsayılan oda';
+    if (id === 'varsayilan') return tr('Varsayılan oda');
     const R = window.DCRooms;
     return (R && R.NAMES && own(R.NAMES, id)) || id;
   }
@@ -1051,7 +1051,7 @@
   }
   // Kartlar bir kez kurulur; her TV güncellemesinde yalnız seçim durumu değişir (renderTv).
   function buildModelCards() {
-    S.modelList = h('div', { class: 'vt-model-list', role: 'radiogroup', 'aria-label': 'TV modeli' });
+    S.modelList = h('div', { class: 'vt-model-list', role: 'radiogroup', 'aria-label': tr('TV modeli') });
     S.modelCards = modelIdList().map((id) => {
       const cv = h('canvas', { class: 'vt-model-cv', width: MODEL_W, height: MODEL_H, 'aria-hidden': 'true' });
       const card = h('div', { class: 'vt-model-card', role: 'radio', tabindex: '-1', 'aria-checked': 'false', 'data-k': 'tm:' + id }, [
@@ -1081,13 +1081,13 @@
     const el = S.shareEl;
     keepFocus(el, () => {
       clear(el);
-      el.appendChild(h('h3', { class: 'vt-h', text: 'Vitrinimi kim görebilir?' }));
+      el.appendChild(h('h3', { class: 'vt-h', text: tr('Vitrinimi kim görebilir?') }));
       const cur = S.view.share.visibility;
-      const grp = h('div', { class: 'vt-radios', role: 'radiogroup', 'aria-label': 'Vitrin görünürlüğü' });
-      const opts = [['friends', 'Sadece arkadaşlar (varsayılan)'], ['all', 'Herkes'], ['off', 'Kimse']];
+      const grp = h('div', { class: 'vt-radios', role: 'radiogroup', 'aria-label': tr('Vitrin görünürlüğü') });
+      const opts = [['friends', tr('Sadece arkadaşlar (varsayılan)')], ['all', tr('Herkes')], ['off', tr('Kimse')]];
       for (const [val, label] of opts) {
         const inp = h('input', { type: 'radio', name: 'vt-vis', value: val, 'data-k': 'vis:' + val,
-          on: { change: () => { if (inp.checked) act(VA().setVisibility(val), 'Görünürlük güncellendi.'); } } });
+          on: { change: () => { if (inp.checked) act(VA().setVisibility(val), tr('Görünürlük güncellendi.')); } } });
         inp.checked = cur === val;
         grp.appendChild(h('label', { class: 'vt-radio' }, [inp, h('span', { text: label })]));
       }
@@ -1105,10 +1105,10 @@
       const v = S.view;
       const cur = v.show.slots[slot.id] || null;
       el.appendChild(h('div', { class: 'vt-pal-h' }, [
-        h('strong', { text: 'Yuva: ' + kindName(slot.kind) }),
-        cur ? h('button', { type: 'button', class: 'btn sm ghost', 'data-k': 'unplace', text: 'Kaldır',
-          on: { click: () => act(VA().unplace(slot.id), 'Kaldırıldı.', S.statusEl) } }) : null,
-        h('button', { type: 'button', class: 'btn sm ghost', 'data-k': 'palclose', text: 'Kapat',
+        h('strong', { text: tr('Yuva: ') + kindName(slot.kind) }),
+        cur ? h('button', { type: 'button', class: 'btn sm ghost', 'data-k': 'unplace', text: tr('Kaldır'),
+          on: { click: () => act(VA().unplace(slot.id), tr('Kaldırıldı.'), S.statusEl) } }) : null,
+        h('button', { type: 'button', class: 'btn sm ghost', 'data-k': 'palclose', text: tr('Kapat'),
           on: { click: () => { S.ui.slot = null; refreshAll(); } } }),
       ]));
       const grid = h('div', { class: 'vt-pal-grid' });
@@ -1119,10 +1119,10 @@
         const item = h('button', {
           type: 'button', class: 'vt-pal-item' + (open ? '' : ' locked') + (sel ? ' sel' : ''),
           'data-k': 'pal:' + p.id, 'aria-pressed': String(sel), disabled: !open,
-          'aria-label': p.name + (open ? '' : ', seviye ' + p.level + ', kilitli'),
-          on: { click: () => act(VA().place(slot.id, p.id), 'Yerleştirildi.', S.statusEl) },
+          'aria-label': p.name + (open ? '' : tr(', seviye ') + p.level + tr(', kilitli')),
+          on: { click: () => act(VA().place(slot.id, p.id), tr('Yerleştirildi.'), S.statusEl) },
         }, [previewCanvas(p), h('span', { class: 'vt-pal-n', text: p.name }),
-          open ? null : h('span', { class: 'vt-pal-lv', text: 'Seviye ' + p.level })]);
+          open ? null : h('span', { class: 'vt-pal-lv', text: tr('Seviye ') + p.level })]);
         grid.appendChild(item);
       }
       el.append(grid, S.statusEl);
@@ -1159,17 +1159,17 @@
   }
 
   function potCard(p, i) {
-    const head = h('div', { class: 'vt-pot-h', text: 'Saksı ' + (i + 1) });
-    const card = h('article', { class: 'vt-pot' + (p.locked ? ' locked' : '') + (p.dead ? ' dead' : ''), 'aria-label': 'Saksı ' + (i + 1) });
+    const head = h('div', { class: 'vt-pot-h', text: tr('Saksı ') + (i + 1) });
+    const card = h('article', { class: 'vt-pot' + (p.locked ? ' locked' : '') + (p.dead ? ' dead' : ''), 'aria-label': tr('Saksı ') + (i + 1) });
     if (p.locked) {
-      card.append(head, h('div', { class: 'vt-lock', text: '🔒 Seviye ' + potLevel(i) + "'de açılır" }));
+      card.append(head, h('div', { class: 'vt-lock', text: tr('🔒 Seviye ') + potLevel(i) + tr("'de açılır") }));
       return { el: card, painter: null };
     }
     if (!p.species) {
       const open = S.ui.picker === p.id;
-      card.append(head, h('div', { class: 'vt-empty', text: 'Boş saksı' }),
+      card.append(head, h('div', { class: 'vt-empty', text: tr('Boş saksı') }),
         h('button', { type: 'button', class: 'btn sm primary', 'data-k': 'plant:' + p.id, 'aria-expanded': String(open),
-          text: open ? 'Vazgeç' : 'Çiçek dik',
+          text: open ? tr('Vazgeç') : tr('Çiçek dik'),
           on: { click: () => { S.ui.picker = open ? null : p.id; renderPots(); } } }),
         ...(open ? [pickerEl(p)] : []));
       return { el: card, painter: null };
@@ -1182,26 +1182,26 @@
     const kids = [
       head,
       cv,
-      h('div', { class: 'vt-pot-name', text: sp ? sp.name : 'Çiçek' }),
-      h('div', { class: 'vt-pot-meta', text: 'Evre: ' + (D.STAGE_NAMES[p.stage] || '') + (p.dead ? '' : ' · Çürüme: ' + (D.DECAY_NAMES[p.decay] || '')) }),
-      h('div', { class: 'vt-pot-combo', text: 'Kombo: ' + F.comboLabel(p.combo).text }),
+      h('div', { class: 'vt-pot-name', text: sp ? sp.name : tr('Çiçek') }),
+      h('div', { class: 'vt-pot-meta', text: tr('Evre: ') + (D.STAGE_NAMES[p.stage] || '') + (p.dead ? '' : tr(' · Çürüme: ') + (D.DECAY_NAMES[p.decay] || '')) }),
+      h('div', { class: 'vt-pot-combo', text: tr('Kombo: ') + F.comboLabel(p.combo).text }),
     ];
     if (p.stage >= D.RULES.MAX_STAGE && !p.dead) {
-      kids.push(h('div', { class: 'vt-pot-mult', text: 'x' + p.comboMult + ' · Sonraki sulamada ~' + (D.RULES.COMBO_BASE_XP * p.comboMult) + ' XP' }));
+      kids.push(h('div', { class: 'vt-pot-mult', text: 'x' + p.comboMult + tr(' · Sonraki sulamada ~') + (D.RULES.COMBO_BASE_XP * p.comboMult) + ' XP' }));
     }
     kids.push(cd);
     const act2 = h('div', { class: 'vt-pot-act' });
     if (p.dead) {
-      act2.appendChild(h('button', { type: 'button', class: 'btn sm', 'data-k': 'clr:' + p.id, text: 'Kaldır',
-        on: { click: () => act(VA().clearPot(p.id), 'Saksı boşaltıldı.') } }));
+      act2.appendChild(h('button', { type: 'button', class: 'btn sm', 'data-k': 'clr:' + p.id, text: tr('Kaldır'),
+        on: { click: () => act(VA().clearPot(p.id), tr('Saksı boşaltıldı.')) } }));
     } else {
-      act2.appendChild(h('button', { type: 'button', class: 'btn sm primary', 'data-k': 'water:' + p.id, text: 'Sula',
+      act2.appendChild(h('button', { type: 'button', class: 'btn sm primary', 'data-k': 'water:' + p.id, text: tr('Sula'),
         disabled: !p.canWater,
-        on: { click: () => act(VA().water(p.id), (r) => 'Sulandı! +' + r.xp + ' XP' + (r.grew ? ' · çiçek büyüdü' : '')) } }));
+        on: { click: () => act(VA().water(p.id), (r) => tr('Sulandı! +') + r.xp + ' XP' + (r.grew ? tr(' · çiçek büyüdü') : '')) } }));
       if (p.canCut) {
         const armed = S.ui.confirm === p.id;
         act2.appendChild(h('button', { type: 'button', class: 'btn sm', 'data-k': 'cut:' + p.id,
-          text: armed ? 'Emin misin?' : 'Kes', on: { click: () => onCut(p) } }));
+          text: armed ? tr('Emin misin?') : tr('Kes'), on: { click: () => onCut(p) } }));
       }
     }
     kids.push(act2);
@@ -1226,7 +1226,7 @@
           A.drawFlower(ctx, 0, 0, q.species, q.stage, rot, t);
         }
         let txt = '';
-        if (!q.dead && !q.canWater && q.nextWaterAt > 0) txt = 'Sonraki pencere: ' + fmtDur(q.nextWaterAt - nowV());
+        if (!q.dead && !q.canWater && q.nextWaterAt > 0) txt = tr('Sonraki pencere: ') + fmtDur(q.nextWaterAt - nowV());
         if (cd.textContent !== txt) cd.textContent = txt;
       },
     };
@@ -1245,21 +1245,21 @@
     }
     S.ui.confirm = null;
     clearTimeout(S.confirmT);
-    act(VA().cut(p.id), (r) => 'Kesildi! +' + r.xp + ' XP');
+    act(VA().cut(p.id), (r) => tr('Kesildi! +') + r.xp + ' XP');
   }
 
   // Tür seçici: sınıflara göre gruplu; önerilen sınıf rozetli; kilitli türler kilitli.
   function pickerEl(p) {
     const v = S.view;
     const box = h('div', { class: 'vt-picker' });
-    box.appendChild(h('div', { class: 'vt-hint', text: 'Ortalama günlük token ≈ ' + fmtTok(v.avgDailyTokens) }));
+    box.appendChild(h('div', { class: 'vt-hint', text: tr('Ortalama günlük token ≈ ') + fmtTok(v.avgDailyTokens) }));
     for (const hk of ['sik', 'orta', 'seyrek']) {
       const hab = D.HABITS[hk];
       const grp = h('div', { class: 'vt-hab' });
       grp.append(
         h('div', { class: 'vt-hab-h' }, [
           h('strong', { text: hab.label }),
-          v.suggestedHabit === hk ? h('span', { class: 'vt-badge', text: 'Önerilen' }) : null,
+          v.suggestedHabit === hk ? h('span', { class: 'vt-badge', text: tr('Önerilen') }) : null,
         ]),
         h('p', { class: 'vt-hint', text: hab.desc }));
       const list = h('div', { class: 'vt-sp-list' });
@@ -1268,8 +1268,8 @@
         const open = v.species.indexOf(sp.id) >= 0;
         list.appendChild(h('button', {
           type: 'button', class: 'btn sm' + (open ? '' : ' locked'), 'data-k': 'sp:' + sp.id, disabled: !open,
-          text: open ? sp.name : '🔒 Seviye ' + sp.level,
-          on: { click: () => { S.ui.picker = null; act(VA().plant(p.id, sp.id), () => sp.name + ' dikildi.'); } },
+          text: open ? sp.name : tr('🔒 Seviye ') + sp.level,
+          on: { click: () => { S.ui.picker = null; act(VA().plant(p.id, sp.id), () => sp.name + tr(' dikildi.')); } },
         }));
       }
       grp.appendChild(list);
@@ -1283,27 +1283,27 @@
     clear(S.host);
     S.sumEl = h('div', { class: 'vt-sum' });
     S.cutEl = h('div', { class: 'vt-cutlist' });
-    const top = h('div', { class: 'vt-top' }, [h('h2', { class: 'vt-title', text: 'Vitrin' }), S.sumEl, S.cutEl]);
-    S.editBtn = h('button', { type: 'button', class: 'btn sm', 'aria-pressed': 'false', text: 'Düzenle',
-      title: 'Yuvalara eşya yerleştir, kaldır ya da sürükleyerek taşı', on: { click: toggleEdit } });
-    S.resetBtn = h('button', { type: 'button', class: 'btn sm', hidden: true, text: 'Yuvalara sıfırla',
-      title: 'Tüm eşyaları serbest konumlarından çıkarıp yuvalarına döndürür. Bu işlem geri alınamaz.', on: { click: resetItems } });
+    const top = h('div', { class: 'vt-top' }, [h('h2', { class: 'vt-title', text: tr('Vitrin') }), S.sumEl, S.cutEl]);
+    S.editBtn = h('button', { type: 'button', class: 'btn sm', 'aria-pressed': 'false', text: tr('Düzenle'),
+      title: tr('Yuvalara eşya yerleştir, kaldır ya da sürükleyerek taşı'), on: { click: toggleEdit } });
+    S.resetBtn = h('button', { type: 'button', class: 'btn sm', hidden: true, text: tr('Yuvalara sıfırla'),
+      title: tr('Tüm eşyaları serbest konumlarından çıkarıp yuvalarına döndürür. Bu işlem geri alınamaz.'), on: { click: resetItems } });
     S.editHint = h('span', { class: 'vt-hint', hidden: true,
-      text: 'Eşyayı sürükleyerek taşı. Klavye: Tab ile seç, Enter ile taşı, ok tuşları ile kaydır.' });
+      text: tr('Eşyayı sürükleyerek taşı. Klavye: Tab ile seç, Enter ile taşı, ok tuşları ile kaydır.') });
     S.statusEl = h('div', { class: 'vt-status', role: 'status' });
     S.sceneHost = h('div', { class: 'vt-scene-host' });
     S.palEl = h('div', { class: 'vt-palette vt-panel', hidden: true });
-    S.roomList = h('div', { class: 'vt-room-list', role: 'radiogroup', 'aria-label': 'Vitrin odası' });
-    S.roomEl = h('section', { class: 'vt-panel vt-room', 'aria-label': 'Oda' }, [h('h3', { class: 'vt-h', text: 'Oda' }), S.roomList]);
+    S.roomList = h('div', { class: 'vt-room-list', role: 'radiogroup', 'aria-label': tr('Vitrin odası') });
+    S.roomEl = h('section', { class: 'vt-panel vt-room', 'aria-label': tr('Oda') }, [h('h3', { class: 'vt-h', text: tr('Oda') }), S.roomList]);
     S.tvEl = h('section', { class: 'vt-panel vt-tv', 'aria-label': 'TV' });
-    S.shareEl = h('section', { class: 'vt-panel vt-share', 'aria-label': 'Paylaşım' });
+    S.shareEl = h('section', { class: 'vt-panel vt-share', 'aria-label': tr('Paylaşım') });
     const colA = h('div', { class: 'vt-col vt-col-a' }, [
       h('div', { class: 'vt-bar' }, [S.editBtn, S.resetBtn, S.editHint]),
       S.sceneHost, S.palEl, S.roomEl, S.tvEl, S.shareEl,
     ]);
     S.potsEl = h('div', { class: 'vt-pots' });
-    const colB = h('section', { class: 'vt-col vt-col-b vt-panel', 'aria-label': 'Bahçe' }, [
-      h('h3', { class: 'vt-h', text: 'Bahçe' }), S.potsEl,
+    const colB = h('section', { class: 'vt-col vt-col-b vt-panel', 'aria-label': tr('Bahçe') }, [
+      h('h3', { class: 'vt-h', text: tr('Bahçe') }), S.potsEl,
     ]);
     S.toastEl = h('div', { class: 'vt-toast', role: 'status' });
     S.host.append(top, h('div', { class: 'vt-grid' }, [colA, colB]), S.toastEl);
@@ -1348,10 +1348,10 @@
     const left = document.querySelector('#view-music .music-left');
     if (!left || left.querySelector('.vt-card')) return;
     const hostEl = h('div', { class: 'vt-card-host' });
-    const go = h('button', { type: 'button', class: 'btn sm', text: 'Vitrine git',
+    const go = h('button', { type: 'button', class: 'btn sm', text: tr('Vitrine git'),
       on: { click: () => { const t = document.querySelector('.tab[data-tab="vitrin"]'); if (t) t.click(); } } });
-    left.appendChild(h('section', { class: 'vt-card', 'aria-label': 'Vitrin önizlemesi' }, [
-      h('div', { class: 'vt-card-h' }, [h('strong', { text: 'Vitrin' }), go]),
+    left.appendChild(h('section', { class: 'vt-card', 'aria-label': tr('Vitrin önizlemesi') }, [
+      h('div', { class: 'vt-card-h' }, [h('strong', { text: tr('Vitrin') }), go]),
       hostEl,
     ]));
     S.music = renderScene(hostEl, normModel(null), { hits: false, maxScale: 3, readonly: true });
@@ -1362,8 +1362,8 @@
 
   function ensureProfile() {
     if (prof) return;
-    const title = h('h2', { class: 'settings-title', id: 'vtProfTitle', text: 'Vitrin' });
-    const closeB = h('button', { type: 'button', class: 'btn sm', 'aria-label': 'Kapat', text: '✕', on: { click: closeProfile } });
+    const title = h('h2', { class: 'settings-title', id: 'vtProfTitle', text: tr('Vitrin') });
+    const closeB = h('button', { type: 'button', class: 'btn sm', 'aria-label': tr('Kapat'), text: '✕', on: { click: closeProfile } });
     const body = h('div', { class: 'settings-body vt-prof-body' });
     const panel = h('div', { class: 'settings-panel vt-prof-panel' }, [h('div', { class: 'settings-head' }, [title, closeB]), body]);
     const modal = h('div', { id: 'vtProfModal', class: 'settings-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vtProfTitle', hidden: true }, [panel]);
@@ -1416,22 +1416,22 @@
     const nm = name.trim().slice(0, 40);
     const key = lc(nm);
     prof.opener = document.activeElement;
-    prof.title.textContent = 'Vitrin · ' + nm;
-    setProfBody([h('p', { class: 'vt-hint', role: 'status', text: 'Yükleniyor…' })]);
+    prof.title.textContent = tr('Vitrin · ') + nm;
+    setProfBody([h('p', { class: 'vt-hint', role: 'status', text: tr('Yükleniyor…') })]);
     prof.modal.hidden = false;
     prof.closeB.focus();
     prof.key = key;
     clearTimeout(prof.timer);
-    prof.timer = setTimeout(() => { if (prof && prof.key === key) finishProfile('Cevap gelmedi.'); }, PROFILE_WAIT_MS);
+    prof.timer = setTimeout(() => { if (prof && prof.key === key) finishProfile(tr('Cevap gelmedi.')); }, PROFILE_WAIT_MS);
     const vg = DC().chat && DC().chat.vitrinGet;
-    if (typeof vg !== 'function') { finishProfile('Sohbet kullanılamıyor.'); return; }
+    if (typeof vg !== 'function') { finishProfile(tr('Sohbet kullanılamıyor.')); return; }
     Promise.resolve(vg(nm)).then((r) => {
       if (!prof || prof.key !== key) return;
       if (!r || r.ok !== true) {
         const e = r && r.error;
-        finishProfile(typeof e === 'string' && e ? e : (e && typeof e.text === 'string' ? e.text : 'Vitrin istenemedi.'));
+        finishProfile(typeof e === 'string' && e ? e : (e && typeof e.text === 'string' ? e.text : tr('Vitrin istenemedi.')));
       }
-    }, () => { if (prof && prof.key === key) finishProfile('Vitrin istenemedi.'); });
+    }, () => { if (prof && prof.key === key) finishProfile(tr('Vitrin istenemedi.')); });
   }
 
   // Sohbet olayı: yalnız açık pop-up'ın beklediği ad için.
@@ -1442,12 +1442,12 @@
     if (ev.ok === true && ev.summary) {
       const s = checkSummary(ev.summary);
       if (s) { renderProfile(s); return; }
-      finishProfile('Vitrin verisi geçersiz.');
+      finishProfile(tr('Vitrin verisi geçersiz.'));
       return;
     }
-    if (ev.reason === 'private') finishProfile('Bu kişi vitrinini göstermiyor (ya da arkadaş değilsiniz).');
-    else if (ev.reason === 'timeout') finishProfile('Cevap gelmedi.');
-    else finishProfile('Vitrin gösterilemedi.');
+    if (ev.reason === 'private') finishProfile(tr('Bu kişi vitrinini göstermiyor (ya da arkadaş değilsiniz).'));
+    else if (ev.reason === 'timeout') finishProfile(tr('Cevap gelmedi.'));
+    else finishProfile(tr('Vitrin gösterilemedi.'));
     prof.key = null;
   }
 
@@ -1456,8 +1456,8 @@
     clear(prof.body);
     const sceneHost = h('div', { class: 'vt-scene-host vt-prof-scene' });
     prof.body.appendChild(h('div', { class: 'vt-prof-meta' }, [
-      h('span', { text: 'Seviye ' + s.lv + ' · ' + s.xp + ' XP' }),
-      h('span', { text: 'Ortalama günlük token ≈ ' + fmtTok(s.ta) }),
+      h('span', { text: tr('Seviye ') + s.lv + ' · ' + s.xp + ' XP' }),
+      h('span', { text: tr('Ortalama günlük token ≈ ') + fmtTok(s.ta) }),
     ]));
     // Poz önizlemesi (yalnız paylaşılan poz varsa ve DCProfileArt yüklüyse). Sabit kare, animasyon yok.
     const PA = window.DCProfileArt;
@@ -1466,7 +1466,7 @@
       cv.width = 64; cv.height = 56;
       cv.className = 'vt-prof-pose';
       cv.setAttribute('role', 'img');
-      cv.setAttribute('aria-label', 'Poz: ' + s.po);
+      cv.setAttribute('aria-label', tr('Poz: ') + s.po);
       const cx = cv.getContext ? cv.getContext('2d') : null;
       if (cx) PA.drawPose(cx, s.po, { k: s.sk.k, c: s.sk.c }, 0);
       prof.body.appendChild(cv);
@@ -1477,8 +1477,8 @@
       level: s.lv, skin: { k: s.sk.k, c: s.sk.c }, room: s.rm, slots: s.sl, tv: s.tv, pos: psMap(s),
       cut: s.ct.map((c) => ({ s: c.s, cb: c.cb })),
     }), { hits: true, maxScale: 3, readonly: true });
-    prof.body.appendChild(h('h4', { class: 'vt-h', text: 'Bahçe' }));
-    if (!s.fl.length) { prof.body.appendChild(h('p', { class: 'vt-hint', text: 'Bahçede çiçek yok.' })); return; }
+    prof.body.appendChild(h('h4', { class: 'vt-h', text: tr('Bahçe') }));
+    if (!s.fl.length) { prof.body.appendChild(h('p', { class: 'vt-hint', text: tr('Bahçede çiçek yok.') })); return; }
     const ul = h('ul', { class: 'vt-plist' });
     const A = art();
     for (const f of s.fl) {
@@ -1490,8 +1490,8 @@
       if (A) A.drawFlower(cv.getContext('2d'), 0, 0, sp.id, f.st, [0.2, 0.55, 0.85, 1.2][f.d] || 0.2, 0);
       ul.appendChild(h('li', { class: 'vt-pli' }, [cv, h('div', null, [
         h('div', { class: 'vt-pot-name', text: sp.name }),
-        h('div', { class: 'vt-pot-meta', text: (D.STAGE_NAMES[f.st] || '') + ' · Çürüme: ' + (D.DECAY_NAMES[f.d] || '') }),
-        h('div', { class: 'vt-pot-combo', text: 'Kombo: ' + F.comboLabel(f.cb).text }),
+        h('div', { class: 'vt-pot-meta', text: (D.STAGE_NAMES[f.st] || '') + tr(' · Çürüme: ') + (D.DECAY_NAMES[f.d] || '') }),
+        h('div', { class: 'vt-pot-combo', text: tr('Kombo: ') + F.comboLabel(f.cb).text }),
       ])]));
     }
     prof.body.appendChild(ul);

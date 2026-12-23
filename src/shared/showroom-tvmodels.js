@@ -25,9 +25,9 @@
   const CONTROL = Object.freeze({ modern: 'remote', tup: 'dial', antenli: 'dial', plazma: 'remote', hologram: 'remote' });
   const NAMES = Object.freeze({
     modern: 'Modern TV',
-    tup: 'Eski tüplü TV',
-    antenli: 'Antenli retro TV',
-    plazma: 'Plazma TV',
+    tup: tr('Eski tüplü TV'),
+    antenli: tr('Antenli retro TV'),
+    plazma: tr('Plazma TV'),
     hologram: 'Hologram TV',
   });
   // Ekran penceresi (drawTv ile aynı; dahil sınırlar).

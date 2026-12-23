@@ -12,6 +12,7 @@
  *   turn.completed {usage}                           -> result (boş metin, isError değil)
  * Codex yanıtı parça parça akmaz; her agent_message tek bir text olayıdır.
  */
+const { tr } = require('../../shared/i18n');
 const { summarizeInput } = require('./claude-parser');
 
 // Efor kümesi: model kısıtları providers.js içinde (renderer da kullanır); burada yalnızca düz küme.
@@ -91,7 +92,7 @@ function createCodexParser() {
   function errorOnce(msg) {
     if (turnErrorSent) return [];
     turnErrorSent = true;
-    return [{ type: 'result', text: msg || 'Codex hatası', isError: true }];
+    return [{ type: 'result', text: msg || tr('Codex hatası'), isError: true }];
   }
 
   // Tek bir JSONL satırını normalize olaylara çevirir (çağıran try/catch ile sarar).

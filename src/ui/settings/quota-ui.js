@@ -20,7 +20,7 @@
   }
   const bar = (left, lv) => { const f = h('span'); f.style.width = Math.max(left > 0 ? 3 : 0, left) + '%'; return h('span', { class: 'kt-bar kt-' + lv, 'aria-hidden': 'true' }, [f]); };
 
-  const pop = h('div', { class: 'kt-pop', id: 'kotaPop', role: 'dialog', 'aria-label': 'Ajan kotaları', hidden: '' });
+  const pop = h('div', { class: 'kt-pop', id: 'kotaPop', role: 'dialog', 'aria-label': tr('Ajan kotaları'), hidden: '' });
   document.body.appendChild(pop);
 
   function row(w, now) {
@@ -28,8 +28,8 @@
     return h('div', { class: 'kt-row' }, [
       h('span', { class: 'kt-name', text: w.label }),
       bar(old ? 0 : w.left, lv),
-      h('strong', { class: 'kt-t-' + lv, text: old ? 'yenilendi' : '%' + K.shown(w.left) + ' kaldı' }),
-      w.reset === null || old ? null : h('span', { class: 'kt-dim', text: 'Yenilenme ' + K.clockText(w.reset, now) + ' (' + K.untilText(w.reset, now) + ')' }),
+      h('strong', { class: 'kt-t-' + lv, text: old ? tr('yenilendi') : tr`%${K.shown(w.left)} kaldı` }),
+      w.reset === null || old ? null : h('span', { class: 'kt-dim', text: tr('Yenilenme ') + K.clockText(w.reset, now) + ' (' + K.untilText(w.reset, now) + ')' }),
     ]);
   }
   function section(id, now) {
@@ -38,14 +38,14 @@
     // Hiç kullanılmamış ek grup tek satır: liste kısa kalsın.
     const full = (g) => g && q.windows.every((w) => w.group !== g || (w.left === 100 && !K.stale(w, now)));
     for (const w of q.windows || []) {
-      if (full(w.group)) { if (w.group !== grp) { grp = w.group; kids.push(h('p', { class: 'kt-dim', text: grp + ': %100 kaldı' })); } continue; }
+      if (full(w.group)) { if (w.group !== grp) { grp = w.group; kids.push(h('p', { class: 'kt-dim', text: grp + tr(': %100 kaldı') })); } continue; }
       if (w.group !== grp) { grp = w.group; kids.push(h('p', { class: 'kt-grp', text: grp })); }
       kids.push(row(w, now));
     }
     if (q.note) kids.push(h('p', { class: 'kt-dim', text: q.note }));
-    if (q.state === 'missing') kids.push(h('p', { class: 'kt-dim', text: 'Bu ajan bilgisayarda kurulu değil.' }));
-    else if (q.state === 'error') kids.push(h('p', { class: 'kt-dim', text: q.windows ? 'Şimdi okunamadı. Sayılar ' + K.clockText(q.good, now) + ' tarihli.' : 'Kota okunamadı. Giriş yaptığından emin ol, sonra yenile.' }));
-    else if (!q.windows) kids.push(h('p', { class: 'kt-dim', text: 'Okunuyor…' }));
+    if (q.state === 'missing') kids.push(h('p', { class: 'kt-dim', text: tr('Bu ajan bilgisayarda kurulu değil.') }));
+    else if (q.state === 'error') kids.push(h('p', { class: 'kt-dim', text: q.windows ? tr('Şimdi okunamadı. Sayılar ') + K.clockText(q.good, now) + tr(' tarihli.') : tr('Kota okunamadı. Giriş yaptığından emin ol, sonra yenile.') }));
+    else if (!q.windows) kids.push(h('p', { class: 'kt-dim', text: tr('Okunuyor…') }));
     return h('section', {}, kids);
   }
   function paintPop() {
@@ -55,11 +55,11 @@
     const cur = (chips.find((c) => c.btn === openBtn) || { host: { dataset: {} } }).host.dataset.provider;
     const order = NAMES.map((n) => n[0]).sort((a, b) => (b === cur) - (a === cur));
     const last = Math.max(0, ...NAMES.map(([id]) => (st[id] && st[id].good) || 0));
-    const re = h('button', { type: 'button', class: 'btn sm', text: busy ? 'Okunuyor…' : 'Yenile', 'aria-disabled': String(busy), click: () => { if (!busy) api.refresh().catch(() => {}); } });
+    const re = h('button', { type: 'button', class: 'btn sm', text: busy ? tr('Okunuyor…') : tr('Yenile'), 'aria-disabled': String(busy), click: () => { if (!busy) api.refresh().catch(() => {}); } });
     pop.replaceChildren(
-      h('div', { class: 'kt-head' }, [h('strong', { text: 'Ajan kotaları' }), re]),
+      h('div', { class: 'kt-head' }, [h('strong', { text: tr('Ajan kotaları') }), re]),
       ...order.map((id) => section(id, now)),
-      h('p', { class: 'kt-dim', text: (last ? 'Son okuma: ' + K.clockText(last, now) + '. ' : '') + 'Kotaya bakmak token harcamaz.' }));
+      h('p', { class: 'kt-dim', text: (last ? tr('Son okuma: ') + K.clockText(last, now) + '. ' : '') + tr('Kotaya bakmak token harcamaz.') }));
     if (had) re.focus();
   }
   // Liste müzik çubuğunun (mini oynatıcı) üstünde biter; sığmazsa yukarı doğru yer açılır.
@@ -84,15 +84,15 @@
   }
 
   // Her sayının kendi çubuğu var: "5 sa [çubuk] %90   Hafta [çubuk] %18". Uyarı rengi yalnız düşük parçada.
-  const partEl = (p) => h('span', { class: 'kt-part' + (p.level === 'ok' ? '' : ' kt-t-' + p.level) }, [h('span', { text: p.label }), bar(p.left, p.level), h('strong', { text: '%' + p.shown })]);
+  const partEl = (p) => h('span', { class: 'kt-part' + (p.level === 'ok' ? '' : ' kt-t-' + p.level) }, [h('span', { text: p.label }), bar(p.left, p.level), h('strong', { text: tr`%${p.shown}` })]);
   function paintChip(c) {
     const id = c.host.dataset.provider, q = st[id] || {}, now = Date.now(), v = K.chip(q, now);
-    const txt = v ? v.text : q.state === 'missing' ? '' : q.state === 'error' ? 'Kota okunamadı' : q.windows ? 'Kota yenilendi' : 'Kota…';
+    const txt = v ? v.text : q.state === 'missing' ? '' : q.state === 'error' ? tr('Kota okunamadı') : q.windows ? tr('Kota yenilendi') : tr('Kota…');
     c.btn.hidden = !txt;
     c.btn.className = 'btn ghost sm kt-chip';
     c.btn.replaceChildren(...(v ? K.parts(q, now).map(partEl) : [h('span', { text: txt })]));
-    c.btn.title = nameOf(id) + ' kotası, kalan pay' + (v && v.level !== 'ok' ? ' (azaldı)' : '') + '. Hepsini görmek için tıkla';
-    c.btn.setAttribute('aria-label', nameOf(id) + ' kalan kota: ' + txt);
+    c.btn.title = nameOf(id) + tr(' kotası, kalan pay') + (v && v.level !== 'ok' ? tr(' (azaldı)') : '') + tr('. Hepsini görmek için tıkla');
+    c.btn.setAttribute('aria-label', nameOf(id) + tr(' kalan kota: ') + txt);
   }
   function mount(host) {
     const c = { host, btn: h('button', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'kotaPop' }) };

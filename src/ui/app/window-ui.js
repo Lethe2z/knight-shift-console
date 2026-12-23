@@ -22,7 +22,7 @@
   });
   function setBuyuk(on) {
     bar.classList.toggle('pc-buyuk', on === true);
-    buyut.title = on ? 'Önceki boyut' : 'Büyüt';
+    buyut.title = on ? tr('Önceki boyut') : tr('Büyüt');
     buyut.setAttribute('aria-label', buyut.title);
   }
   const setTam = (on) => { doc.documentElement.classList.toggle('pc-tam', on === true); g.dispatchEvent(new Event('resize')); };

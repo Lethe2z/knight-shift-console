@@ -12,6 +12,7 @@ const ML = require('../src/ui/characters/mini-look-utils.js');
 
 // Tarayıcı ortamı taklidi (mascots.js ve bağımlıları window/document üzerinden çalışır).
 globalThis.window = globalThis;
+let lastCtx = null;
 function recCtx() {
   const calls = [];
   const ctx = {

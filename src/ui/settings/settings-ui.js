@@ -13,11 +13,11 @@
   const HIDE_DELAY_MS = 220;
   const WRITABLE = new Set(['create', 'append', 'update']);
   const ACTION_LABEL = Object.freeze({
-    create: 'oluşturulacak',
-    append: 'sonuna eklenecek',
-    update: 'güncellenecek',
+    create: tr('oluşturulacak'),
+    append: tr('sonuna eklenecek'),
+    update: tr('güncellenecek'),
     skip: 'atlanacak',
-    conflict: 'çakışma',
+    conflict: tr('çakışma'),
   });
 
   // Uygulama durumu. installed: yazılacak ya da çakışan dosya yok.
@@ -116,8 +116,8 @@
     const out = [];
     const l = readJson(LEFT_KEY, '');
     const r = readJson(RIGHT_KEY, '');
-    if (typeof l === 'string' && l) out.push({ label: 'Sol yuvanın klasörünü kullan', path: l });
-    if (typeof r === 'string' && r && r !== l) out.push({ label: 'Sağ yuvanın klasörünü kullan', path: r });
+    if (typeof l === 'string' && l) out.push({ label: tr('Sol yuvanın klasörünü kullan'), path: l });
+    if (typeof r === 'string' && r && r !== l) out.push({ label: tr('Sağ yuvanın klasörünü kullan'), path: r });
     return out;
   }
 
@@ -141,13 +141,13 @@
     }
     const api = beyinApi();
     if (!api) {
-      state.statusErr = 'Beyin köprüsü yüklenemedi.';
+      state.statusErr = tr('Beyin köprüsü yüklenemedi.');
       renderStatus();
       return;
     }
     const r = await safeCall(() => api.plan(state.dir));
     if (!r || !r.ok) {
-      state.statusErr = 'Durum okunamadı: ' + ((r && r.error) || 'bilinmeyen hata');
+      state.statusErr = tr('Durum okunamadı: ') + ((r && r.error) || tr('bilinmeyen hata'));
       renderStatus();
       return;
     }
@@ -158,10 +158,10 @@
   function renderStatus() {
     let text;
     if (state.statusErr) text = state.statusErr;
-    else if (!state.dir) text = 'Klasör seçilmedi.';
-    else if (state.conflicts > 0) text = 'Kurulu değil: çakışma var. Dosyalar değiştirilmedi; elle düzeltin.';
-    else if (state.installed) text = 'Kurulu.';
-    else text = 'Kurulu değil: ' + state.writable + ' dosya yazılacak.';
+    else if (!state.dir) text = tr('Klasör seçilmedi.');
+    else if (state.conflicts > 0) text = tr('Kurulu değil: çakışma var. Dosyalar değiştirilmedi; elle düzeltin.');
+    else if (state.installed) text = tr('Kurulu.');
+    else text = tr('Kurulu değil: ') + state.writable + tr(' dosya yazılacak.');
     ui.status.textContent = text;
     // Balondaki "Kur" yalnız kurulu değilken görünür.
     ui.kurBtn.hidden = state.installed;
@@ -173,7 +173,7 @@
   }
 
   function renderDir() {
-    ui.dirText.textContent = state.dir || 'seçilmedi';
+    ui.dirText.textContent = state.dir || tr('seçilmedi');
   }
 
   function renderSuggest() {
@@ -181,7 +181,7 @@
     const cands = state.dir ? [] : candidates();
     ui.suggest.hidden = cands.length === 0;
     if (!cands.length) return;
-    ui.suggest.appendChild(h('span', { class: 'beyin-suggest-t', text: 'Kayıtlı bir çalışma klasörü bulundu.' }));
+    ui.suggest.appendChild(h('span', { class: 'beyin-suggest-t', text: tr('Kayıtlı bir çalışma klasörü bulundu.') }));
     for (const c of cands) {
       ui.suggest.appendChild(
         h('div', { class: 'beyin-suggest-row' }, [
@@ -195,7 +195,7 @@
   function renderModes() {
     for (const r of ui.modeRadios) r.input.checked = r.value === state.mode;
     const info = lib.MODE_INFO[state.mode];
-    ui.modeTokens.textContent = 'Token etkisi: ' + info.tokens;
+    ui.modeTokens.textContent = tr('Token etkisi: ') + info.tokens;
   }
 
   function renderAll() {
@@ -235,7 +235,7 @@
     if (preview) {
       li.appendChild(
         h('details', { class: 'beyin-preview' }, [
-          h('summary', { text: 'Önizleme' }),
+          h('summary', { text: tr('Önizleme') }),
           h('pre', { class: 'beyin-pre', text: truncate(preview) }),
         ]),
       );
@@ -248,7 +248,7 @@
     const plan = state.plan || [];
     ui.installBox.hidden = !state.plan;
     for (let i = 0; i < plan.length; i++) ui.planList.appendChild(planItem(plan[i], i));
-    if (!plan.length) ui.planList.appendChild(h('li', { text: 'Yazılacak bir şey yok.' }));
+    if (!plan.length) ui.planList.appendChild(h('li', { text: tr('Yazılacak bir şey yok.') }));
     updateApply();
   }
 
@@ -256,17 +256,17 @@
   async function runPlan() {
     ui.result.textContent = '';
     if (!state.dir) {
-      showMsg('Önce bir çalışma klasörü seç.');
+      showMsg(tr('Önce bir çalışma klasörü seç.'));
       return;
     }
     const api = beyinApi();
     if (!api) {
-      showMsg('Beyin köprüsü yüklenemedi.');
+      showMsg(tr('Beyin köprüsü yüklenemedi.'));
       return;
     }
     const r = await safeCall(() => api.plan(state.dir));
     if (!r || !r.ok) {
-      showMsg('Kurulum planı çıkarılamadı: ' + ((r && r.error) || 'bilinmeyen hata'));
+      showMsg(tr('Kurulum planı çıkarılamadı: ') + ((r && r.error) || tr('bilinmeyen hata')));
       return;
     }
     showMsg('');
@@ -284,18 +284,18 @@
     if (!paths.length || !state.dir) return;
     const api = beyinApi();
     if (!api) {
-      showMsg('Beyin köprüsü yüklenemedi.');
+      showMsg(tr('Beyin köprüsü yüklenemedi.'));
       return;
     }
     ui.apply.disabled = true;
     const r = await safeCall(() => api.apply(state.dir, paths));
     if (r && r.ok) {
       const written = Array.isArray(r.written) ? r.written : [];
-      ui.result.textContent = 'Yazıldı: ' + (written.length ? written.join(', ') : 'yazılacak dosya yoktu') + '.';
+      ui.result.textContent = tr('Yazıldı: ') + (written.length ? written.join(', ') : tr('yazılacak dosya yoktu')) + '.';
       state.plan = null;
       renderPlan();
     } else {
-      ui.result.textContent = 'Yazılamadı: ' + ((r && r.error) || 'bilinmeyen hata');
+      ui.result.textContent = tr('Yazılamadı: ') + ((r && r.error) || tr('bilinmeyen hata'));
       updateApply();
     }
     await refreshPlan();
@@ -310,7 +310,7 @@
       state.enabled = false;
       saveStored();
       renderAll();
-      showMsg('Beyin köprüsü yüklenemedi.');
+      showMsg(tr('Beyin köprüsü yüklenemedi.'));
       return false;
     }
     const r = await safeCall(() => api.setConfig({ enabled: state.enabled, mode: state.mode, dir: state.dir }));
@@ -318,7 +318,7 @@
       state.enabled = false;
       saveStored();
       renderAll();
-      showMsg('Ayar kaydedilemedi: ' + ((r && r.error) || 'bilinmeyen hata'));
+      showMsg(tr('Ayar kaydedilemedi: ') + ((r && r.error) || tr('bilinmeyen hata')));
       return false;
     }
     return true;
@@ -333,12 +333,12 @@
       return;
     }
     if (!state.dir) {
-      showMsg('Önce bir çalışma klasörü seç.');
+      showMsg(tr('Önce bir çalışma klasörü seç.'));
       return;
     }
     await refreshPlan();
     if (!state.installed) {
-      showMsg('Önce kur: bu klasörde İkinci Beyin kurulu değil.');
+      showMsg(tr('Önce kur: bu klasörde İkinci Beyin kurulu değil.'));
       await runPlan();
       return;
     }
@@ -362,7 +362,7 @@
     await refreshPlan();
     if (state.enabled && !state.installed) {
       state.enabled = false;
-      showMsg('Bu klasör kurulu değil; anahtar kapatıldı. Önce kur.');
+      showMsg(tr('Bu klasör kurulu değil; anahtar kapatıldı. Önce kur.'));
     } else {
       showMsg('');
     }
@@ -372,12 +372,12 @@
   async function onPick() {
     const api = beyinApi();
     if (!api) {
-      showMsg('Beyin köprüsü yüklenemedi.');
+      showMsg(tr('Beyin köprüsü yüklenemedi.'));
       return;
     }
     const r = await safeCall(() => api.pickDir());
     if (typeof r === 'string' && r) await chooseDir(r);
-    else if (r && r.ok === false) showMsg('Klasör seçilemedi: ' + (r.error || 'bilinmeyen hata'));
+    else if (r && r.ok === false) showMsg(tr('Klasör seçilemedi: ') + (r.error || tr('bilinmeyen hata')));
   }
 
   // Balon: fare, odak ya da tıklamayla açılır; kısa gecikmeyle kapanır.
@@ -404,7 +404,7 @@
     hideBalloon();
     if (!state.dir) {
       ui.help.focus();
-      showMsg('Önce bir çalışma klasörü seç.');
+      showMsg(tr('Önce bir çalışma klasörü seç.'));
       return;
     }
     await runPlan();
@@ -424,12 +424,12 @@
       type: 'button',
       class: 'btn sm ghost beyin-help-btn',
       text: '?',
-      'aria-label': 'İkinci Beyin nedir',
+      'aria-label': tr('İkinci Beyin nedir'),
       'aria-describedby': 'beyinBalloon',
       'aria-expanded': 'false',
       on: { click: showBalloon },
     });
-    const kurBtn = h('button', { type: 'button', class: 'btn sm primary', text: 'Kur', on: { click: onBalloonKur } });
+    const kurBtn = h('button', { type: 'button', class: 'btn sm primary', text: tr('Kur'), on: { click: onBalloonKur } });
     const balloon = h('div', { id: 'beyinBalloon', class: 'beyin-balloon', role: 'tooltip', hidden: true }, [
       h('p', { text: lib.BEYIN_HELP.balloon }),
       kurBtn,
@@ -458,14 +458,14 @@
       on: { click: onSwitch },
     }, [
       h('span', { class: 'beyin-track', 'aria-hidden': 'true' }, [h('span', { class: 'beyin-knob' })]),
-      h('span', { class: 'beyin-switch-t', text: 'İkinci Beyin' }),
+      h('span', { class: 'beyin-switch-t', text: tr('İkinci Beyin') }),
     ]);
     const top = h('div', { class: 'beyin-row beyin-top' }, [sw, wrap]);
 
     const dirText = h('span', { id: 'beyinDir', class: 'beyin-dir' });
-    const pick = h('button', { type: 'button', id: 'beyinPick', class: 'btn sm', text: 'Seç', on: { click: onPick } });
+    const pick = h('button', { type: 'button', id: 'beyinPick', class: 'btn sm', text: tr('Seç'), on: { click: onPick } });
     const dirRow = h('div', { class: 'beyin-row' }, [
-      h('span', { class: 'beyin-label', text: 'Çalışma klasörü' }),
+      h('span', { class: 'beyin-label', text: tr('Çalışma klasörü') }),
       dirText,
       pick,
     ]);
@@ -483,20 +483,20 @@
     });
     const modeTokens = h('p', { id: 'beyinModeTokens', class: 'beyin-mode-tokens' });
     const modes = h('fieldset', { class: 'beyin-modes' }, [
-      h('legend', { text: 'Mod' }),
+      h('legend', { text: tr('Mod') }),
       ...modeRadios.map((r) => r.node),
       modeTokens,
     ]);
 
     const status = h('p', { id: 'beyinStatus', class: 'beyin-status', 'aria-live': 'polite' });
-    const install = h('button', { type: 'button', id: 'beyinInstall', class: 'btn', text: 'Kur / Güncelle', on: { click: runPlan } });
+    const install = h('button', { type: 'button', id: 'beyinInstall', class: 'btn', text: tr('Kur / Güncelle'), on: { click: runPlan } });
 
     const planList = h('ul', { id: 'beyinPlanList', class: 'beyin-plan', tabindex: '-1' });
     const warn = h('p', {
       class: 'beyin-warn',
-      text: 'Yalnızca bu klasöre yazılır; var olan dosyaların üzerine yazılmaz; senin kendi genel CLAUDE.md dosyana dokunulmaz.',
+      text: tr('Yalnızca bu klasöre yazılır; var olan dosyaların üzerine yazılmaz; senin kendi genel CLAUDE.md dosyana dokunulmaz.'),
     });
-    const apply = h('button', { type: 'button', id: 'beyinApply', class: 'btn primary', text: 'Onayla ve yaz', on: { click: applyPlan } });
+    const apply = h('button', { type: 'button', id: 'beyinApply', class: 'btn primary', text: tr('Onayla ve yaz'), on: { click: applyPlan } });
     const installBox = h('div', { id: 'beyinInstallBox', class: 'beyin-install', hidden: true }, [
       planList,
       warn,
@@ -506,14 +506,14 @@
     const msg = h('p', { id: 'beyinMsg', class: 'beyin-msg', role: 'alert', hidden: true });
 
     const info = h('details', { class: 'beyin-info' }, [
-      h('summary', { text: 'Nasıl kullanılır / mantığı ve token etkisi' }),
-      infoBlock('Nasıl kullanılır', lib.BEYIN_HELP.how),
-      infoBlock('Mantığı', lib.BEYIN_HELP.logic),
-      infoBlock('Token etkisi', lib.BEYIN_HELP.tokens),
+      h('summary', { text: tr('Nasıl kullanılır / mantığı ve token etkisi') }),
+      infoBlock(tr('Nasıl kullanılır'), lib.BEYIN_HELP.how),
+      infoBlock(tr('Mantığı'), lib.BEYIN_HELP.logic),
+      infoBlock(tr('Token etkisi'), lib.BEYIN_HELP.tokens),
     ]);
 
     const sec = h('section', { class: 'settings-sec', 'aria-labelledby': 'beyinSecTitle' }, [
-      h('h3', { id: 'beyinSecTitle', class: 'settings-sec-t', text: 'İkinci Beyin' }),
+      h('h3', { id: 'beyinSecTitle', class: 'settings-sec-t', text: tr('İkinci Beyin') }),
       top,
       msg,
       dirRow,
@@ -530,17 +530,17 @@
       type: 'button',
       class: 'btn sm ghost',
       text: '✕',
-      'aria-label': 'Kapat',
-      title: 'Kapat (Esc)',
+      'aria-label': tr('Kapat'),
+      title: tr('Kapat (Esc)'),
       on: { click: closeModal },
     });
     const head = h('header', { class: 'settings-head' }, [
-      h('h2', { id: 'settingsTitle', class: 'settings-title', text: 'Ayarlar' }),
+      h('h2', { id: 'settingsTitle', class: 'settings-title', text: tr('Ayarlar') }),
       close,
     ]);
     const body = h('div', { class: 'settings-body' }, [sec]);
     const foot = h('footer', { class: 'settings-foot' }, [
-      h('button', { type: 'button', class: 'btn', text: 'Kapat', on: { click: closeModal } }),
+      h('button', { type: 'button', class: 'btn', text: tr('Kapat'), on: { click: closeModal } }),
     ]);
     clear(modal);
     modal.appendChild(h('div', { class: 'settings-panel' }, [head, body, foot]));
@@ -622,7 +622,7 @@
 
   function setup() {
     if (!lib) {
-      console.warn('DCBeyin yüklenemedi; Ayarlar penceresi devre dışı.');
+      console.warn(tr('DCBeyin yüklenemedi; Ayarlar penceresi devre dışı.'));
       return;
     }
     const settingsBtn = document.getElementById('settingsBtn');
@@ -640,7 +640,7 @@
       downOnBackdrop = false;
     });
     document.addEventListener('keydown', onKeydown);
-    init().catch((err) => console.error('İkinci Beyin ayarları başlatılamadı:', err));
+    init().catch((err) => console.error(tr('İkinci Beyin ayarları başlatılamadı:'), err));
   }
 
   setup();

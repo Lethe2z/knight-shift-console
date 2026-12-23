@@ -86,6 +86,7 @@
         <button class="tab" role="tab" id="tab-profil" aria-controls="view-profil" aria-selected="false" data-tab="profil" title="Profil (Ctrl+5)" aria-label="Profil (Ctrl+5)"><span class="ico">🪪</span><span class="lbl">Profil</span> <kbd>Ctrl+5</kbd></button>
       </nav>
       <div class="top-right">
+        <button id="updateBtn" class="btn sm primary" type="button" hidden><span class="ico-e">⬆</span> <span class="lbl">Güncelle</span></button>
         <button id="notifyBtn" class="btn sm" aria-pressed="true" title="Masaüstü bildirimi" aria-label="Masaüstü bildirimi">🔔 <span class="lbl">Bildirim</span></button>
         <button id="soundBtn" class="btn sm" aria-pressed="false" title="Bildirim sesi" aria-label="Bildirim sesi">🔇 <span class="lbl">Ses</span></button>
         <div class="prof-wrap">
@@ -275,6 +276,8 @@
 
   <audio id="audio" preload="auto"></audio>
 
+  <script src="../shared/i18n-en.js"></script>
+  <script src="../shared/i18n.js"></script>
   <script src="../shared/providers.js"></script>
   <script src="../shared/progress-utils.js"></script>
   <script src="../shared/showroom-data.js"></script>
@@ -312,6 +315,7 @@
   <script src="../shared/skill-utils.js"></script>
   <script src="settings/skill-ui.js"></script>
   <script src="app/session-tabs.js"></script>
+  <script src="app/cli-install-ui.js"></script>
   <script src="app/renderer.js"></script>
   <script src="../shared/brain-utils.js"></script>
   <script src="settings/settings-ui.js"></script>
@@ -350,6 +354,8 @@
   <script src="chat/radio-ui.js"></script>
   <script src="app/topbar-fit.js"></script>
   <script src="app/window-ui.js"></script>
+  <script src="app/update-ui.js"></script>
+  <script src="settings/language-ui.js"></script>
   <script src="settings/rule-presets-ui.js"></script>
   <script src="app/panel-tabs.js"></script>
   <script src="settings/layout-edit.js"></script>

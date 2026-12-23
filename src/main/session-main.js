@@ -5,6 +5,7 @@
    - Oturum başına: otomatik context temizleme, çok uzayınca yeni sohbet, paralel alt ajan yönergesi, rol yönergesi.
    - Temizleme model çağrısı yapmaz: yerel kısa özet (son istekler + son yanıtın sonu) bir sonraki ilk mesaja "veri" olarak eklenir.
    - .dc-beyin dosyalarına dokunmaz; ikinci beyin açıksa kendi özetini zaten ilk mesaja ekler. */
+const { tr } = require('../shared/i18n');
 const path = require('path');
 const JS = require('./json-store');
 const SU = require('../shared/session-utils');
@@ -30,7 +31,7 @@ function createSessionMain(deps) {
   const convos = new Map(); // key -> { chars, turns, carry, pendingCarry, dirHash }
 
   const save = () => {
-    try { JS.writeJsonAtomic(file, SU.persistable(state)); } catch (e) { console.error('[oturum] yazılamadı:', e && e.message); }
+    try { JS.writeJsonAtomic(file, SU.persistable(state)); } catch (e) { console.error(tr('[oturum] yazılamadı:'), e && e.message); }
   };
   const convoOf = (slot, sid) => {
     const k = keyOf(slot, sid);
@@ -61,7 +62,7 @@ function createSessionMain(deps) {
     if (isFirst) c.dirHash = '';
     let out = message;
     if (isFirst && c.pendingCarry) {
-      out = '[Önceki bağlam özeti]\n' + c.pendingCarry + '\n[/Önceki bağlam özeti]\n\n' + out;
+      out = tr('[Önceki bağlam özeti]\n') + c.pendingCarry + tr('\n[/Önceki bağlam özeti]\n\n') + out;
       c.pendingCarry = '';
     }
     const dirs = SU.composeDirectives(saverOf(slot, sid), provider, state.roles);

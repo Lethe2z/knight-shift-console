@@ -41,15 +41,15 @@
   function pendingCount(s) { return Math.max(0, Math.floor(Number(s && s.pending)) || 0); }
 
   function usageText(s) {
-    return 'Sohbet depolama: ' + mbPlain(usedBytes(s)) + ' / ' + mbPlain(quotaBytes(s)) + ' MB';
+    return tr('Sohbet depolama: ') + mbPlain(usedBytes(s)) + ' / ' + mbPlain(quotaBytes(s)) + ' MB';
   }
 
-  function quotaTitle(s) { return 'Sohbet deposu doldu (' + mbPlain(quotaBytes(s)) + ' MB)'; }
-  function pendingText(n) { return n + ' mesaj bellekte bekliyor: depo dolu.'; }
-  function kindText(kind) { return kind === 'room' ? 'Oda' : 'Özel mesaj'; }
+  function quotaTitle(s) { return tr('Sohbet deposu doldu (') + mbPlain(quotaBytes(s)) + ' MB)'; }
+  function pendingText(n) { return n + tr(' mesaj bellekte bekliyor: depo dolu.'); }
+  function kindText(kind) { return kind === 'room' ? tr('Oda') : tr('Özel mesaj'); }
 
   function convRowText(c) {
-    return c.label + ' · ' + kindText(c.kind) + ' · ' + fmtMB(c.bytes) + ' · ' + (Number(c.count) || 0) + ' mesaj';
+    return c.label + ' · ' + kindText(c.kind) + ' · ' + fmtMB(c.bytes) + ' · ' + (Number(c.count) || 0) + tr(' mesaj');
   }
 
   // Geçerli konuşmalar; en büyük önce, boyut eşitse ada göre (Türkçe sıralama)
@@ -75,17 +75,17 @@
 
   // Üç çevrimiçi durum. Geçersiz değer null döner.
   const PRESENCE_LABEL = {
-    friends: 'Arkadaşlara çevrimiçi ol',
-    hidden: 'Çevrimdışı görün',
-    offline: 'Çevrimdışı ol'
+    friends: tr('Arkadaşlara çevrimiçi ol'),
+    hidden: tr('Çevrimdışı görün'),
+    offline: tr('Çevrimdışı ol')
   };
   const PRESENCE_DESC = {
-    friends: 'Arkadaşların seni görebilir; Lobi bağlantısı ayarına göre kurulur.',
-    hidden: 'Bağlı kalırsın, mesaj alıp gönderirsin; Lobi’ye bağlanılmaz, arkadaşlara durum/süre/müzik gitmez. Bir odadaysan oradakiler seni yine görür.',
-    offline: 'Hiçbir bağlantı kurulmaz; mesaj gelmez. Geri dönünce yalnız daha önce alınıp okunmamış mesajların korunur.'
+    friends: tr('Arkadaşların seni görebilir; Lobi bağlantısı ayarına göre kurulur.'),
+    hidden: tr('Bağlı kalırsın, mesaj alıp gönderirsin; Lobi’ye bağlanılmaz, arkadaşlara durum/süre/müzik gitmez. Bir odadaysan oradakiler seni yine görür.'),
+    offline: tr('Hiçbir bağlantı kurulmaz; mesaj gelmez. Geri dönünce yalnız daha önce alınıp okunmamış mesajların korunur.')
   };
-  const MUSIC_CONSENT = 'Dinlediğin YouTube parçasının adı ve bağlantı kimliği arkadaşlarına gösterilir. Yerel dosyalar ve ses bağlantıları paylaşılmaz.';
-  const OFFLINE_NOTE = 'Çevrimdışısın: Ayarlar > Sohbet’ten durumunu değiştir.';
+  const MUSIC_CONSENT = tr('Dinlediğin YouTube parçasının adı ve bağlantı kimliği arkadaşlarına gösterilir. Yerel dosyalar ve ses bağlantıları paylaşılmaz.');
+  const OFFLINE_NOTE = tr('Çevrimdışısın: Ayarlar > Sohbet’ten durumunu değiştir.');
 
   function presenceOf(v) {
     return v === 'friends' || v === 'hidden' || v === 'offline' ? v : null;
@@ -106,15 +106,15 @@
     const totalMin = Math.floor(safe / 60000);
     const h = Math.floor(totalMin / 60);
     const m = totalMin % 60;
-    if (h === 0 && m === 0) return '<1 dk';
-    if (h === 0) return m + ' dk';
-    if (m === 0) return h + ' sa';
-    return h + ' sa ' + m + ' dk';
+    if (h === 0 && m === 0) return tr('<1 dk');
+    if (h === 0) return m + tr(' dk');
+    if (m === 0) return h + tr(' sa');
+    return h + tr(' sa ') + m + tr(' dk');
   }
 
   // Kendi satırı: yalnız çevrimiçiyken (ms: şu anki oturum)
   function sessLine(ms) {
-    return 'Çevrimiçi · ' + fmtDur(ms);
+    return tr('Çevrimiçi · ') + fmtDur(ms);
   }
 
   // Arkadaş satırı: sess {cur: sn, tot: dk}. Metin: "Çevrimiçi · 12 dk"; ipucu: "Toplam 40 sa" (varsa)
@@ -122,14 +122,14 @@
     if (!sess || typeof sess !== 'object') return { text: '', title: '' };
     const cur = Number(sess.cur);
     const tot = Number(sess.tot);
-    const text = Number.isFinite(cur) && cur >= 0 ? 'Çevrimiçi · ' + fmtDur(cur * 1000) : '';
-    const title = Number.isFinite(tot) && tot > 0 ? 'Toplam ' + fmtDur(tot * 60000) : '';
+    const text = Number.isFinite(cur) && cur >= 0 ? tr('Çevrimiçi · ') + fmtDur(cur * 1000) : '';
+    const title = Number.isFinite(tot) && tot > 0 ? tr('Toplam ') + fmtDur(tot * 60000) : '';
     return { text, title };
   }
 
   // Konuşma silme onayı (sağ tık > Geçmişi sil). bytes: konuşmanın gerçek boyutu
   function forgetText(bytes) {
-    return 'Bu sohbetin geçmişi silinecek (≈ ' + fmtMB(bytes) + ' boşalır). Geri alınamaz.';
+    return tr('Bu sohbetin geçmişi silinecek (≈ ') + fmtMB(bytes) + tr(' boşalır). Geri alınamaz.');
   }
 
   // Hata metni: {error:{text}} ya da {error:'metin'}; yoksa verilen varsayılan
@@ -198,7 +198,7 @@
   function call(name, ...args) {
     try {
       return Promise.resolve(store[name](...args)).then(
-        (r) => r || { ok: false, error: 'Boş yanıt.' },
+        (r) => r || { ok: false, error: tr('Boş yanıt.') },
         (e) => ({ ok: false, error: String((e && e.message) || e) })
       );
     } catch (e) {
@@ -291,19 +291,19 @@
   function buildPref() {
     const { m, card } = makeModal('csPrefTitle', null);
     R.pref = m;
-    card.appendChild(withId(el('h3', 'cs-title', 'Çevrimiçi durumun'), 'csPrefTitle'));
+    card.appendChild(withId(el('h3', 'cs-title', tr('Çevrimiçi durumun')), 'csPrefTitle'));
 
     const fs = el('fieldset', 'cs-fset');
-    fs.appendChild(el('legend', 'cs-legend', 'Durumunu seç'));
+    fs.appendChild(el('legend', 'cs-legend', tr('Durumunu seç')));
     R.prefFriends = radio('csPrefFriends', 'csPref', 'friends', PRESENCE_LABEL.friends, PRESENCE_DESC.friends);
     R.prefHidden = radio('csPrefHidden', 'csPref', 'hidden', PRESENCE_LABEL.hidden, PRESENCE_DESC.hidden);
     R.prefOffline = radio('csPrefOffline', 'csPref', 'offline', PRESENCE_LABEL.offline, PRESENCE_DESC.offline);
     fs.append(R.prefFriends.w, R.prefHidden.w, R.prefOffline.w);
 
-    R.prefRemember = check('csPrefRemember', 'Tercihimi hatırla', true);
+    R.prefRemember = check('csPrefRemember', tr('Tercihimi hatırla'), true);
     R.prefMsg = el('div', 'cs-status');
     R.prefMsg.setAttribute('role', 'status');
-    R.prefGo = btn('Devam', 'primary', onPrefGo);
+    R.prefGo = btn(tr('Devam'), 'primary', onPrefGo);
     const row = el('div', 'chat-row cs-foot');
     row.appendChild(R.prefGo);
     card.append(fs, R.prefRemember.w, R.prefMsg, row);
@@ -344,7 +344,7 @@
     call('decide', { presence, remember }).then((r) => {
       busy = false;
       R.prefGo.disabled = false;
-      if (r.ok === false) { setText(R.prefMsg, errText(r, 'Kaydedilemedi.')); return; }
+      if (r.ok === false) { setText(R.prefMsg, errText(r, tr('Kaydedilemedi.'))); return; }
       prefDone = true;
       closePref();
     });
@@ -357,14 +357,14 @@
     R.qTitle = withId(el('h3', 'cs-title', ''), 'csQuotaTitle');
     R.qText = el('p', 'cs-hint');
     R.qUsage = el('p', 'cs-hint');
-    R.qEmpty = el('p', 'cs-hint', 'Silinecek konuşma yok.');
+    R.qEmpty = el('p', 'cs-hint', tr('Silinecek konuşma yok.'));
     R.qList = el('div', 'cs-list');
     R.qList.setAttribute('role', 'group');
-    R.qList.setAttribute('aria-label', 'Konuşmalar');
-    R.qDelSel = btn('Seçilenleri sil', 'danger', onDelSelected);
-    R.qDelAll = btn('Tümünü sil', 'danger', onDelAll);
-    R.qAdd = btn('+5 MB ekle', 'primary', onAddQuota);
-    R.qClose = btn('Şimdi değil', 'ghost', () => closeQuota());
+    R.qList.setAttribute('aria-label', tr('Konuşmalar'));
+    R.qDelSel = btn(tr('Seçilenleri sil'), 'danger', onDelSelected);
+    R.qDelAll = btn(tr('Tümünü sil'), 'danger', onDelAll);
+    R.qAdd = btn(tr('+5 MB ekle'), 'primary', onAddQuota);
+    R.qClose = btn(tr('Şimdi değil'), 'ghost', () => closeQuota());
     R.qMsg = el('div', 'cs-status');
     R.qMsg.setAttribute('role', 'status');
     const row = el('div', 'chat-row cs-foot');
@@ -398,9 +398,9 @@
     const convs = sortConvs(st.convs);
     const n = pendingCount(st);
     setText(R.qTitle, quotaMode === 'manage'
-      ? 'Sohbet deposu (' + mbPlain(quotaBytes(st)) + ' MB)'
+      ? tr('Sohbet deposu (') + mbPlain(quotaBytes(st)) + ' MB)'
       : quotaTitle(st));
-    setText(R.qText, n ? pendingText(n) + ' Yer açmak için konuşma seç ya da depoyu büyüt.' : '');
+    setText(R.qText, n ? pendingText(n) + tr(' Yer açmak için konuşma seç ya da depoyu büyüt.') : '');
     setText(R.qUsage, usageText(st));
     const sig = listSig(convs);
     if (sig !== rowsSig) {
@@ -411,7 +411,7 @@
     R.qList.hidden = convs.length === 0;
     R.qEmpty.hidden = convs.length > 0;
     R.qDelAll.disabled = convs.length === 0;
-    setText(R.qClose, quotaMode === 'manage' ? 'Kapat' : 'Şimdi değil');
+    setText(R.qClose, quotaMode === 'manage' ? tr('Kapat') : tr('Şimdi değil'));
     updateSelBtn();
   }
 
@@ -433,7 +433,7 @@
     clearTimeout(confirmT);
     confirmT = 0;
     confirmArmed = false;
-    if (R.qDelAll) R.qDelAll.textContent = 'Tümünü sil';
+    if (R.qDelAll) R.qDelAll.textContent = tr('Tümünü sil');
   }
 
   function onDelSelected() {
@@ -442,9 +442,9 @@
     busy = true;
     call('clear', ids).then((r) => {
       busy = false;
-      if (r.ok === false) { setText(R.qMsg, errText(r, 'Silinemedi.')); return; }
+      if (r.ok === false) { setText(R.qMsg, errText(r, tr('Silinemedi.'))); return; }
       picked.clear();
-      setText(R.qMsg, 'Seçilen konuşmalar silindi.');
+      setText(R.qMsg, tr('Seçilen konuşmalar silindi.'));
     });
   }
 
@@ -453,7 +453,7 @@
     if (busy) return;
     if (!confirmArmed) {
       confirmArmed = true;
-      R.qDelAll.textContent = 'Emin misin? Geri alınamaz';
+      R.qDelAll.textContent = tr('Emin misin? Geri alınamaz');
       confirmT = setTimeout(resetConfirm, CONFIRM_MS);
       return;
     }
@@ -461,9 +461,9 @@
     busy = true;
     call('clearAll').then((r) => {
       busy = false;
-      if (r.ok === false) { setText(R.qMsg, errText(r, 'Silinemedi.')); return; }
+      if (r.ok === false) { setText(R.qMsg, errText(r, tr('Silinemedi.'))); return; }
       picked.clear();
-      setText(R.qMsg, 'Tüm sohbet geçmişi silindi.');
+      setText(R.qMsg, tr('Tüm sohbet geçmişi silindi.'));
     });
   }
 
@@ -472,8 +472,8 @@
     busy = true;
     call('addQuota').then((r) => {
       busy = false;
-      if (r.ok === false) setText(R.qMsg, errText(r, 'Kota artırılamadı.'));
-      else setText(R.qMsg, 'Depo 5 MB artırıldı.');
+      if (r.ok === false) setText(R.qMsg, errText(r, tr('Kota artırılamadı.')));
+      else setText(R.qMsg, tr('Depo 5 MB artırıldı.'));
     });
   }
 
@@ -483,7 +483,7 @@
     R.bar.setAttribute('role', 'status');
     R.bar.hidden = true;
     R.barText = el('span', 'cs-warn-t');
-    R.barBtn = btn('Çöz', 'primary', () => openQuota('auto'));
+    R.barBtn = btn(tr('Çöz'), 'primary', () => openQuota('auto'));
     R.bar.append(R.barText, R.barBtn);
     if (chatBtn) {
       R.pend = el('span', 'cs-pend', '!');
@@ -515,21 +515,21 @@
   function buildSet() {
     const sec = el('section', 'cs-set');
     sec.setAttribute('aria-labelledby', 'csSetTitle');
-    sec.appendChild(withId(el('h3', 'settings-sec-t', 'Sohbet'), 'csSetTitle'));
+    sec.appendChild(withId(el('h3', 'settings-sec-t', tr('Sohbet')), 'csSetTitle'));
     R.set = sec;
 
     R.setUsage = el('p', 'cs-hint');
     R.setTrack = el('div', 'cs-bar');
     R.setTrack.setAttribute('role', 'progressbar');
-    R.setTrack.setAttribute('aria-label', 'Sohbet depolama kullanımı');
+    R.setTrack.setAttribute('aria-label', tr('Sohbet depolama kullanımı'));
     R.setTrack.setAttribute('aria-valuemin', '0');
     R.setTrack.setAttribute('aria-valuemax', '100');
     R.setFill = el('div', 'cs-fill');
     R.setTrack.appendChild(R.setFill);
-    R.setManage = btn('Depolamayı yönet', 'ghost', () => openQuota('manage'));
+    R.setManage = btn(tr('Depolamayı yönet'), 'ghost', () => openQuota('manage'));
 
     const fs = el('fieldset', 'cs-fset');
-    fs.appendChild(el('legend', 'cs-legend', 'Çevrimiçi durumu'));
+    fs.appendChild(el('legend', 'cs-legend', tr('Çevrimiçi durumu')));
     R.setFriends = radio('csSetFriends', 'csSetPresence', 'friends', PRESENCE_LABEL.friends, PRESENCE_DESC.friends);
     R.setHidden = radio('csSetHidden', 'csSetPresence', 'hidden', PRESENCE_LABEL.hidden, PRESENCE_DESC.hidden);
     R.setOffline = radio('csSetOffline', 'csSetPresence', 'offline', PRESENCE_LABEL.offline, PRESENCE_DESC.offline);
@@ -538,20 +538,20 @@
     R.setOffline.inp.addEventListener('change', onSetPresence);
     fs.append(R.setFriends.w, R.setHidden.w, R.setOffline.w);
 
-    R.setAsk = check('csSetAsk', 'Her açılışta sor', false);
+    R.setAsk = check('csSetAsk', tr('Her açılışta sor'), false);
     R.setAsk.inp.addEventListener('change', onSetPresence);
 
     // Paylaşım: oturum süresi (varsayılan açık) ve müzik (varsayılan kapalı, açarken rıza penceresi)
-    R.setShareSession = check('csSetShareSession', 'Oturum süremi arkadaşlarıma göster', true);
+    R.setShareSession = check('csSetShareSession', tr('Oturum süremi arkadaşlarıma göster'), true);
     R.setShareSession.inp.addEventListener('change', onShareSession);
-    R.setShareSessionNote = el('p', 'cs-hint', 'Yalnızca arkadaşlarına ve yalnızca çevrimiçiyken gider.');
-    R.setShareMusic = check('csSetShareMusic', 'Dinlediğim müziği arkadaşlarıma göster', false);
+    R.setShareSessionNote = el('p', 'cs-hint', tr('Yalnızca arkadaşlarına ve yalnızca çevrimiçiyken gider.'));
+    R.setShareMusic = check('csSetShareMusic', tr('Dinlediğim müziği arkadaşlarıma göster'), false);
     R.setShareMusic.inp.addEventListener('change', onShareMusic);
 
     R.setMsg = el('div', 'cs-status');
     R.setMsg.setAttribute('role', 'status');
     R.setNote = el('p', 'cs-note',
-      'Sohbet yerelde tutulur: kimlik, arkadaşlar, odalar, geçmiş ve okundu bilgisi bu bilgisayardan çıkmaz.');
+      tr('Sohbet yerelde tutulur: kimlik, arkadaşlar, odalar, geçmiş ve okundu bilgisi bu bilgisayardan çıkmaz.'));
 
     sec.append(R.setUsage, R.setTrack, R.setManage, fs, R.setAsk.w,
       R.setShareSession.w, R.setShareSessionNote, R.setShareMusic.w, R.setMsg, R.setNote);
@@ -568,15 +568,15 @@
     const presence = R.setFriends.inp.checked ? 'friends'
       : (R.setOffline.inp.checked ? 'offline' : (R.setHidden.inp.checked ? 'hidden' : null));
     const p = prefsPayload(presence, R.setAsk.inp.checked);
-    if (!p) { setText(R.setMsg, 'Önce bir çevrimiçi durum seç.'); return; }
+    if (!p) { setText(R.setMsg, tr('Önce bir çevrimiçi durum seç.')); return; }
     call('setPrefs', p).then((r) => {
-      setText(R.setMsg, r.ok === false ? errText(r, 'Kaydedilemedi.') : 'Kaydedildi.');
+      setText(R.setMsg, r.ok === false ? errText(r, tr('Kaydedilemedi.')) : tr('Kaydedildi.'));
     });
   }
 
   function onShareSession() {
     call('setPrefs', { shareSession: R.setShareSession.inp.checked }).then((r) => {
-      setText(R.setMsg, r.ok === false ? errText(r, 'Kaydedilemedi.') : 'Kaydedildi.');
+      setText(R.setMsg, r.ok === false ? errText(r, tr('Kaydedilemedi.')) : tr('Kaydedildi.'));
     });
   }
 
@@ -596,7 +596,7 @@
     }
     clearNowPlaying();
     call('setPrefs', { shareMusic: false }).then((r) => {
-      setText(R.setMsg, r.ok === false ? errText(r, 'Kaydedilemedi.') : 'Müzik paylaşımı kapalı.');
+      setText(R.setMsg, r.ok === false ? errText(r, tr('Kaydedilemedi.')) : tr('Müzik paylaşımı kapalı.'));
     });
   }
 
@@ -604,12 +604,12 @@
   function buildConsent() {
     const { m, card } = makeModal('csMusicTitle', () => cancelConsent());
     R.consent = m;
-    card.appendChild(withId(el('h3', 'cs-title', 'Müzik paylaşımı'), 'csMusicTitle'));
+    card.appendChild(withId(el('h3', 'cs-title', tr('Müzik paylaşımı')), 'csMusicTitle'));
     card.appendChild(el('p', 'cs-hint', MUSIC_CONSENT));
     R.consentMsg = el('div', 'cs-status');
     R.consentMsg.setAttribute('role', 'status');
-    R.consentOk = btn('Aç', 'primary', onConsentOk);
-    R.consentNo = btn('Vazgeç', 'ghost', () => cancelConsent());
+    R.consentOk = btn(tr('Aç'), 'primary', onConsentOk);
+    R.consentNo = btn(tr('Vazgeç'), 'ghost', () => cancelConsent());
     const row = el('div', 'chat-row cs-foot');
     row.append(R.consentOk, R.consentNo);
     card.append(R.consentMsg, row);
@@ -629,8 +629,8 @@
     call('setPrefs', { shareMusic: true }).then((r) => {
       busy = false;
       R.consentOk.disabled = false;
-      if (r.ok === false) { setText(R.consentMsg, errText(r, 'Kaydedilemedi.')); return; }
-      setText(R.setMsg, 'Müzik paylaşımı açık: yalnızca çevrimiçiyken ve arkadaşlarınla.');
+      if (r.ok === false) { setText(R.consentMsg, errText(r, tr('Kaydedilemedi.'))); return; }
+      setText(R.setMsg, tr('Müzik paylaşımı açık: yalnızca çevrimiçiyken ve arkadaşlarınla.'));
       R.setShareMusic.inp.checked = true;
       setText(R.consentMsg, '');
       closeModal(R.consent);

@@ -22,16 +22,16 @@
     return flat({ key, label, group, kind: 'css', sel: flat(rules.map((r) => r.sel)), rules: flat(rules.map((r) => flat({ sel: r.sel, anim: r.anim }))) });
   }
   const LAYERS = flat([
-    cv('fx', 'Tema parçacık efekti (#fx)', 'Arka plan', 'canvas', '#fx'),
-    cv('mascot-top', 'Üst çubuk kovalamacası', 'Maskotlar', 'stage', '#miniChase'),
-    cv('mascot-left', 'Sol panel maskotu', 'Maskotlar', 'stage', '#panel-left .mini-slot'),
-    cv('mascot-right', 'Sağ panel maskotu', 'Maskotlar', 'stage', '#panel-right .mini-slot'),
-    cv('empty-left', 'Sol boş ekran sahnesi', 'Maskotlar', 'stage', '#panel-left .slot-big'),
-    cv('empty-right', 'Sağ boş ekran sahnesi', 'Maskotlar', 'stage', '#panel-right .slot-big'),
-    cv('dance', 'Müzik dans sahnesi', 'Müzik', 'stage', '#danceWrap'),
-    cv('gramophone', 'Piksel gramofon', 'Müzik', 'stage', '#gramoWrap'),
-    cv('home-scene', 'Tarayıcı boş sayfa sahnesi', 'Tarayıcı', 'stage', '#brHomeScene'),
-    css('css-theme', 'Tema süslemeleri (CSS)', 'Tema süsleri (CSS)', [
+    cv('fx', tr('Tema parçacık efekti (#fx)'), tr('Arka plan'), 'canvas', '#fx'),
+    cv('mascot-top', tr('Üst çubuk kovalamacası'), tr('Maskotlar'), 'stage', '#miniChase'),
+    cv('mascot-left', tr('Sol panel maskotu'), tr('Maskotlar'), 'stage', '#panel-left .mini-slot'),
+    cv('mascot-right', tr('Sağ panel maskotu'), tr('Maskotlar'), 'stage', '#panel-right .mini-slot'),
+    cv('empty-left', tr('Sol boş ekran sahnesi'), tr('Maskotlar'), 'stage', '#panel-left .slot-big'),
+    cv('empty-right', tr('Sağ boş ekran sahnesi'), tr('Maskotlar'), 'stage', '#panel-right .slot-big'),
+    cv('dance', tr('Müzik dans sahnesi'), tr('Müzik'), 'stage', '#danceWrap'),
+    cv('gramophone', tr('Piksel gramofon'), tr('Müzik'), 'stage', '#gramoWrap'),
+    cv('home-scene', tr('Tarayıcı boş sayfa sahnesi'), tr('Tarayıcı'), 'stage', '#brHomeScene'),
+    css('css-theme', tr('Tema süslemeleri (CSS)'), tr('Tema süsleri (CSS)'), [
       { sel: '#aurora', anim: 'aurora' },
       { sel: ':root[data-theme="borealis"] #aurora', anim: 'bor-drift' },
       { sel: '#topbar::after', anim: 'stripe' },
@@ -45,7 +45,7 @@
       { sel: ':root[data-theme="ultima"] .brand-t', anim: 'ultima-torch' },
       { sel: ':root[data-theme="miami"] body::after', anim: 'miami-night' },
     ]),
-    css('css-status', 'Durum göstergeleri (CSS)', 'Durum göstergeleri', [
+    css('css-status', tr('Durum göstergeleri (CSS)'), tr('Durum göstergeleri'), [
       { sel: '.dot.busy', anim: 'pulse' },
       { sel: '.fav.spin', anim: 'pulse' },
       { sel: '.typing i', anim: 'blink' },
@@ -55,8 +55,8 @@
 
   // Bilerek envanter dışı animasyon adları (test ve açıklama için).
   const EXCLUDED = flat({
-    'hist-in': 'Geçmiş çekmecesi tek seferlik açılış animasyonu (döngü değil)',
-    'dc-nudge-shake': 'Sohbet titreşimi: kullanıcı tetikler, döngü değil',
+    'hist-in': tr('Geçmiş çekmecesi tek seferlik açılış animasyonu (döngü değil)'),
+    'dc-nudge-shake': tr('Sohbet titreşimi: kullanıcı tetikler, döngü değil'),
   });
 
   const BY_KEY = Object.freeze(LAYERS.reduce((m, l) => { m[l.key] = l; return m; }, {}));
@@ -71,7 +71,7 @@
   // Sekme bazında durdurma: hangi ana sekmede (Konsol, Müzik, ...) hangi katman donsun.
   // Yalnız 'pause' saklanır; temel kayıt (genel/tema) yine geçerlidir, sekme ayrıca dondurur.
   const TAB_IDS = Object.freeze(['console', 'music', 'browser', 'vitrin', 'profil']);
-  const TAB_LABELS = Object.freeze({ console: 'Konsol', music: 'Müzik', browser: 'Tarayıcı', vitrin: 'Vitrin', profil: 'Profil' });
+  const TAB_LABELS = Object.freeze({ console: tr('Konsol'), music: tr('Müzik'), browser: tr('Tarayıcı'), vitrin: tr('Vitrin'), profil: tr('Profil') });
 
   function defaultState() {
     return { v: VERSION, scope: 'global', global: {}, themes: {}, tabs: {} };

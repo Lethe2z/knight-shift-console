@@ -101,13 +101,6 @@ test('g) logoutConfirmText hesap adını içerir', () => {
   assert.ok(t.includes('çıkış yapılsın mı?'));
 });
 
-test('h) runnableInstall yalnızca gpt için döner', () => {
-  assert.deepEqual(U.runnableInstall('gpt'), { bin: 'npm', args: ['install', '-g', '@openai/codex'] });
-  assert.equal(U.runnableInstall('claude'), null);
-  assert.equal(U.runnableInstall('gemini'), null);
-  assert.equal(U.runnableInstall('xyz'), null);
-});
-
 test('i) helperPlan', () => {
   const all = { claude: true, gemini: true, gpt: true };
   const st = { claude: 'in', gemini: 'unknown', gpt: 'in' };
@@ -209,8 +202,6 @@ test('o) bilinmeyen sağlayıcı ve gemini login/logout desteği', async () => {
   const auth = M.createAuth({ run });
   assert.equal((await auth.login('xyz')).ok, false);
   assert.equal(calls.length, 0);
-  assert.equal(await auth.installRun('claude').then((r) => r.ok), false);
-  assert.equal(calls.length, 0);
 });
 
 test('p) openOfficial yalnızca https resmi sayfasını açar', async () => {
@@ -220,15 +211,6 @@ test('p) openOfficial yalnızca https resmi sayfasını açar', async () => {
   assert.deepEqual(opened, ['https://github.com/openai/codex']);
   assert.equal((await auth.openOfficial('yok')).ok, false);
   assert.equal(opened.length, 1);
-});
-
-test('q) installRun yalnızca gpt npm komutu: doğru argümanlar', async () => {
-  const { run, calls } = mockRunner([ok('')]);
-  const auth = M.createAuth({ run });
-  const r = await auth.installRun('gpt');
-  assert.equal(r.ok, true);
-  assert.equal(calls[0].bin, 'npm');
-  assert.deepEqual(calls[0].args, ['install', '-g', '@openai/codex']);
 });
 
 test('r) hata sonucu çıktı metnini ve gizli değerleri taşımaz', async () => {

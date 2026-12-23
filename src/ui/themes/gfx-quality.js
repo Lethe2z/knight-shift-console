@@ -48,7 +48,7 @@
     }
     if (changed) {
       for (const cb of Array.from(listeners)) {
-        try { cb(n); } catch (e) { console.error('DCGfx dinleyicisi başarısız:', e); }
+        try { cb(n); } catch (e) { console.error(tr('DCGfx dinleyicisi başarısız:'), e); }
       }
     }
     return n;

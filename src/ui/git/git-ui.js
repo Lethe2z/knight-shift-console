@@ -36,13 +36,13 @@
       const back = h('div', { class: 'st-back git-back' });
       const prev = document.activeElement;
       const done = (v) => { back.remove(); document.removeEventListener('keydown', onKey, true); if (prev && prev.focus) prev.focus(); resolve(v); };
-      const no = btn('Vazgeç', '', () => done(false));
-      const yes = btn('İzin veriyorum', 'primary', () => done(true));
+      const no = btn(tr('Vazgeç'), '', () => done(false));
+      const yes = btn(tr('İzin veriyorum'), 'primary', () => done(true));
       const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } };
       document.addEventListener('keydown', onKey, true);
       back.appendChild(h('div', { class: 'st-dlg git-perm', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [
         h('h3', { class: 'git-perm-t', text: title }),
-        h('p', { class: 'git-perm-s', text: 'Şunlar yapılacak. İzin vermezsen hiçbir şey değişmez:' }),
+        h('p', { class: 'git-perm-s', text: tr('Şunlar yapılacak. İzin vermezsen hiçbir şey değişmez:') }),
         h('ul', { class: 'git-perm-l' }, steps.map((s) => h('li', { text: s }))),
         h('div', { class: 'git-row git-perm-b' }, [no, yes]),
       ]));
@@ -53,7 +53,7 @@
   // Hazırla -> izin al -> uygula. Dönüş: sonuç nesnesi ya da {cancelled:true}.
   async function guarded(kind, title, payload) {
     const p = await api().prepare(kind, payload);
-    if (!p || !p.ok) return { ok: false, error: (p && p.error) || 'Hazırlanamadı.' };
+    if (!p || !p.ok) return { ok: false, error: (p && p.error) || tr('Hazırlanamadı.') };
     if (!(await askPermission(title, p.steps))) return { ok: false, cancelled: true };
     return api().write(kind, payload, p.grantId);
   }
@@ -76,7 +76,7 @@
   // ---- veri ----
   async function loadRepos() {
     const r = await api().repos();
-    if (r && r.ok) { S.repos = r.repos; say(''); } else say((r && r.error) || 'Depolar alınamadı.', true);
+    if (r && r.ok) { S.repos = r.repos; say(''); } else say((r && r.error) || tr('Depolar alınamadı.'), true);
     renderAll();
   }
   async function select(repo) {
@@ -90,7 +90,7 @@
     const [st, lg] = await Promise.all([api().repoStatus(dir), api().log(dir)]);
     S.status = st && st.ok ? st.status : null;
     S.commits = lg && lg.ok ? lg.commits : [];
-    if (!st || !st.ok) say((st && st.error) || 'Durum okunamadı.', true);
+    if (!st || !st.ok) say((st && st.error) || tr('Durum okunamadı.'), true);
     S.files = new Set(S.status ? S.status.files.map((f) => f.path) : []);
     renderAll();
     if (S.status && S.status.files.length) showDiff(S.status.files[0]);
@@ -107,7 +107,7 @@
     const r = await api().pickFolder();
     if (!r || !r.ok) { if (r && r.error) say(r.error, true); return; }
     const l = await api().link(repo.owner, repo.name, r.dir);
-    if (!l || !l.ok) { say((l && l.error) || 'Bağlanamadı.', true); return; }
+    if (!l || !l.ok) { say((l && l.error) || tr('Bağlanamadı.'), true); return; }
     repo.dir = r.dir;
     await select(repo);
   }
@@ -116,23 +116,23 @@
   async function doCommit() {
     if (!S.sel || !S.sel.dir) return;
     const files = Array.from(S.files);
-    const r = await guarded('commit', 'Commit yapılsın mı?', { dir: S.sel.dir, files, message: S.msg });
+    const r = await guarded('commit', tr('Commit yapılsın mı?'), { dir: S.sel.dir, files, message: S.msg });
     if (r.cancelled) return;
-    if (!r.ok) { say(r.error || 'Commit yapılamadı.', true); return; }
-    S.msg = ''; say('Commit yapıldı.'); await loadRepoData();
+    if (!r.ok) { say(r.error || tr('Commit yapılamadı.'), true); return; }
+    S.msg = ''; say(tr('Commit yapıldı.')); await loadRepoData();
   }
   async function doPush() {
     if (!S.sel || !S.sel.dir) return;
-    const r = await guarded('push', 'GitHub\'a gönderilsin mi?', { dir: S.sel.dir });
+    const r = await guarded('push', tr('GitHub\'a gönderilsin mi?'), { dir: S.sel.dir });
     if (r.cancelled) return;
-    if (!r.ok) { say(r.error || 'Gönderilemedi.', true); return; }
-    say('GitHub\'a gönderildi.'); await loadRepoData();
+    if (!r.ok) { say(r.error || tr('Gönderilemedi.'), true); return; }
+    say(tr('GitHub\'a gönderildi.')); await loadRepoData();
   }
   async function doCreate(form) {
-    const r = await guarded('create', 'Yeni proje ve ÖZEL GitHub deposu açılsın mı?', form);
+    const r = await guarded('create', tr('Yeni proje ve ÖZEL GitHub deposu açılsın mı?'), form);
     if (r.cancelled) return;
-    if (!r.ok) { say(r.error || 'Depo açılamadı.', true); return; }
-    say(r.warn || 'Proje ve depo oluşturuldu.', !!r.warn);
+    if (!r.ok) { say(r.error || tr('Depo açılamadı.'), true); return; }
+    say(r.warn || tr('Proje ve depo oluşturuldu.'), !!r.warn);
     S.newOpen = false;
     const ui = window.DCSocialUI;
     if (ui && ui.addProject && r.owner) ui.addProject(r.name, r.desc || '', r.owner + '/' + r.name);
@@ -147,72 +147,72 @@
     const st = S.st || {};
     el.head.appendChild(h('div', { class: 'git-acc' }, [
       h('h2', { class: 'git-title', text: 'Git' }),
-      h('span', { class: 'git-user', text: st.user ? '@' + st.user + ' ✓ bağlı' : '' }),
+      h('span', { class: 'git-user', text: st.user ? '@' + st.user + tr(' ✓ bağlı') : '' }),
     ]));
     const cons = h('input', { type: 'checkbox', id: 'gitConsoleChk', checked: !!st.console });
     cons.addEventListener('change', async () => { await api().setConsole(cons.checked); S.st.console = cons.checked; renderHead(); });
     el.head.appendChild(h('div', { class: 'git-tools' }, [
-      h('label', { class: 'git-chk', for: 'gitConsoleChk' }, [cons, h('span', { text: ' Git konsolunu kullan' })]),
-      btn('Konsolu aç', '', openConsole, { disabled: !st.console || !S.sel || !S.sel.dir, title: st.console ? 'Seçili deponun klasöründe terminal açar' : 'Önce kutuyu işaretle' }),
-      btn('Yenile', '', async () => { await refreshAccount(); await loadRepos(); if (S.sel && S.sel.dir) await loadRepoData(); }),
+      h('label', { class: 'git-chk', for: 'gitConsoleChk' }, [cons, h('span', { text: tr(' Git konsolunu kullan') })]),
+      btn(tr('Konsolu aç'), '', openConsole, { disabled: !st.console || !S.sel || !S.sel.dir, title: st.console ? tr('Seçili deponun klasöründe terminal açar') : tr('Önce kutuyu işaretle') }),
+      btn(tr('Yenile'), '', async () => { await refreshAccount(); await loadRepos(); if (S.sel && S.sel.dir) await loadRepoData(); }),
     ]));
   }
   async function openConsole() {
     const r = await api().openConsole(S.sel && S.sel.dir);
-    if (r && r.ok) { say('Konsol açıldı.'); return; }
-    say((r && r.error) || 'Konsol açılamadı.', true);
+    if (r && r.ok) { say(tr('Konsol açıldı.')); return; }
+    say((r && r.error) || tr('Konsol açılamadı.'), true);
     if (r && r.instruction) showInstruction(r.instruction);
   }
   // Git ya da gh yoksa: seçili ajana gidecek talimat. Kullanıcı görür; "Ajana yaz" kutuya koyar, GÖNDERMEZ.
   function showInstruction(text) {
     clear(el.instr);
     el.instr.hidden = false;
-    const ta = h('textarea', { class: 'git-instr-ta', rows: '8', readonly: '', 'aria-label': 'Ajana verilecek kurulum talimatı' });
+    const ta = h('textarea', { class: 'git-instr-ta', rows: '8', readonly: '', 'aria-label': tr('Ajana verilecek kurulum talimatı') });
     ta.value = text;
-    el.instr.appendChild(h('p', { class: 'git-instr-t', text: 'Git ya da GitHub CLI eksik. Aşağıdaki talimatı ajanına verebilirsin (göndermeden önce görürsün):' }));
+    el.instr.appendChild(h('p', { class: 'git-instr-t', text: tr('Git ya da GitHub CLI eksik. Aşağıdaki talimatı ajanına verebilirsin (göndermeden önce görürsün):') }));
     el.instr.appendChild(ta);
     el.instr.appendChild(h('div', { class: 'git-row' }, [
-      btn('Konsol kutusuna yaz (göndermez)', 'primary', () => {
+      btn(tr('Konsol kutusuna yaz (göndermez)'), 'primary', () => {
         const box = document.getElementById('sendAllText');
         if (!box) return;
         box.value = text; box.focus();
         const c = document.getElementById('tab-console'); if (c) c.click();
       }),
-      btn('Kapat', '', () => { el.instr.hidden = true; }),
+      btn(tr('Kapat'), '', () => { el.instr.hidden = true; }),
     ]));
   }
 
   function renderRepos() {
     clear(el.repos);
-    el.repos.appendChild(h('div', { class: 'git-rhead' }, [h('h3', { class: 'git-h3', text: 'Depolarım' }), btn('＋ Yeni proje', 'primary', () => { S.newOpen = !S.newOpen; renderAll(); })]));
-    if (!S.repos.length) el.repos.appendChild(h('p', { class: 'git-empty', text: 'Depo bulunamadı. "Yenile"ye bas ya da yeni proje yarat.' }));
+    el.repos.appendChild(h('div', { class: 'git-rhead' }, [h('h3', { class: 'git-h3', text: tr('Depolarım') }), btn(tr('＋ Yeni proje'), 'primary', () => { S.newOpen = !S.newOpen; renderAll(); })]));
+    if (!S.repos.length) el.repos.appendChild(h('p', { class: 'git-empty', text: tr('Depo bulunamadı. "Yenile"ye bas ya da yeni proje yarat.') }));
     for (const r of S.repos) {
       const on = S.sel && S.sel.owner === r.owner && S.sel.name === r.name;
       el.repos.appendChild(h('button', { type: 'button', class: 'git-repo' + (on ? ' on' : ''), 'aria-pressed': String(!!on), on: { click: () => select(r) } }, [
         h('span', { class: 'git-rname', text: r.name }),
-        h('span', { class: 'git-rbadge ' + (r.isPrivate ? 'priv' : 'pub'), text: r.isPrivate ? 'Özel' : 'Herkese açık' }),
+        h('span', { class: 'git-rbadge ' + (r.isPrivate ? 'priv' : 'pub'), text: r.isPrivate ? tr('Özel') : tr('Herkese açık') }),
         r.desc ? h('span', { class: 'git-rdesc', text: r.desc }) : null,
-        h('span', { class: 'git-rdir', text: r.dir ? '\u200E' + r.dir + '\u200E' : 'Klasör bağlı değil', title: r.dir || 'Klasör bağlı değil' }),
+        h('span', { class: 'git-rdir', text: r.dir ? '\u200E' + r.dir + '\u200E' : tr('Klasör bağlı değil'), title: r.dir || tr('Klasör bağlı değil') }),
       ]));
     }
   }
   function newForm() {
-    const name = h('input', { type: 'text', class: 'soc-in', placeholder: 'Proje / depo adı', maxlength: '100', 'aria-label': 'Depo adı' });
-    const desc = h('input', { type: 'text', class: 'soc-in', placeholder: 'Kısa açıklama (isteğe bağlı)', maxlength: '300', 'aria-label': 'Açıklama' });
+    const name = h('input', { type: 'text', class: 'soc-in', placeholder: tr('Proje / depo adı'), maxlength: '100', 'aria-label': tr('Depo adı') });
+    const desc = h('input', { type: 'text', class: 'soc-in', placeholder: tr('Kısa açıklama (isteğe bağlı)'), maxlength: '300', 'aria-label': tr('Açıklama') });
     const readme = h('input', { type: 'checkbox', checked: true, id: 'gitNewReadme' });
     let parent = '';
-    const parentT = h('span', { class: 'git-rdir', text: 'Klasör seçilmedi' });
-    const pick = btn('Klasör seç…', '', async () => { const r = await api().pickFolder(); if (r && r.ok) { parent = r.dir; parentT.textContent = r.dir; parentT.setAttribute('title', r.dir); } else if (r && r.error) say(r.error, true); });
-    const go = btn('Oluştur…', 'primary', () => {
-      if (!parent) { say('Önce projenin açılacağı klasörü seç.', true); return; }
+    const parentT = h('span', { class: 'git-rdir', text: tr('Klasör seçilmedi') });
+    const pick = btn(tr('Klasör seç…'), '', async () => { const r = await api().pickFolder(); if (r && r.ok) { parent = r.dir; parentT.textContent = r.dir; parentT.setAttribute('title', r.dir); } else if (r && r.error) say(r.error, true); });
+    const go = btn(tr('Oluştur…'), 'primary', () => {
+      if (!parent) { say(tr('Önce projenin açılacağı klasörü seç.'), true); return; }
       doCreate({ parent, name: name.value.trim(), desc: desc.value.trim(), readme: readme.checked });
     });
     return h('form', { class: 'git-new', on: { submit: (e) => { e.preventDefault(); go.click(); } } }, [
-      h('div', { class: 'git-new-t', text: 'Sıfırdan proje ve depo' }),
+      h('div', { class: 'git-new-t', text: tr('Sıfırdan proje ve depo') }),
       name, desc,
       h('div', { class: 'git-row' }, [pick, parentT]),
-      h('label', { class: 'git-chk', for: 'gitNewReadme' }, [readme, h('span', { text: ' README.md ile başla' })]),
-      h('p', { class: 'git-small', text: 'Görünürlük: ÖZEL (varsayılan). Önce ne yapılacağı gösterilir, sen onaylayınca çalışır.' }),
+      h('label', { class: 'git-chk', for: 'gitNewReadme' }, [readme, h('span', { text: tr(' README.md ile başla') })]),
+      h('p', { class: 'git-small', text: tr('Görünürlük: ÖZEL (varsayılan). Önce ne yapılacağı gösterilir, sen onaylayınca çalışır.') }),
       h('div', { class: 'git-row' }, [go]),
     ]);
   }
@@ -220,33 +220,33 @@
   function renderMain() {
     clear(el.main);
     const r = S.sel;
-    if (!r) { el.main.appendChild(h('p', { class: 'git-empty', text: 'Soldan bir depo seç.' })); return; }
+    if (!r) { el.main.appendChild(h('p', { class: 'git-empty', text: tr('Soldan bir depo seç.') })); return; }
     el.main.appendChild(h('div', { class: 'git-mhead' }, [
       h('h3', { class: 'git-h3', text: r.owner + '/' + r.name }),
       S.status ? h('span', { class: 'git-branch', text: '⎇ ' + S.status.branch + (S.status.ahead ? '  ↑' + S.status.ahead : '') + (S.status.behind ? '  ↓' + S.status.behind : '') }) : null,
     ]));
     if (!r.dir) {
       el.main.appendChild(h('div', { class: 'git-link' }, [
-        h('p', { text: 'Bu deponun bilgisayarındaki klasörünü seç; değişiklikler ve geçmiş oradan okunur. (Klasör zaten bu depoyu klonlamış olmalı.)' }),
-        btn('Klasörü seç…', 'primary', () => linkFolder(r)),
+        h('p', { text: tr('Bu deponun bilgisayarındaki klasörünü seç; değişiklikler ve geçmiş oradan okunur. (Klasör zaten bu depoyu klonlamış olmalı.)') }),
+        btn(tr('Klasörü seç…'), 'primary', () => linkFolder(r)),
       ]));
       return;
     }
     const tabs = h('div', { class: 'git-tabs', role: 'tablist' }, [
-      h('button', { type: 'button', role: 'tab', class: 'git-tab' + (S.mode === 'changes' ? ' on' : ''), 'aria-selected': String(S.mode === 'changes'), text: 'Değişiklikler' + (S.status ? ' (' + S.status.files.length + ')' : ''), on: { click: () => { S.mode = 'changes'; renderAll(); } } }),
-      h('button', { type: 'button', role: 'tab', class: 'git-tab' + (S.mode === 'history' ? ' on' : ''), 'aria-selected': String(S.mode === 'history'), text: 'Geçmiş', on: { click: () => { S.mode = 'history'; renderAll(); } } }),
+      h('button', { type: 'button', role: 'tab', class: 'git-tab' + (S.mode === 'changes' ? ' on' : ''), 'aria-selected': String(S.mode === 'changes'), text: tr('Değişiklikler') + (S.status ? ' (' + S.status.files.length + ')' : ''), on: { click: () => { S.mode = 'changes'; renderAll(); } } }),
+      h('button', { type: 'button', role: 'tab', class: 'git-tab' + (S.mode === 'history' ? ' on' : ''), 'aria-selected': String(S.mode === 'history'), text: tr('Geçmiş'), on: { click: () => { S.mode = 'history'; renderAll(); } } }),
     ]);
     el.main.appendChild(tabs);
     if (S.mode === 'history') {
       const ul = h('ul', { class: 'git-log' });
-      if (!S.commits.length) ul.appendChild(h('li', { class: 'git-empty', text: 'Henüz commit yok.' }));
+      if (!S.commits.length) ul.appendChild(h('li', { class: 'git-empty', text: tr('Henüz commit yok.') }));
       for (const c of S.commits) ul.appendChild(h('li', {}, [h('code', { text: c.short }), h('span', { class: 'git-csub', text: c.subject }), h('span', { class: 'git-cmeta', text: c.author + ' · ' + c.date })]));
       el.main.appendChild(ul);
       return;
     }
     el.files = h('ul', { class: 'git-files' });
-    el.diffBox = h('div', { class: 'git-diff', role: 'region', 'aria-label': 'Fark görünümü', tabindex: '0' });
-    const msg = h('textarea', { class: 'git-msg', rows: '2', maxlength: '500', placeholder: 'Commit mesajı (ne değişti?)', 'aria-label': 'Commit mesajı' });
+    el.diffBox = h('div', { class: 'git-diff', role: 'region', 'aria-label': tr('Fark görünümü'), tabindex: '0' });
+    const msg = h('textarea', { class: 'git-msg', rows: '2', maxlength: '500', placeholder: tr('Commit mesajı (ne değişti?)'), 'aria-label': tr('Commit mesajı') });
     msg.value = S.msg;
     msg.addEventListener('input', () => { S.msg = msg.value; });
     el.main.appendChild(h('div', { class: 'git-split' }, [el.files, el.diffBox]));
@@ -255,7 +255,7 @@
       msg,
       h('div', { class: 'git-row' }, [
         btn('Commit…', 'primary', doCommit, { disabled: !files.length }),
-        btn('GitHub\'a gönder…' + (S.status && S.status.ahead ? ' (' + S.status.ahead + ')' : ''), '', doPush),
+        btn(tr('GitHub\'a gönder…') + (S.status && S.status.ahead ? ' (' + S.status.ahead + ')' : ''), '', doPush),
       ]),
     ]));
     renderFiles(); renderDiff();
@@ -264,9 +264,9 @@
     if (!el.files) return;
     clear(el.files);
     const files = S.status ? S.status.files : [];
-    if (!files.length) el.files.appendChild(h('li', { class: 'git-empty', text: 'Değişiklik yok. Çalışma klasörü temiz.' }));
+    if (!files.length) el.files.appendChild(h('li', { class: 'git-empty', text: tr('Değişiklik yok. Çalışma klasörü temiz.') }));
     for (const f of files) {
-      const cb = h('input', { type: 'checkbox', checked: S.files.has(f.path), 'aria-label': f.path + ' commit\'e dahil' });
+      const cb = h('input', { type: 'checkbox', checked: S.files.has(f.path), 'aria-label': f.path + tr(' commit\'e dahil') });
       cb.addEventListener('change', () => { if (cb.checked) S.files.add(f.path); else S.files.delete(f.path); });
       el.files.appendChild(h('li', { class: 'git-file' + (S.diffFile === f.path ? ' on' : '') }, [
         cb,
@@ -280,8 +280,8 @@
   function renderDiff() {
     if (!el.diffBox) return;
     clear(el.diffBox);
-    if (S.diffUntracked && S.diffFile) { el.diffBox.appendChild(h('p', { class: 'git-empty', text: 'Yeni dosya (henüz izlenmiyor). Commit\'e eklenince içeriği görünür olur.' })); return; }
-    if (!S.diff || !S.diff.files.length) { el.diffBox.appendChild(h('p', { class: 'git-empty', text: 'Fark görmek için soldan bir dosya seç.' })); return; }
+    if (S.diffUntracked && S.diffFile) { el.diffBox.appendChild(h('p', { class: 'git-empty', text: tr('Yeni dosya (henüz izlenmiyor). Commit\'e eklenince içeriği görünür olur.') })); return; }
+    if (!S.diff || !S.diff.files.length) { el.diffBox.appendChild(h('p', { class: 'git-empty', text: tr('Fark görmek için soldan bir dosya seç.') })); return; }
     for (const f of S.diff.files) {
       el.diffBox.appendChild(h('div', { class: 'gd-file', text: f.name }));
       const pre = h('div', { class: 'gd-code' });
@@ -295,7 +295,7 @@
       }
       el.diffBox.appendChild(pre);
     }
-    if (S.diff.truncated) el.diffBox.appendChild(h('p', { class: 'git-small', text: 'Fark çok uzun; ilk satırlar gösterildi.' }));
+    if (S.diff.truncated) el.diffBox.appendChild(h('p', { class: 'git-small', text: tr('Fark çok uzun; ilk satırlar gösterildi.') }));
   }
   function renderNew() {
     clear(el.newslot);
@@ -309,7 +309,7 @@
     el.note = h('p', { class: 'git-note', role: 'status' });
     el.instr = h('div', { class: 'git-instr', hidden: true });
     el.newslot = h('div', { class: 'git-newslot', hidden: true });
-    el.repos = h('aside', { class: 'git-side', 'aria-label': 'Depolar' });
+    el.repos = h('aside', { class: 'git-side', 'aria-label': tr('Depolar') });
     el.main = h('div', { class: 'git-mainp' });
     view.appendChild(h('div', { class: 'git-wrap' }, [el.head, el.note, el.instr, h('div', { class: 'git-cols' }, [el.newslot, el.repos, el.main])]));
   }

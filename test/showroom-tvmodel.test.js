@@ -363,7 +363,7 @@ test('arayüz: TV modeli seçici yalnız textContent/createElement ile kurulur v
   assert.ok(a > 0 && b > a, 'TV modeli seçici bölümü bulunamadı');
   const seg = ui.slice(a, b);
   assert.doesNotMatch(seg, /innerHTML|insertAdjacentHTML/);
-  assert.match(seg, /role: 'radiogroup', 'aria-label': 'TV modeli'/);
+  assert.match(seg, /role: 'radiogroup', 'aria-label': tr\('TV modeli'\)/);
   assert.match(seg, /setAttribute\('aria-checked'/);
   assert.match(seg, /if \(e\.key === 'ArrowRight'/);
   assert.match(seg, /act\(VA\(\)\.setTvModel\(id\)\)/);

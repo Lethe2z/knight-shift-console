@@ -12,38 +12,38 @@
   const DEFAULTS = [
     {
       id: 'varsayilan-1',
-      name: 'Kodu incele',
-      text: 'Aşağıdaki kodu incele. Hataları, güvenlik açıklarını ve okunabilirlik sorunlarını madde madde belirt; her biri için düzeltme öner.\n\n',
+      name: tr('Kodu incele'),
+      text: tr('Aşağıdaki kodu incele. Hataları, güvenlik açıklarını ve okunabilirlik sorunlarını madde madde belirt; her biri için düzeltme öner.\n\n'),
       target: 'panel',
     },
     {
       id: 'varsayilan-2',
-      name: 'Hata ayıkla',
-      text: 'Aşağıdaki hatayı ayıkla. Olası nedenleri en olası olandan başlayarak sırala ve düzeltmeyi kodla birlikte göster: ',
+      name: tr('Hata ayıkla'),
+      text: tr('Aşağıdaki hatayı ayıkla. Olası nedenleri en olası olandan başlayarak sırala ve düzeltmeyi kodla birlikte göster: '),
       target: 'panel',
     },
     {
       id: 'varsayilan-3',
-      name: 'Özetle',
-      text: 'Aşağıdaki metni Türkçe olarak, en önemli noktaları koruyarak üç cümleyle özetle: ',
+      name: tr('Özetle'),
+      text: tr('Aşağıdaki metni Türkçe olarak, en önemli noktaları koruyarak üç cümleyle özetle: '),
       target: 'panel',
     },
     {
       id: 'varsayilan-4',
-      name: 'Test yaz',
-      text: 'Aşağıdaki kod için birim testleri yaz. Mutlu yolu, sınır durumlarını ve hata senaryolarını kapsasın: ',
+      name: tr('Test yaz'),
+      text: tr('Aşağıdaki kod için birim testleri yaz. Mutlu yolu, sınır durumlarını ve hata senaryolarını kapsasın: '),
       target: 'panel',
     },
     {
       id: 'varsayilan-5',
-      name: 'Sadeleştir',
-      text: 'Aşağıdaki kodu davranışını değiştirmeden sadeleştir. Gereksiz karmaşıklığı kaldır ve yaptığın değişiklikleri kısaca açıkla: ',
+      name: tr('Sadeleştir'),
+      text: tr('Aşağıdaki kodu davranışını değiştirmeden sadeleştir. Gereksiz karmaşıklığı kaldır ve yaptığın değişiklikleri kısaca açıkla: '),
       target: 'panel',
     },
     {
       id: 'varsayilan-6',
-      name: 'Açıkla',
-      text: 'Aşağıdakini yeni başlayan biri anlayacak şekilde açıkla. Önce kısa bir özet ver, sonra ayrıntıya gir: ',
+      name: tr('Açıkla'),
+      text: tr('Aşağıdakini yeni başlayan biri anlayacak şekilde açıkla. Önce kısa bir özet ver, sonra ayrıntıya gir: '),
       target: 'panel',
     },
   ];
@@ -102,22 +102,22 @@
   function upsertTemplate(store, tpl, newId) {
     const list = sanitizeStore(store).templates;
     const clean = sanitizeTemplate(tpl);
-    if (!clean) return { error: 'Şablon geçersiz: ad ve metin boş olamaz.' };
+    if (!clean) return { error: tr('Şablon geçersiz: ad ve metin boş olamaz.') };
     const existing = isObj(tpl) && isId(tpl.id) ? list.findIndex((t) => t.id === tpl.id) : -1;
     if (existing >= 0) {
       return {
         templates: list.map((t, i) => (i === existing ? { id: t.id, name: clean.name, text: clean.text, target: clean.target } : t)),
       };
     }
-    if (list.length >= MAX_TEMPLATES) return { error: `Şablon sınırına ulaşıldı (en fazla ${MAX_TEMPLATES}).` };
-    if (!isId(newId)) return { error: 'Geçersiz şablon kimliği.' };
-    if (list.some((t) => t.id === newId)) return { error: 'Bu şablon kimliği zaten var.' };
+    if (list.length >= MAX_TEMPLATES) return { error: tr`Şablon sınırına ulaşıldı (en fazla ${MAX_TEMPLATES}).` };
+    if (!isId(newId)) return { error: tr('Geçersiz şablon kimliği.') };
+    if (list.some((t) => t.id === newId)) return { error: tr('Bu şablon kimliği zaten var.') };
     return { templates: [...list, { id: newId, name: clean.name, text: clean.text, target: clean.target }] };
   }
 
   function deleteTemplate(store, id) {
     const list = sanitizeStore(store).templates;
-    if (!list.some((t) => t.id === id)) return { error: 'Şablon bulunamadı.' };
+    if (!list.some((t) => t.id === id)) return { error: tr('Şablon bulunamadı.') };
     return { templates: list.filter((t) => t.id !== id) };
   }
 

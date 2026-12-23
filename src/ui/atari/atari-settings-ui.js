@@ -8,10 +8,10 @@
 
   // Takma ad kuralı lobby-ui.js / lobi-core ile aynı: 2..20 karakter, harf, rakam, _ . -
   const NAME_RE = /^[\p{L}\p{N}_.\-]{2,20}$/u;
-  const CONSENT_LABEL = 'Atari skorumu herkese açık tabloda paylaş';
-  const CONSENT_HINT = 'Açıkken skorun ve takma adın herkese açık Atari tablosunda görünür. Kapalıyken skorun yalnız bu bilgisayarda kalır.';
-  const NAME_HINT = 'Takma ad 2 ile 20 karakter olmalı; tabloda bu adla görünürsün.';
-  const NAME_BAD = 'Takma ad 2 ile 20 karakter olmalı; harf, rakam, _ . - kullanılabilir.';
+  const CONSENT_LABEL = tr('Atari skorumu herkese açık tabloda paylaş');
+  const CONSENT_HINT = tr('Açıkken skorun ve takma adın herkese açık Atari tablosunda görünür. Kapalıyken skorun yalnız bu bilgisayarda kalır.');
+  const NAME_HINT = tr('Takma ad 2 ile 20 karakter olmalı; tabloda bu adla görünürsün.');
+  const NAME_BAD = tr('Takma ad 2 ile 20 karakter olmalı; harf, rakam, _ . - kullanılabilir.');
 
   function validName(s) {
     return typeof s === 'string' && NAME_RE.test(s);
@@ -19,14 +19,14 @@
 
   function localText(best) {
     const n = Number(best);
-    return 'Yerel en yüksek skor: ' + (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+    return tr('Yerel en yüksek skor: ') + (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
   }
 
   // Paylaşım açıkken ama gönderim yapılamıyorsa (Lobi kapalı ya da çevrimdışı) kısa not; diğer durumlarda boş.
   function netText(d) {
     if (!d || typeof d !== 'object') return '';
     if (d.consent !== true || d.networkAllowed === true) return '';
-    return 'Şu an skor gönderilmez (Lobi kapalı ya da çevrimdışısın); skorun yalnız bu bilgisayarda tutulur.';
+    return tr('Şu an skor gönderilmez (Lobi kapalı ya da çevrimdışısın); skorun yalnız bu bilgisayarda tutulur.');
   }
 
   const pure = { validName, CONSENT_LABEL, CONSENT_HINT, NAME_HINT, NAME_BAD, localText, netText };
@@ -57,7 +57,7 @@
   function call(name, ...args) {
     try {
       return Promise.resolve(bridge[name](...args)).then(
-        (r) => r || { ok: false, error: 'Boş yanıt.' },
+        (r) => r || { ok: false, error: tr('Boş yanıt.') },
         (e) => ({ ok: false, error: String((e && e.message) || e) })
       );
     } catch (e) {
@@ -87,10 +87,10 @@
     R.nameIn.type = 'text';
     R.nameIn.id = 'atariSetName';
     R.nameIn.maxLength = 20;
-    R.nameIn.placeholder = 'Takma ad';
-    R.nameIn.setAttribute('aria-label', 'Takma ad');
+    R.nameIn.placeholder = tr('Takma ad');
+    R.nameIn.setAttribute('aria-label', tr('Takma ad'));
     R.nameIn.addEventListener('input', () => { dirtyName = true; });
-    R.save = el('button', 'btn sm primary', 'Kaydet');
+    R.save = el('button', 'btn sm primary', tr('Kaydet'));
     R.save.type = 'button';
     R.save.addEventListener('click', onSaveName);
     const row = el('div', 'chat-row');
@@ -110,7 +110,7 @@
   function refresh() {
     if (busy) return;
     call('get').then((r) => {
-      if (r.ok === false) { setText(R.msg, errText(r, 'Atari bilgisi okunamadı.')); return; }
+      if (r.ok === false) { setText(R.msg, errText(r, tr('Atari bilgisi okunamadı.'))); return; }
       R.consent.checked = r.consent === true;
       if (!dirtyName && doc.activeElement !== R.nameIn) R.nameIn.value = typeof r.name === 'string' ? r.name : '';
       setText(R.local, localText(r.best));
@@ -126,10 +126,10 @@
       busy = false;
       if (r.ok === false) {
         R.consent.checked = !want;
-        setText(R.msg, errText(r, 'Kaydedilemedi.'));
+        setText(R.msg, errText(r, tr('Kaydedilemedi.')));
         return;
       }
-      setText(R.msg, want ? 'Paylaşım açık.' : 'Paylaşım kapalı.');
+      setText(R.msg, want ? tr('Paylaşım açık.') : tr('Paylaşım kapalı.'));
       refresh();
     });
   }
@@ -141,9 +141,9 @@
     setText(R.msg, '');
     call('setName', name).then((r) => {
       busy = false;
-      if (r.ok === false) { setText(R.msg, errText(r, 'Kaydedilemedi.')); return; }
+      if (r.ok === false) { setText(R.msg, errText(r, tr('Kaydedilemedi.'))); return; }
       dirtyName = false;
-      setText(R.msg, 'Takma ad kaydedildi.');
+      setText(R.msg, tr('Takma ad kaydedildi.'));
       refresh();
     });
   }

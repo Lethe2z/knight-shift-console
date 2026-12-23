@@ -70,7 +70,7 @@ npm start
 Testler:
 
 ```
-node --test test/
+npm test
 ```
 
 <details>
@@ -247,7 +247,7 @@ Dar pencerelerde (1200 pikselin altı) sekme ve düğme yazıları gizlenir, yal
 | `mascots.js`, `gramophone.js`, `fx.js` | Maskot sahneleri, piksel gramofon, arka plan efektleri |
 | `themes.js`, `styles.css`, `index.html` | Temalar ve arayüz |
 | `docs/` | Kılavuz ve README görselleri |
-| `test/` | `node --test` ile çalışan testler |
+| `test/` | `npm test` ile çalışan testler |
 
 </details>
 

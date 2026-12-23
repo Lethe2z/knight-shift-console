@@ -1,4 +1,5 @@
 'use strict';
+const { tr } = require('../shared/i18n');
 // Masaüstü bildirimi metinleri. Saf fonksiyonlar: main.js (node) kullanır, testler node'da çalışır.
 // Tarayıcıda (gerekirse) window.DCNotify olarak da açılır.
 (function (g) {
@@ -22,19 +23,19 @@
     if (ev.type === 'exit') {
       if (ev.stopped) return null;
       if (ev.code === 0) {
-        return { title: `${label} bitti`, body: body || 'Yanıt tamamlandı' };
+        return { title: tr`${label} bitti`, body: body || tr('Yanıt tamamlandı') };
       }
       const detail = ev.detail ? snippet(ev.detail, 100) : '';
       return {
-        title: `${label} hata verdi`,
-        body: detail || body || 'Süreç kodu ' + ev.code,
+        title: tr`${label} hata verdi`,
+        body: detail || body || tr('Süreç kodu ') + ev.code,
       };
     }
 
     if (ev.type === 'stall') {
       return {
-        title: `${label} uzun süredir sessiz`,
-        body: `${ev.minutes} dakikadır çıktı yok; süreç hâlâ çalışıyor.`,
+        title: tr`${label} uzun süredir sessiz`,
+        body: tr`${ev.minutes} dakikadır çıktı yok; süreç hâlâ çalışıyor.`,
       };
     }
 

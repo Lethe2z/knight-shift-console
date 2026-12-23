@@ -84,10 +84,10 @@
     const other = j >= 0 && j !== o.idx; // uygulama listesinde gidilecek BASKA oge var mi
     if (hasList && (!cur.vid || !other)) {
       if (o.ytReady) return { action: 'yt', func };
-      return { action: 'msg', text: 'YouTube oynatıcısı henüz hazır değil, birkaç saniye sonra tekrar dene.' };
+      return { action: 'msg', text: tr('YouTube oynatıcısı henüz hazır değil, birkaç saniye sonra tekrar dene.') };
     }
-    if (j < 0) return { action: 'msg', text: 'Listede başka parça yok.' };
-    if (!other && step > 0) return { action: 'msg', text: 'Listede başka parça yok.' };
+    if (j < 0) return { action: 'msg', text: tr('Listede başka parça yok.') };
+    if (!other && step > 0) return { action: 'msg', text: tr('Listede başka parça yok.') };
     return { action: 'play', index: j };
   }
 
@@ -150,11 +150,11 @@
   // deps: { parseYouTube(raw)->ref|null, isYouTubeUrl(raw)->bool } (yt-utils.js)
   function classifyTrackInput(raw, deps) {
     const url = (typeof raw === 'string' ? raw : '').trim();
-    if (!url) return { kind: 'error', text: 'Bir adres yapıştır.' };
+    if (!url) return { kind: 'error', text: tr('Bir adres yapıştır.') };
     const ref = deps.parseYouTube(url);
     if (ref) return { kind: 'yt', ref };
-    if (deps.isYouTubeUrl(url)) return { kind: 'error', text: 'Geçersiz YouTube linki.' };
-    if (!/^https:\/\//i.test(url)) return { kind: 'error', text: 'Yalnızca https adresleri kabul edilir.' };
+    if (deps.isYouTubeUrl(url)) return { kind: 'error', text: tr('Geçersiz YouTube linki.') };
+    if (!/^https:\/\//i.test(url)) return { kind: 'error', text: tr('Yalnızca https adresleri kabul edilir.') };
     return { kind: 'audio', name: url.length > 60 ? url.slice(0, 57) + '…' : url, src: url };
   }
 
@@ -194,10 +194,10 @@
   // YouTube hata kodu -> anlaşılır Türkçe ileti (101/150/152/153: video sahibi gömmeyi kapatmış; başka bağlantı UYDURULMAZ).
   function ytErrorText(code) {
     const c = Number(code);
-    if (c === 101 || c === 150 || c === 152 || c === 153) return 'Bu videonun sahibi başka sitelerde (uygulama içinde) oynatılmasına izin vermiyor. Müziği YouTube\'da açabilir ya da çalma listesine başka bir bağlantı ekleyebilirsin.';
-    if (c === 100) return 'Bu video kaldırılmış ya da özel yapılmış.';
-    if (c === 2 || c === 5) return 'Bu bağlantı oynatılamadı (geçersiz ya da desteklenmeyen video).';
-    return 'YouTube bu öğeyi oynatamadı (hata ' + String(code) + ').';
+    if (c === 101 || c === 150 || c === 152 || c === 153) return tr('Bu videonun sahibi başka sitelerde (uygulama içinde) oynatılmasına izin vermiyor. Müziği YouTube\'da açabilir ya da çalma listesine başka bir bağlantı ekleyebilirsin.');
+    if (c === 100) return tr('Bu video kaldırılmış ya da özel yapılmış.');
+    if (c === 2 || c === 5) return tr('Bu bağlantı oynatılamadı (geçersiz ya da desteklenmeyen video).');
+    return tr('YouTube bu öğeyi oynatamadı (hata ') + String(code) + ').';
   }
 
   const api = { ytErrorText, navDecide, DOOM_ID, DOOM_URL, ULTIMA_ID, ULTIMA_URL, DEFAULT_URL, urlFor, THEME_LINKS, DEFAULT_VOLUME, DOOM_VOLUME, defaultVolumeFor, clampVolume, ytVolumeLevel, effectiveVolume, nextVolumeState, queueInsertPos, queueNextIndex, queuePrune, nextAfter, classifyTrackInput };

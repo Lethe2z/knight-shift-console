@@ -3,6 +3,7 @@
 // Cekirdek (chat-store-utils.js) saf; burada dosya, debounce ve olay yayini var.
 // Hicbir metot throw etmez: {ok,...} / {ok:false,error} doner.
 
+const { tr } = require('../../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const { readJson, writeJsonAtomic } = require('../json-store');
@@ -26,7 +27,7 @@ function defaultStore() {
 
 function createChatStore(opts) {
   const o = opts || {};
-  if (!o.dir || typeof o.dir !== 'string') throw new TypeError('Sohbet veri klasörü gerekli');
+  if (!o.dir || typeof o.dir !== 'string') throw new TypeError(tr('Sohbet veri klasörü gerekli'));
   const emit = typeof o.emit === 'function' ? o.emit : () => {};
   const store = { ...defaultStore(), ...(o.store || {}) };
   const now = typeof o.now === 'function' ? o.now : Date.now;
@@ -49,7 +50,7 @@ function createChatStore(opts) {
       return true;
     } catch (e) {
       historyBlocked = true;
-      writeError = 'Bozuk geçmiş dosyası yedeklenemedi; geçmiş yazılmıyor';
+      writeError = tr('Bozuk geçmiş dosyası yedeklenemedi; geçmiş yazılmıyor');
       return false;
     }
   }
@@ -88,7 +89,7 @@ function createChatStore(opts) {
       return { ok: true, wrote: true };
     } catch (e) {
       core.markDirty();
-      writeError = 'Sohbet kaydedilemedi: ' + String((e && e.code) || (e && e.message) || e);
+      writeError = tr('Sohbet kaydedilemedi: ') + String((e && e.code) || (e && e.message) || e);
       return { ok: false, error: writeError };
     }
   }
@@ -106,7 +107,7 @@ function createChatStore(opts) {
     try {
       return fn();
     } catch (e) {
-      return { ok: false, error: 'Sohbet deposu hatası' };
+      return { ok: false, error: tr('Sohbet deposu hatası') };
     }
   }
 

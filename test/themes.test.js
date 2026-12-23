@@ -24,7 +24,7 @@ function parseList(src) {
     const m = line.match(/^\s*\{ id: '([^']+)'/);
     if (!m) continue;
     const str = (key) => {
-      const r = line.match(new RegExp(key + ":\\s*'((?:[^'\\\\]|\\\\.)*)'"));
+      const r = line.match(new RegExp(key + ":\\s*(?:tr\\()?'((?:[^'\\\\]|\\\\.)*)'"));
       return r ? r[1].replace(/\\'/g, "'") : undefined;
     };
     const sw = line.match(/sw:\s*\[([^\]]*)\]/);

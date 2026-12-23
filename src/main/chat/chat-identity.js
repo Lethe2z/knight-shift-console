@@ -3,6 +3,7 @@
 // Sunucu (chat-server.js) bu modulu kullanir.
 // Ozel anahtar bu modulde disari yalniz generateIdentity() donusunde cikar; loglanmaz.
 
+const { tr } = require('../../shared/i18n');
 const crypto = require('crypto');
 const { isPublicKey, isSignature } = require('./chat-protocol');
 
@@ -19,7 +20,7 @@ function generateIdentity() {
 
 // Parmak izi: sha256(ham ortak anahtar) ilk 8 bayt -> 16 hex karakter.
 function fingerprint(pubB64) {
-  if (!isPublicKey(pubB64)) throw new TypeError('Gecersiz ortak anahtar');
+  if (!isPublicKey(pubB64)) throw new TypeError(tr('Gecersiz ortak anahtar'));
   return crypto
     .createHash('sha256')
     .update(Buffer.from(pubB64, 'base64url'))
@@ -30,7 +31,7 @@ function fingerprint(pubB64) {
 
 // Gosterim bicimi: 'xxxx-xxxx-xxxx-xxxx'.
 function fpDisplay(fp) {
-  if (typeof fp !== 'string' || !/^[0-9a-f]{16}$/.test(fp)) throw new TypeError('Gecersiz parmak izi');
+  if (typeof fp !== 'string' || !/^[0-9a-f]{16}$/.test(fp)) throw new TypeError(tr('Gecersiz parmak izi'));
   return fp.match(/.{4}/g).join('-');
 }
 
@@ -44,7 +45,7 @@ function sign(privateJwk, message) {
     typeof privateJwk.x !== 'string' ||
     typeof message !== 'string'
   ) {
-    throw new TypeError('Gecersiz imzalama girdisi');
+    throw new TypeError(tr('Gecersiz imzalama girdisi'));
   }
   const key = crypto.createPrivateKey({
     key: { kty: 'OKP', crv: 'Ed25519', d: privateJwk.d, x: privateJwk.x },

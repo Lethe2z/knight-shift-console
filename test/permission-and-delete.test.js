@@ -85,6 +85,6 @@ test('bağlantı: tek seferlik izin doğrulanır ve kaydedilmez; silme kalıcı 
   const m = rd('src/main/main.js');
   assert.match(m, /SU\.permOk\(provider, o\.permOnce\) \? o\.permOnce/);
   assert.match(m, /handleSecure\('notes:trash'/);
-  assert.match(rd('src/ui/app/file-dialog-ui.js'), /btn\('Sil', /); // tek dosya penceresinde görünür düğme
+  assert.match(rd('src/ui/app/file-dialog-ui.js'), /btn\(tr\('Sil'\), /); // tek dosya penceresinde görünür düğme
   assert.doesNotMatch(rd('src/main/agent-notice-main.js'), /unlink|rmSync|fsp\.rm\b/);
 });

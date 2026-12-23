@@ -12,6 +12,7 @@
 //    dosya.bozuk-<zaman> olarak kanıt için kopyalanır. Aynı içerikli kanıt zaten varsa yeniden kopyalanmaz ve dosya
 //    başına en fazla MAX_BOZUK_COPIES kopya tutulur (en eskisi silinir). Son iyi kopya da yoksa ya da bozuksa fallback döner.
 //  - Bildirim: geri yükleme ya da sıfırlama olduğunda kayıt tutulur (takeNotices / onNotice).
+const { tr } = require('../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 
@@ -225,7 +226,7 @@ function flushBackups() {
 
 // Son iyi kopya yazım aralığı (ms). 0 verilirse her yazımda hemen yazılır (testler için).
 function setBackupIntervalMs(ms) {
-  if (typeof ms !== 'number' || !(ms >= 0)) throw new TypeError('geçersiz yedek aralığı');
+  if (typeof ms !== 'number' || !(ms >= 0)) throw new TypeError(tr('geçersiz yedek aralığı'));
   backupIntervalMs = ms;
 }
 
@@ -234,7 +235,7 @@ function setBackupIntervalMs(ms) {
 // indent varsayılanı 2 (mevcut davranış). 0 verilirse sıkıştırılmış yazılır (sohbet deposu: kota bayt ölçümüyle aynı).
 function writeJsonAtomic(file, data, indent, opts) {
   const text = JSON.stringify(data, null, indent === undefined ? 2 : indent);
-  if (typeof text !== 'string') throw new TypeError('JSON olarak yazılamayan veri: ' + path.basename(file));
+  if (typeof text !== 'string') throw new TypeError(tr('JSON olarak yazılamayan veri: ') + path.basename(file));
   fs.mkdirSync(path.dirname(file), { recursive: true });
   writeTextAtomic(file, text);
   // Ana yazım başarılı. Son iyi kopya yalnızca bu, az önce doğrulanmış metinle güncellenir.

@@ -126,9 +126,9 @@
   const validRepoName = (n) => typeof n === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(n) && n !== '.' && n !== '..' && !/\.git$/i.test(n);
   function validMessage(m) {
     const t = str(m).replace(/\r\n/g, '\n').trim();
-    if (!t) return { ok: false, error: 'Commit mesajı boş olamaz.' };
-    if (t.length > LIMITS.msg) return { ok: false, error: 'Commit mesajı en çok ' + LIMITS.msg + ' karakter olabilir.' };
-    if (/[\u0000]/.test(t)) return { ok: false, error: 'Commit mesajında geçersiz karakter var.' };
+    if (!t) return { ok: false, error: tr('Commit mesajı boş olamaz.') };
+    if (t.length > LIMITS.msg) return { ok: false, error: tr('Commit mesajı en çok ') + LIMITS.msg + tr(' karakter olabilir.') };
+    if (/[\u0000]/.test(t)) return { ok: false, error: tr('Commit mesajında geçersiz karakter var.') };
     return { ok: true, value: t };
   }
   // Depo içi göreli yol: mutlak, '..' ya da kontrol karakteri yok.
@@ -146,24 +146,24 @@
 
   // Yasaklı git argümanları: zorla itme, silme, yapılandırma, uzak değiştirme, + refspec.
   function guardArgs(args) {
-    if (!Array.isArray(args) || !args.length || !args.every((a) => typeof a === 'string')) return { ok: false, error: 'Geçersiz komut.' };
+    if (!Array.isArray(args) || !args.length || !args.every((a) => typeof a === 'string')) return { ok: false, error: tr('Geçersiz komut.') };
     const sub = args[0];
     const ALLOWED = ['status', 'diff', 'log', 'add', 'commit', 'push', 'init', 'rev-parse', 'branch', '--version'];
-    if (!ALLOWED.includes(sub)) return { ok: false, error: 'Bu git komutuna izin yok: ' + sub };
+    if (!ALLOWED.includes(sub)) return { ok: false, error: tr('Bu git komutuna izin yok: ') + sub };
     for (const a of args.slice(1)) {
-      if (/^(--force|--force-with-lease|--mirror|--delete|--prune|--no-verify|--amend|-c|--exec|--receive-pack|--upload-pack)(=|$)/.test(a)) return { ok: false, error: 'Güvenli olmayan seçenek: ' + a };
-      if (a === '-f' || a === '-D' || a === '-d') return { ok: false, error: 'Güvenli olmayan seçenek: ' + a };
-      if (sub === 'push' && a.startsWith('+')) return { ok: false, error: 'Zorla itme (+refspec) yasak.' };
-      if (sub === 'push' && /^:/.test(a)) return { ok: false, error: 'Dal silme yasak.' };
+      if (/^(--force|--force-with-lease|--mirror|--delete|--prune|--no-verify|--amend|-c|--exec|--receive-pack|--upload-pack)(=|$)/.test(a)) return { ok: false, error: tr('Güvenli olmayan seçenek: ') + a };
+      if (a === '-f' || a === '-D' || a === '-d') return { ok: false, error: tr('Güvenli olmayan seçenek: ') + a };
+      if (sub === 'push' && a.startsWith('+')) return { ok: false, error: tr('Zorla itme (+refspec) yasak.') };
+      if (sub === 'push' && /^:/.test(a)) return { ok: false, error: tr('Dal silme yasak.') };
     }
     return { ok: true };
   }
   function guardGh(args) {
-    if (!Array.isArray(args) || !args.length || !args.every((a) => typeof a === 'string')) return { ok: false, error: 'Geçersiz komut.' };
+    if (!Array.isArray(args) || !args.length || !args.every((a) => typeof a === 'string')) return { ok: false, error: tr('Geçersiz komut.') };
     const key = args.slice(0, 2).join(' ');
-    if (!['auth status', 'repo list', 'repo create'].includes(key)) return { ok: false, error: 'Bu gh komutuna izin yok: ' + key };
-    if (args.some((a) => /^--(public|internal)$/.test(a))) return { ok: false, error: 'Varsayılan görünürlük ÖZEL; herkese açık depo burada açılmaz.' };
-    if (args.some((a) => /token|--with-token/i.test(a))) return { ok: false, error: 'Token kullanılmaz.' };
+    if (!['auth status', 'repo list', 'repo create'].includes(key)) return { ok: false, error: tr('Bu gh komutuna izin yok: ') + key };
+    if (args.some((a) => /^--(public|internal)$/.test(a))) return { ok: false, error: tr('Varsayılan görünürlük ÖZEL; herkese açık depo burada açılmaz.') };
+    if (args.some((a) => /token|--with-token/i.test(a))) return { ok: false, error: tr('Token kullanılmaz.') };
     return { ok: true };
   }
 
@@ -175,14 +175,14 @@
     const v = validMessage(message);
     if (!v.ok) return { error: v.error };
     const list = Array.isArray(files) ? files : [];
-    if (!list.length) return { error: 'Commit için en az bir dosya seç.' };
-    if (list.length > LIMITS.files) return { error: 'Tek commit için en çok ' + LIMITS.files + ' dosya.' };
-    if (!list.every(safeRel)) return { error: 'Geçersiz dosya yolu.' };
+    if (!list.length) return { error: tr('Commit için en az bir dosya seç.') };
+    if (list.length > LIMITS.files) return { error: tr('Tek commit için en çok ') + LIMITS.files + tr(' dosya.') };
+    if (!list.every(safeRel)) return { error: tr('Geçersiz dosya yolu.') };
     return { steps: [['add', '--'].concat(list), ['commit', '-m', v.value]] };
   }
   const argsPush = (branch) => (branch ? ['push', '--set-upstream', 'origin', branch] : ['push']);
   function argsCreateRepo(owner, name, desc, dir) {
-    if (!validRepoName(name)) return { error: 'Depo adı yalnız harf, rakam, nokta, tire ve alt çizgi içerebilir.' };
+    if (!validRepoName(name)) return { error: tr('Depo adı yalnız harf, rakam, nokta, tire ve alt çizgi içerebilir.') };
     const a = ['repo', 'create', owner ? owner + '/' + name : name, '--private', '--source', dir, '--remote', 'origin'];
     if (desc) a.push('--description', String(desc).replace(/[\u0000-\u001f]+/g, ' ').slice(0, LIMITS.desc));
     return { args: a };
@@ -192,27 +192,27 @@
   const shortDir = (d) => str(d);
   function commitSteps(dir, files, message) {
     return [
-      'Klasör: ' + shortDir(dir),
-      'Bu dosyalar commit\'e eklenecek (' + files.length + '): ' + files.slice(0, 8).join(', ') + (files.length > 8 ? ' ve ' + (files.length - 8) + ' tane daha' : ''),
-      'Commit mesajı: "' + message + '"',
-      'Yalnız bu bilgisayardaki depoya kayıt yazılır; GitHub\'a hiçbir şey gönderilmez.',
+      tr('Klasör: ') + shortDir(dir),
+      tr('Bu dosyalar commit\'e eklenecek (') + files.length + '): ' + files.slice(0, 8).join(', ') + (files.length > 8 ? tr(' ve ') + (files.length - 8) + tr(' tane daha') : ''),
+      tr('Commit mesajı: "') + message + '"',
+      tr('Yalnız bu bilgisayardaki depoya kayıt yazılır; GitHub\'a hiçbir şey gönderilmez.'),
     ];
   }
   function pushSteps(dir, branch, repoText, ahead) {
     return [
-      'Klasör: ' + shortDir(dir),
-      'Dal: ' + branch + (ahead ? ' (' + ahead + ' commit gönderilecek)' : ''),
-      'Hedef: ' + (repoText || 'origin'),
-      'Normal itme yapılır; zorla itme ve dal silme yoktur.',
+      tr('Klasör: ') + shortDir(dir),
+      tr('Dal: ') + branch + (ahead ? ' (' + ahead + tr(' commit gönderilecek)') : ''),
+      tr('Hedef: ') + (repoText || 'origin'),
+      tr('Normal itme yapılır; zorla itme ve dal silme yoktur.'),
     ];
   }
   function createSteps(parent, name, owner, hasReadme, desc) {
     return [
-      'Klasör oluşturulacak: ' + shortDir(parent) + '\\' + name,
-      'Yerel git deposu başlatılacak' + (hasReadme ? ' ve bir README.md yazılacak (ilk commit)' : ''),
-      'GitHub\'da ÖZEL depo açılacak: ' + (owner ? owner + '/' : '') + name + (desc ? ' ("' + desc + '")' : ''),
-      'İlk commit GitHub\'a gönderilecek.',
-      'Depo, Projelerim listesine eklenecek.',
+      tr('Klasör oluşturulacak: ') + shortDir(parent) + '\\' + name,
+      tr('Yerel git deposu başlatılacak') + (hasReadme ? tr(' ve bir README.md yazılacak (ilk commit)') : ''),
+      tr('GitHub\'da ÖZEL depo açılacak: ') + (owner ? owner + '/' : '') + name + (desc ? ' ("' + desc + '")' : ''),
+      tr('İlk commit GitHub\'a gönderilecek.'),
+      tr('Depo, Projelerim listesine eklenecek.'),
     ];
   }
 
@@ -222,17 +222,17 @@
     if (missing.git) need.push('Git (winget install --id Git.Git -e)');
     if (missing.gh) need.push('GitHub CLI (winget install --id GitHub.cli -e)');
     return [
-      'Bilgisayarımda şu araçlar eksik: ' + (need.join(' ve ') || 'yok') + '.',
-      'Lütfen yalnızca şunları yap, başka hiçbir şeye dokunma:',
-      '1) Eksik aracı yukarıdaki winget komutuyla kur. Kurmadan önce bana komutu göster, onayımı bekle.',
-      '2) Kurulum bitince yeni bir terminal aç ve `gh auth login --web --hostname github.com` komutunu çalıştır; giriş sayfasını tarayıcıda ben onaylayacağım.',
-      '3) Hiçbir parola, token ya da anahtar isteme, yazma, dosyaya ya da sohbete koyma. gh kendi güvenli depolamasını kullanır.',
-      '4) Bittiğinde bana "Knight Shift > Git sekmesi > Yenile" düğmesine basmamı söyle.',
+      tr('Bilgisayarımda şu araçlar eksik: ') + (need.join(tr(' ve ')) || 'yok') + '.',
+      tr('Lütfen yalnızca şunları yap, başka hiçbir şeye dokunma:'),
+      tr('1) Eksik aracı yukarıdaki winget komutuyla kur. Kurmadan önce bana komutu göster, onayımı bekle.'),
+      tr('2) Kurulum bitince yeni bir terminal aç ve `gh auth login --web --hostname github.com` komutunu çalıştır; giriş sayfasını tarayıcıda ben onaylayacağım.'),
+      tr('3) Hiçbir parola, token ya da anahtar isteme, yazma, dosyaya ya da sohbete koyma. gh kendi güvenli depolamasını kullanır.'),
+      tr('4) Bittiğinde bana "Knight Shift > Git sekmesi > Yenile" düğmesine basmamı söyle.'),
     ].join('\n');
   }
 
   // Dosya durum etiketi (arayüz)
-  const KIND_LABEL = Object.freeze({ new: 'Yeni', added: 'Eklendi', modified: 'Değişti', deleted: 'Silindi', renamed: 'Adı değişti' });
+  const KIND_LABEL = Object.freeze({ new: tr('Yeni'), added: tr('Eklendi'), modified: tr('Değişti'), deleted: tr('Silindi'), renamed: tr('Adı değişti') });
 
   const api = {
     LIMITS, LOG_FORMAT, KIND_LABEL, parseGhAuth, parseStatus, parseDiff, diffStat, parseLog, parseRepoList,

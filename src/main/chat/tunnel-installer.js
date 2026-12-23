@@ -3,6 +3,7 @@
 // Yalniz ana surecte (node) kullanilir. Ag cagrisi YALNIZ install() icinde yapilir ve
 // her adres (ilk adres + her yonlendirme) once checkUrl ile denetlenir.
 // Testte `get` enjekte edilir; gercek cloudflared asla indirilmez/calistirilmez.
+const { tr } = require('../../shared/i18n');
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
@@ -19,7 +20,7 @@ const CLOUDFLARED = Object.freeze({
   url: 'https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-windows-amd64.exe',
 });
 
-const VERIFIED_SOURCE = 'GitHub resmi surum (API ozeti + surum notlari)';
+const VERIFIED_SOURCE = tr('GitHub resmi surum (API ozeti + surum notlari)');
 const MAX_REDIRECTS = 5;
 const IDLE_TIMEOUT_MS = 60000;
 const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
@@ -28,10 +29,10 @@ const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
 function friendlyNetError(e) {
   const code = e && (e.code || (e.cause && e.code));
   const raw = String((e && e.message) || '');
-  if (/ENOTFOUND|EAI_AGAIN/.test(code + raw)) return 'İnternet bağlantısı kurulamadı (sunucu adı çözülemedi). Bağlantını kontrol edip tekrar dene.';
-  if (/ECONNREFUSED|ECONNRESET|ETIMEDOUT|EPIPE|fetch failed|network/i.test(code + raw)) return 'İndirme sunucusuna ulaşılamadı ya da bağlantı koptu. Biraz sonra tekrar dene.';
-  if (/EACCES|EPERM|ENOSPC|EROFS/.test(code + raw)) return 'Dosya yazılamadı (izin yok ya da disk dolu). Kurulum klasörünü kontrol et.';
-  return raw || 'Bilinmeyen hata';
+  if (/ENOTFOUND|EAI_AGAIN/.test(code + raw)) return tr('İnternet bağlantısı kurulamadı (sunucu adı çözülemedi). Bağlantını kontrol edip tekrar dene.');
+  if (/ECONNREFUSED|ECONNRESET|ETIMEDOUT|EPIPE|fetch failed|network/i.test(code + raw)) return tr('İndirme sunucusuna ulaşılamadı ya da bağlantı koptu. Biraz sonra tekrar dene.');
+  if (/EACCES|EPERM|ENOSPC|EROFS/.test(code + raw)) return tr('Dosya yazılamadı (izin yok ya da disk dolu). Kurulum klasörünü kontrol et.');
+  return raw || tr('Bilinmeyen hata');
 }
 
 function hostAllowed(host) {
@@ -45,12 +46,12 @@ function checkUrl(raw) {
   try {
     u = new URL(String(raw));
   } catch (e) {
-    return { ok: false, error: 'Geçersiz indirme adresi' };
+    return { ok: false, error: tr('Geçersiz indirme adresi') };
   }
-  if (u.protocol !== 'https:') return { ok: false, error: 'Yalnızca https adresleri kabul edilir' };
-  if (u.username || u.password) return { ok: false, error: 'Kimlik bilgisi içeren adres reddedildi' };
-  if (u.port !== '') return { ok: false, error: 'Özel port içeren adres reddedildi' };
-  if (!hostAllowed(u.hostname)) return { ok: false, error: `İzinli olmayan sunucu: ${u.hostname}` };
+  if (u.protocol !== 'https:') return { ok: false, error: tr('Yalnızca https adresleri kabul edilir') };
+  if (u.username || u.password) return { ok: false, error: tr('Kimlik bilgisi içeren adres reddedildi') };
+  if (u.port !== '') return { ok: false, error: tr('Özel port içeren adres reddedildi') };
+  if (!hostAllowed(u.hostname)) return { ok: false, error: tr`İzinli olmayan sunucu: ${u.hostname}` };
   return { ok: true, url: u };
 }
 
@@ -61,11 +62,11 @@ function defaultGet(url, { signal } = {}) {
     try {
       u = new URL(String(url));
     } catch (e) {
-      reject(new Error('Geçersiz indirme adresi'));
+      reject(new Error(tr('Geçersiz indirme adresi')));
       return;
     }
     if (u.protocol !== 'https:') {
-      reject(new Error('Yalnızca https adresleri kabul edilir'));
+      reject(new Error(tr('Yalnızca https adresleri kabul edilir')));
       return;
     }
     const req = https.get(
@@ -97,7 +98,7 @@ function sha256File(file) {
 }
 
 function createInstaller(opts = {}) {
-  if (!opts.baseDir || typeof opts.baseDir !== 'string') throw new Error('baseDir gerekli');
+  if (!opts.baseDir || typeof opts.baseDir !== 'string') throw new Error(tr('baseDir gerekli'));
   const root = path.resolve(opts.baseDir);
   const spec = opts.spec || CLOUDFLARED;
   const get = opts.get || defaultGet;
@@ -114,7 +115,7 @@ function createInstaller(opts = {}) {
     if (platform === 'win32' && arch === 'x64') return { supported: true };
     return {
       supported: false,
-      reason: `Bu platform (${platform}/${arch}) desteklenmiyor. Otomatik tünel yalnız Windows x64 için hazır.`,
+      reason: tr`Bu platform (${platform}/${arch}) desteklenmiyor. Otomatik tünel yalnız Windows x64 için hazır.`,
     };
   }
 
@@ -155,9 +156,9 @@ function createInstaller(opts = {}) {
     const s = support();
     if (!s.supported) return { ok: false, error: s.reason };
     if (!inside(destFile) || !inside(destDir)) {
-      return { ok: false, error: 'Hedef yol izin verilen klasörün dışında' };
+      return { ok: false, error: tr('Hedef yol izin verilen klasörün dışında') };
     }
-    if (signal && signal.aborted) return { ok: false, error: 'İndirme iptal edildi' };
+    if (signal && signal.aborted) return { ok: false, error: tr('İndirme iptal edildi') };
 
     if (await isTrustedBinary(destFile)) {
       return { ok: true, path: destFile, sha256: spec.sha256, version: spec.version, at: now() };
@@ -173,16 +174,16 @@ function createInstaller(opts = {}) {
     };
     // Iptal/zaman asimi, bekleyen bir istek ya da akis okumasini da kesmek icin yaristirilir.
     const abortP = new Promise((_, rej) => {
-      ctl.signal.addEventListener('abort', () => rej(new Error(reason || 'İndirme iptal edildi')), { once: true });
+      ctl.signal.addEventListener('abort', () => rej(new Error(reason || tr('İndirme iptal edildi'))), { once: true });
     });
     abortP.catch(() => {});
-    const onExt = () => abortWith('İndirme iptal edildi');
+    const onExt = () => abortWith(tr('İndirme iptal edildi'));
     if (signal) signal.addEventListener('abort', onExt, { once: true });
 
     let timer = null;
     const arm = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => abortWith(`Zaman aşımı: ${idleSec} sn boyunca veri gelmedi`), idleTimeoutMs);
+      timer = setTimeout(() => abortWith(tr`Zaman aşımı: ${idleSec} sn boyunca veri gelmedi`), idleTimeoutMs);
     };
 
     let res = null;
@@ -201,15 +202,15 @@ function createInstaller(opts = {}) {
         if (REDIRECT_CODES.has(r.status)) {
           destroyBody(r.body);
           const loc = r.headers && r.headers.location;
-          if (!loc) throw new Error(`Yönlendirme adresi eksik (HTTP ${r.status})`);
+          if (!loc) throw new Error(tr`Yönlendirme adresi eksik (HTTP ${r.status})`);
           hops += 1;
-          if (hops > MAX_REDIRECTS) throw new Error(`Çok fazla yönlendirme (en çok ${MAX_REDIRECTS})`);
+          if (hops > MAX_REDIRECTS) throw new Error(tr`Çok fazla yönlendirme (en çok ${MAX_REDIRECTS})`);
           url = new URL(String(loc), c.url).href;
           continue;
         }
         if (r.status !== 200) {
           destroyBody(r.body);
-          throw new Error(`İndirme başarısız (HTTP ${r.status})`);
+          throw new Error(tr`İndirme başarısız (HTTP ${r.status})`);
         }
         res = r;
         break;
@@ -217,7 +218,7 @@ function createInstaller(opts = {}) {
 
       const cl = res.headers && res.headers['content-length'];
       if (cl !== undefined && Number(cl) !== spec.size) {
-        throw new Error(`Boyut beklenenden farklı (sunucu: ${cl}, beklenen: ${spec.size})`);
+        throw new Error(tr`Boyut beklenenden farklı (sunucu: ${cl}, beklenen: ${spec.size})`);
       }
 
       await fsp.mkdir(destDir, { recursive: true });
@@ -233,7 +234,7 @@ function createInstaller(opts = {}) {
         const buf = Buffer.isBuffer(step.value) ? step.value : Buffer.from(step.value);
         received += buf.length;
         if (received > spec.size) {
-          throw new Error(`Boyut sınırı aşıldı (beklenen ${spec.size} bayt), indirme iptal edildi`);
+          throw new Error(tr`Boyut sınırı aşıldı (beklenen ${spec.size} bayt), indirme iptal edildi`);
         }
         h.update(buf);
         await fh.write(buf);
@@ -245,7 +246,7 @@ function createInstaller(opts = {}) {
 
       const digest = h.digest('hex');
       if (received !== spec.size || digest !== spec.sha256) {
-        throw new Error('Doğrulama başarısız: boyut veya SHA-256 beklenenle uyuşmuyor');
+        throw new Error(tr('Doğrulama başarısız: boyut veya SHA-256 beklenenle uyuşmuyor'));
       }
       await fsp.rename(part, destFile);
       ok = true;

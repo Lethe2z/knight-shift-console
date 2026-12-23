@@ -403,10 +403,13 @@ npm install
 npm start
 ```
 
-Testler: `node --test`. Küçük sürümü kendin derlemek için: `python shell/build.py <yeni klasör>` (.NET SDK ister).
+Testler: `npm test`. Küçük sürümü kendin derlemek için: `python shell/build.py <yeni klasör>` (.NET SDK ister).
 
 ## Bilmen iyi olur
 
+- **Uygulama İngilizce açılır, Türkçe içinde hazır.** Ayarlar > Language bölümünden değişir.
+- **Güncelleme:** yeni sürüm çıkınca üstte Güncelle düğmesi belirir. İndirdiğinin SHA-256 özetini doğrulamadan kurmaz.
+- **Ajan CLI'sı eksik mi?** İndir'e bas, bildirimlerden izle, inince Kur'a bas. Dosyalar yalnız üreticilerin kendi adreslerinden gelir.
 - Bu bir hobi projesi ve erken bir sürüm. Küçük sürüm Electron'lu olandan daha yeni; ana akışları gerçek CLI'ların hepsiyle değil, onların yerine geçen deneme ajanlarıyla sınandı.
 - Küçük sürümde, bir menü üstüne açılınca web sayfası kısa süre gizlenir.
 - Codex yalnız seçtiğin klasöre yazabilir (workspace-write).

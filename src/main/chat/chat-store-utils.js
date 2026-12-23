@@ -1,4 +1,5 @@
 'use strict';
+const { tr } = require('../../shared/i18n');
 // Sohbet yerel deposu: SAF cekirdek. Dosya, zamanlayici ve IPC yok; ana surec (chat-store-main.js) ve testler kullanir.
 // Tarayicida yuklenmez.
 //
@@ -184,12 +185,12 @@ function createStoreCore(opts) {
 
   function append(id, meta, msg) {
     const m = meta && typeof meta === 'object' ? meta : {};
-    if (m.kind === 'public') return { ok: false, stored: false, error: 'Genel sohbet diske yazılmaz' };
-    if (typeof id !== 'string' || !ID_RE.test(id)) return { ok: false, stored: false, error: 'Geçersiz konuşma' };
+    if (m.kind === 'public') return { ok: false, stored: false, error: tr('Genel sohbet diske yazılmaz') };
+    if (typeof id !== 'string' || !ID_RE.test(id)) return { ok: false, stored: false, error: tr('Geçersiz konuşma') };
     const kind = kindOf(id);
-    if (!KINDS.includes(kind) || m.kind !== kind) return { ok: false, stored: false, error: 'Geçersiz konuşma türü' };
+    if (!KINDS.includes(kind) || m.kind !== kind) return { ok: false, stored: false, error: tr('Geçersiz konuşma türü') };
     const cm = cleanMsg(msg, now);
-    if (!cm) return { ok: false, stored: false, error: 'Geçersiz mesaj' };
+    if (!cm) return { ok: false, stored: false, error: tr('Geçersiz mesaj') };
     const existing = doc.convs[id];
     const label = clip(typeof m.label === 'string' ? m.label : '', 40) || (existing ? existing.label : '');
     // Sirada bekleyen mesaj varsa yenisi de sirayi bozmamak icin oraya girer.
@@ -208,11 +209,11 @@ function createStoreCore(opts) {
   }
 
   function markUnread(id) {
-    if (typeof id !== 'string' || !ID_RE.test(id)) return { ok: false, error: 'Geçersiz konuşma' };
+    if (typeof id !== 'string' || !ID_RE.test(id)) return { ok: false, error: tr('Geçersiz konuşma') };
     let c = doc.convs[id];
     if (!c) {
       const p = pending.find((x) => x.id === id);
-      if (!p) return { ok: false, error: 'Konuşma yok' };
+      if (!p) return { ok: false, error: tr('Konuşma yok') };
       c = ensureConv(id, p.kind, p.label);
       dirty = true;
     }
@@ -228,7 +229,7 @@ function createStoreCore(opts) {
   }
 
   function clearUnread(id) {
-    if (typeof id !== 'string' || !ID_RE.test(id)) return { ok: false, error: 'Geçersiz konuşma' };
+    if (typeof id !== 'string' || !ID_RE.test(id)) return { ok: false, error: tr('Geçersiz konuşma') };
     const c = doc.convs[id];
     if (c && c.unread !== 0) {
       const du = jsonBytes(0) - jsonBytes(c.unread);
@@ -242,7 +243,7 @@ function createStoreCore(opts) {
 
   // ids: silinecek konusmalar; bekleyen mesajlari da gider. Sonra bekleyenler sigdigi kadar yazilir.
   function clear(ids) {
-    if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100) return { ok: false, error: 'Geçersiz liste' };
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100) return { ok: false, error: tr('Geçersiz liste') };
     const set = new Set(ids.filter((x) => typeof x === 'string' && ID_RE.test(x)));
     let removed = 0;
     for (const id of set) {
@@ -270,7 +271,7 @@ function createStoreCore(opts) {
   }
 
   function addQuota() {
-    if (doc.meta.quotaSteps >= QUOTA_STEPS_MAX) return { ok: false, error: 'Kota üst sınırına ulaştı' };
+    if (doc.meta.quotaSteps >= QUOTA_STEPS_MAX) return { ok: false, error: tr('Kota üst sınırına ulaştı') };
     doc.meta.quotaSteps++;
     cache = null;
     dirty = true;
@@ -279,22 +280,22 @@ function createStoreCore(opts) {
   }
 
   function setPrefs(p) {
-    if (!p || typeof p !== 'object') return { ok: false, error: 'Geçersiz tercih' };
+    if (!p || typeof p !== 'object') return { ok: false, error: tr('Geçersiz tercih') };
     const next = { ...prefs };
     if ('presence' in p) {
-      if (p.presence !== null && !PRESENCE.includes(p.presence)) return { ok: false, error: 'Geçersiz tercih' };
+      if (p.presence !== null && !PRESENCE.includes(p.presence)) return { ok: false, error: tr('Geçersiz tercih') };
       next.presence = p.presence;
     }
     if ('remember' in p) {
-      if (typeof p.remember !== 'boolean') return { ok: false, error: 'Geçersiz tercih' };
+      if (typeof p.remember !== 'boolean') return { ok: false, error: tr('Geçersiz tercih') };
       next.remember = p.remember;
     }
     if ('shareSession' in p) {
-      if (typeof p.shareSession !== 'boolean') return { ok: false, error: 'Geçersiz tercih' };
+      if (typeof p.shareSession !== 'boolean') return { ok: false, error: tr('Geçersiz tercih') };
       next.shareSession = p.shareSession;
     }
     if ('shareMusic' in p) {
-      if (typeof p.shareMusic !== 'boolean') return { ok: false, error: 'Geçersiz tercih' };
+      if (typeof p.shareMusic !== 'boolean') return { ok: false, error: tr('Geçersiz tercih') };
       next.shareMusic = p.shareMusic;
     }
     prefs = next;
@@ -306,10 +307,10 @@ function createStoreCore(opts) {
   // Paylasim alanlari verilmezse mevcut degerleri korunur.
   function decide(p) {
     if (!p || typeof p !== 'object' || !PRESENCE.includes(p.presence) || typeof p.remember !== 'boolean') {
-      return { ok: false, error: 'Geçersiz seçim' };
+      return { ok: false, error: tr('Geçersiz seçim') };
     }
-    if ('shareSession' in p && typeof p.shareSession !== 'boolean') return { ok: false, error: 'Geçersiz seçim' };
-    if ('shareMusic' in p && typeof p.shareMusic !== 'boolean') return { ok: false, error: 'Geçersiz seçim' };
+    if ('shareSession' in p && typeof p.shareSession !== 'boolean') return { ok: false, error: tr('Geçersiz seçim') };
+    if ('shareMusic' in p && typeof p.shareMusic !== 'boolean') return { ok: false, error: tr('Geçersiz seçim') };
     prefs = {
       presence: p.presence,
       remember: p.remember,

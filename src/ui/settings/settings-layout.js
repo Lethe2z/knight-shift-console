@@ -27,9 +27,9 @@
         more = doc.createElement('button');
         more.type = 'button';
         more.className = 'sl-more';
-        more.textContent = 'Devamı aşağıda ↓';
+        more.textContent = tr('Devamı aşağıda ↓');
         more.hidden = true;
-        more.setAttribute('aria-label', 'Ayarların devamını göster');
+        more.setAttribute('aria-label', tr('Ayarların devamını göster'));
         more.addEventListener('click', () => body.scrollBy({ top: Math.max(80, body.clientHeight * 0.8), behavior: 'smooth' }));
         panel.insertBefore(more, panel.querySelector(':scope > .settings-foot'));
         body.addEventListener('scroll', paint, { passive: true });

@@ -9,23 +9,23 @@
   const C = window.DCAuth;
 
   const ERR_TEXT = Object.freeze({
-    'cli-yok': 'CLI bulunamadı. Önce kurun.',
-    'zaman-asimi': 'Zaman aşımına uğradı. Tekrar deneyin.',
-    'hata': 'İşlem tamamlanamadı.',
-    'mesgul': 'Bu sağlayıcıda başka bir işlem sürüyor.',
-    'desteklenmiyor': 'Bu sağlayıcı için desteklenmiyor.',
-    'onay-gerekli': 'Onay alınmadan çıkış yapılamaz.',
-    'gecersiz': 'Resmî sayfa adresi geçersiz.',
-    'acilamadi': 'Resmî sayfa açılamadı.',
-    'yetkisiz': 'İstek reddedildi.',
+    'cli-yok': tr('CLI bulunamadı. Önce kurun.'),
+    'zaman-asimi': tr('Zaman aşımına uğradı. Tekrar deneyin.'),
+    'hata': tr('İşlem tamamlanamadı.'),
+    'mesgul': tr('Bu sağlayıcıda başka bir işlem sürüyor.'),
+    'desteklenmiyor': tr('Bu sağlayıcı için desteklenmiyor.'),
+    'onay-gerekli': tr('Onay alınmadan çıkış yapılamaz.'),
+    'gecersiz': tr('Resmî sayfa adresi geçersiz.'),
+    'acilamadi': tr('Resmî sayfa açılamadı.'),
+    'yetkisiz': tr('İstek reddedildi.'),
   });
   const ICON = Object.freeze({ in: '✔', out: '○', missing: '✖', unknown: '?' });
 
-  // Görünüm durumu. busy: çalışan sağlayıcı kimliği; installing: kurulumu çalışan kimlik.
+  // Görünüm durumu. busy: çalışan sağlayıcı kimliği.
   const st = {
     mode: 'accounts', views: [], loading: false, loadErr: false,
     busy: null, note: '', noteBad: false, confirm: null,
-    plan: null, installing: null, helperMsg: '',
+    plan: null, helperMsg: '',
   };
   const ui = {};
   let helperChecked = false; // açılışta yardımcı en fazla bir kez
@@ -60,11 +60,11 @@
 
   // ---- Modal iskeleti ----
   function build() {
-    ui.title = h('h2', { class: 'settings-title', id: 'accTitle', text: 'Hesaplar' });
+    ui.title = h('h2', { class: 'settings-title', id: 'accTitle', text: tr('Hesaplar') });
     ui.body = h('div', { class: 'settings-body acc-body' });
     const head = h('div', { class: 'settings-head' }, [
       ui.title,
-      h('button', { class: 'btn sm', type: 'button', 'aria-label': 'Kapat', text: '✕', on: { click: close } }),
+      h('button', { class: 'btn sm', type: 'button', 'aria-label': tr('Kapat'), text: '✕', on: { click: close } }),
     ]);
     const panel = h('div', { class: 'settings-panel acc-panel' }, [head, ui.body]);
     ui.modal = h('div', {
@@ -140,7 +140,7 @@
       type: 'button',
       class: 'btn sm acc-btn' + (primary ? ' acc-primary' : ''),
       text: label,
-      disabled: !!st.busy || !!st.installing,
+      disabled: !!st.busy,
       on: { click: onClick },
     });
   }
@@ -150,19 +150,19 @@
       h('h3', { class: 'acc-name', text: v.name }),
       h('span', { class: 'acc-badge acc-st-' + v.state, text: (ICON[v.state] || '?') + ' ' + v.badge }),
     ])];
-    if (v.email) kids.push(h('p', { class: 'acc-email', text: 'Hesap: ' + v.email }));
+    if (v.email) kids.push(h('p', { class: 'acc-email', text: tr('Hesap: ') + v.email }));
     const acts = [];
     if (v.state === 'missing') {
-      kids.push(h('p', { class: 'acc-note', text: 'Bu araç kurulu değil.' }));
-      acts.push(btn('Kurulum yardımı', () => showHelper(planFromViews(st.views)), false));
+      kids.push(h('p', { class: 'acc-note', text: tr('Bu araç kurulu değil.') }));
+      acts.push(btn(tr('Kurulum yardımı'), () => showHelper(planFromViews(st.views)), false));
     } else {
       // Duruma göre tek anlamlı eylem: giriş yapılmışsa yalnızca çıkış (+ başka hesap);
       // giriş yok ya da bilinmiyorsa yalnızca giriş.
       if (v.state === 'in') {
-        acts.push(btn('Çıkış yap', () => askConfirm(v, 'logout'), false));
-        acts.push(btn('Başka hesapla gir', () => askConfirm(v, 'switch'), false));
+        acts.push(btn(tr('Çıkış yap'), () => askConfirm(v, 'logout'), false));
+        acts.push(btn(tr('Başka hesapla gir'), () => askConfirm(v, 'switch'), false));
       } else {
-        acts.push(btn('Giriş yap', () => doLogin(v), true));
+        acts.push(btn(tr('Giriş yap'), () => doLogin(v), true));
       }
     }
     kids.push(h('div', { class: 'acc-actions' }, acts));
@@ -180,8 +180,8 @@
 
   function confirmBox() {
     const c = st.confirm;
-    const yesText = c.kind === 'switch' ? 'Evet, çıkış yapıp yeniden gir' : 'Evet, çıkış yap';
-    return h('div', { class: 'acc-confirm', role: 'alertdialog', 'aria-label': 'Çıkış onayı' }, [
+    const yesText = c.kind === 'switch' ? tr('Evet, çıkış yapıp yeniden gir') : tr('Evet, çıkış yap');
+    return h('div', { class: 'acc-confirm', role: 'alertdialog', 'aria-label': tr('Çıkış onayı') }, [
       h('p', { class: 'acc-confirm-text', text: C.logoutConfirmText(c.v.name, c.v.email) }),
       h('div', { class: 'acc-actions' }, [
         h('button', {
@@ -189,7 +189,7 @@
           on: { click: () => { const cc = st.confirm; st.confirm = null; doLogout(cc.v, cc.kind); } },
         }),
         h('button', {
-          type: 'button', class: 'btn sm acc-btn acc-cancel', text: 'Vazgeç',
+          type: 'button', class: 'btn sm acc-btn acc-cancel', text: tr('Vazgeç'),
           on: { click: () => { st.confirm = null; render(); focusFirst(); } },
         }),
       ]),
@@ -206,44 +206,44 @@
 
   async function doLogin(v) {
     st.busy = v.id;
-    st.note = 'Tarayıcıda giriş yapılıyor… bitince burası güncellenir.';
+    st.note = tr('Tarayıcıda giriş yapılıyor… bitince burası güncellenir.');
     st.noteBad = false;
     render();
     let r;
     try { r = await A.login(v.id); } catch (e) { r = { ok: false, error: 'hata' }; }
-    await done(r, 'Giriş tamamlandı.');
+    await done(r, tr('Giriş tamamlandı.'));
   }
 
   async function doLogout(v, kind) {
     st.busy = v.id;
-    st.note = 'Çıkış yapılıyor…';
+    st.note = tr('Çıkış yapılıyor…');
     st.noteBad = false;
     render();
     let r;
     try { r = await A.logout(v.id, true); } catch (e) { r = { ok: false, error: 'hata' }; }
     if (!r || !r.ok) { await done(r); return; }
     if (kind === 'switch') { st.busy = null; await doLogin(v); return; }
-    await done(r, 'Çıkış yapıldı.');
+    await done(r, tr('Çıkış yapıldı.'));
   }
 
   function render() {
     if (!ui.modal) return;
     if (st.mode === 'helper') { renderHelper(); return; }
-    ui.title.textContent = 'Hesaplar';
+    ui.title.textContent = tr('Hesaplar');
     const body = ui.body;
     clear(body);
     body.appendChild(h('p', {
       class: 'acc-intro',
-      text: 'Uygulama parolanı, kodunu ya da anahtarını hiç görmez; giriş her aracın kendi komutuyla tarayıcıda yapılır.',
+      text: tr('Uygulama parolanı, kodunu ya da anahtarını hiç görmez; giriş her aracın kendi komutuyla tarayıcıda yapılır.'),
     }));
     if (st.confirm) { body.appendChild(confirmBox()); return; }
-    if (st.loading) { body.appendChild(h('p', { class: 'acc-note', text: 'Durum kontrol ediliyor…' })); return; }
-    if (st.loadErr) body.appendChild(h('p', { class: 'acc-note acc-bad', text: 'Durum alınamadı. Kapatıp yeniden açmayı deneyin.' }));
+    if (st.loading) { body.appendChild(h('p', { class: 'acc-note', text: tr('Durum kontrol ediliyor…') })); return; }
+    if (st.loadErr) body.appendChild(h('p', { class: 'acc-note acc-bad', text: tr('Durum alınamadı. Kapatıp yeniden açmayı deneyin.') }));
     body.appendChild(h('div', { class: 'acc-cards' }, st.views.map(cardOf)));
     if (st.note) body.appendChild(h('p', { class: 'acc-note' + (st.noteBad ? ' acc-bad' : ''), role: 'status', text: st.note }));
     body.appendChild(h('p', {
       class: 'acc-foot',
-      text: 'Gemini (agy) için giriş durumu sorgulanamaz; "bilinmiyor" görünür. Giriş ve çıkış yine çalışır.',
+      text: tr('Gemini (agy) için giriş durumu sorgulanamaz; "bilinmiyor" görünür. Giriş ve çıkış yine çalışır.'),
     }));
   }
 
@@ -253,85 +253,32 @@
     if (ui.helperNote) ui.helperNote.textContent = t;
   }
 
-  function selectNode(n) {
-    const r = document.createRange();
-    r.selectNodeContents(n);
-    const s = window.getSelection();
-    s.removeAllRanges();
-    s.addRange(r);
-  }
-
-  function copyCmd(text, pre) {
-    const fail = () => { selectNode(pre); setHelperMsg('Kopyalanamadı: komut seçildi, Ctrl+C ile kopyalayın.'); };
-    try {
-      navigator.clipboard.writeText(text).then(() => setHelperMsg('Komut kopyalandı.'), fail);
-    } catch (e) {
-      fail();
-    }
-  }
-
   async function openOfficial(id) {
     let r;
     try { r = await A.openOfficial(id); } catch (e) { r = { ok: false, error: 'acilamadi' }; }
-    setHelperMsg(r && r.ok ? 'Resmî sayfa tarayıcıda açıldı.' : errText(r));
-  }
-
-  async function runInstall(id, name) {
-    st.installing = id;
-    st.helperMsg = '';
-    renderHelper();
-    let r;
-    try { r = await A.installRun(id); } catch (e) { r = { ok: false, error: 'hata' }; }
-    st.installing = null;
-    const msg = r && r.ok ? name + ': kurulum bitti. Durum yenilendi.' : name + ': kurulum başarısız (' + errText(r) + ').';
-    try {
-      const v = await A.status();
-      if (Array.isArray(v) && v.length) { st.views = v; st.plan = planFromViews(v); }
-    } catch (e) { /* eski plan kalır */ }
-    renderHelper();
-    setHelperMsg(msg);
+    setHelperMsg(r && r.ok ? tr('Resmî sayfa tarayıcıda açıldı.') : errText(r));
   }
 
   function installCard(id) {
-    const info = C.INSTALL_INFO[id] || {};
     const name = nameOf(id);
-    const kids = [h('h3', { class: 'acc-name', text: name })];
-    const acts = [];
-    if (info.cmd) {
-      const pre = h('pre', { class: 'acc-cmd' });
-      pre.textContent = info.cmd;
-      kids.push(pre);
-      acts.push(h('button', {
-        type: 'button', class: 'btn sm acc-btn', text: 'Komutu kopyala',
-        disabled: !!st.installing, on: { click: () => copyCmd(info.cmd, pre) },
-      }));
-    } else {
-      kids.push(h('p', { class: 'acc-note', text: 'Bu araç için uygulamada kurulum komutu tanımlı değil; resmî sayfadan kurun.' }));
-    }
-    if (C.runnableInstall(id)) {
-      if (st.installing === id) kids.push(h('p', { class: 'acc-note', role: 'status', text: 'Kurulum çalışıyor… birkaç dakika sürebilir.' }));
-      acts.push(h('button', {
-        type: 'button', class: 'btn sm acc-btn', text: 'Bu komutu çalıştır',
-        disabled: !!st.installing, on: { click: () => runInstall(id, name) },
-      }));
-    }
-    acts.push(h('button', {
-      type: 'button', class: 'btn sm acc-btn', text: 'Resmî sayfayı aç',
-      disabled: !!st.installing, on: { click: () => openOfficial(id) },
-    }));
-    kids.push(h('div', { class: 'acc-actions' }, acts));
-    return h('section', { class: 'acc-card', 'aria-label': name }, kids);
+    return h('section', { class: 'acc-card', 'aria-label': name }, [
+      h('h3', { class: 'acc-name', text: name }),
+      window.DCCliInstall ? window.DCCliInstall.controls(id) : null,
+      h('div', { class: 'acc-actions' }, [
+        h('button', { type: 'button', class: 'btn sm acc-btn', text: tr('Resmî sayfayı aç'), on: { click: () => openOfficial(id) } }),
+      ]),
+    ].filter(Boolean));
   }
 
   // Kurulu ama giriş yapılmamış: ikinci adım, Hesaplar ekranına geçer.
   function loginHint(id) {
     return h('section', { class: 'acc-card', 'aria-label': nameOf(id) }, [
       h('h3', { class: 'acc-name', text: nameOf(id) }),
-      h('p', { class: 'acc-note', text: 'Kurulu, ama giriş yapılmamış.' }),
+      h('p', { class: 'acc-note', text: tr('Kurulu, ama giriş yapılmamış.') }),
       h('div', { class: 'acc-actions' }, [
         h('button', {
-          type: 'button', class: 'btn sm acc-btn acc-primary', text: 'Hesapları aç',
-          disabled: !!st.installing, on: { click: () => refresh() },
+          type: 'button', class: 'btn sm acc-btn acc-primary', text: tr('Hesapları aç'),
+          on: { click: () => refresh() },
         }),
       ]),
     ]);
@@ -339,17 +286,17 @@
 
   function renderHelper() {
     if (!ui.modal) return;
-    ui.title.textContent = 'Kurulum ve giriş';
+    ui.title.textContent = tr('Kurulum ve giriş');
     const body = ui.body;
     clear(body);
     const plan = st.plan || { missing: [], needLogin: [] };
     if (!plan.missing.length && !plan.needLogin.length) {
-      body.appendChild(h('p', { class: 'acc-note', text: 'Eksik kurulum ya da giriş yok.' }));
+      body.appendChild(h('p', { class: 'acc-note', text: tr('Eksik kurulum ya da giriş yok.') }));
     }
     if (plan.missing.length) {
       body.appendChild(h('p', {
         class: 'acc-intro',
-        text: 'Kurulu olmayanlar: ' + plan.missing.map(nameOf).join(', ') + '. Komutu terminalde kendiniz çalıştırabilir ya da resmî sayfadan kurabilirsiniz. Uygulama kendiliğinden hiçbir komut çalıştırmaz.',
+        text: tr('Kurulu olmayanlar: ') + plan.missing.map(nameOf).join(', ') + tr('. İndir düğmesi resmî kurulum dosyasını alır; inince Kur düğmesiyle kurarsın.'),
       }));
       for (const id of plan.missing) body.appendChild(installCard(id));
     }
@@ -357,8 +304,8 @@
     ui.helperNote = h('p', { class: 'acc-note', role: 'status', text: st.helperMsg || '' });
     body.appendChild(ui.helperNote);
     body.appendChild(h('div', { class: 'acc-actions acc-foot-row' }, [
-      h('button', { type: 'button', class: 'btn sm acc-btn', text: 'Bir daha gösterme', on: { click: dismissForever } }),
-      h('button', { type: 'button', class: 'btn sm acc-btn', text: 'Sonra', on: { click: close } }),
+      h('button', { type: 'button', class: 'btn sm acc-btn', text: tr('Bir daha gösterme'), on: { click: dismissForever } }),
+      h('button', { type: 'button', class: 'btn sm acc-btn', text: tr('Sonra'), on: { click: close } }),
     ]));
   }
 
@@ -377,7 +324,7 @@
     let r;
     try { r = await A.helperDismiss(); } catch (e) { r = { ok: false }; }
     if (r && r.ok) { close(); return; }
-    setHelperMsg('Tercih kaydedilemedi; bir sonraki açılışta yine gösterilebilir.');
+    setHelperMsg(tr('Tercih kaydedilemedi; bir sonraki açılışta yine gösterilebilir.'));
   }
 
   // Açılışta bir kez: eksik CLI ya da giriş yoksa yardımcıyı gösterir. detectResult kullanılmaz:
@@ -403,9 +350,9 @@
     const anchor = document.getElementById('settingsBtn');
     if (!anchor || document.getElementById('accBtn')) return;
     const b = h('button', {
-      id: 'accBtn', class: 'btn sm', type: 'button', title: 'Hesaplar: giriş ve çıkış',
-      'aria-label': 'Hesaplar', 'aria-haspopup': 'dialog', on: { click: () => open() },
-    }, [h('span', { text: '👤 ' }), h('span', { class: 'lbl', text: 'Hesaplar' })]);
+      id: 'accBtn', class: 'btn sm', type: 'button', title: tr('Hesaplar: giriş ve çıkış'),
+      'aria-label': tr('Hesaplar'), 'aria-haspopup': 'dialog', on: { click: () => open() },
+    }, [h('span', { text: '👤 ' }), h('span', { class: 'lbl', text: tr('Hesaplar') })]);
     anchor.parentNode.insertBefore(b, anchor);
   }
 

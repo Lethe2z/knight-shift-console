@@ -15,9 +15,9 @@
   const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduced = () => !!(RM && RM.matches);
   const LS_NAME = 'dc.chat.name';        // chat-ui.js LS.name ile aynı anahtar
-  const DEFAULT_NAME = 'Şövalye';
+  const DEFAULT_NAME = tr('Şövalye');
   const FRAME_MS = 160;                  // ~6 kare/sn: pixel-art için yeterli
-  const REASON = { pose_locked: 'Bu poz henüz kilitli.', bad_pose: 'Geçersiz poz.', bad_look: 'Geçersiz görünüm.' };
+  const REASON = { pose_locked: tr('Bu poz henüz kilitli.'), bad_pose: tr('Geçersiz poz.'), bad_look: tr('Geçersiz görünüm.') };
 
   const S = { prog: null, vit: null, profile: PD.sanitizeProfile(null), loopId: 0, last: 0, msgTimer: 0 };
   const el = { poses: [] };
@@ -39,11 +39,11 @@
 
   // ---- Yapı (bir kez kurulur) ----
   function build() {
-    el.canvas = h('canvas', { class: 'profil-canvas', width: PA.W, height: PA.H, role: 'img', 'aria-label': 'Profil pozu' });
+    el.canvas = h('canvas', { class: 'profil-canvas', width: PA.W, height: PA.H, role: 'img', 'aria-label': tr('Profil pozu') });
     el.name = h('h2', { class: 'profil-name' });
     el.level = h('span', { class: 'profil-level' });
     el.xpFill = h('div', { class: 'profil-xp-fill' });
-    el.xpBar = h('div', { class: 'profil-xp', role: 'progressbar', 'aria-label': 'Seviye ilerlemesi', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, [el.xpFill]);
+    el.xpBar = h('div', { class: 'profil-xp', role: 'progressbar', 'aria-label': tr('Seviye ilerlemesi'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, [el.xpFill]);
     el.xpText = h('span', { class: 'profil-xp-text' });
     el.tokens = h('span', { class: 'profil-tokens' });
     // Oturum süreleri: toplam (her zaman) ve şimdi (yalnız çevrimiçiyken)
@@ -59,10 +59,10 @@
     ]);
 
     const quick = h('div', { class: 'profil-quick' }, [
-      ['Hesaplar', openAccounts], ['Beceriler', openSkills], ['Ayarlar', openSettings], ['Karakter', openChar], ['Vitrin', openVitrin],
+      [tr('Hesaplar'), openAccounts], [tr('Beceriler'), openSkills], [tr('Ayarlar'), openSettings], [tr('Karakter'), openChar], [tr('Vitrin'), openVitrin],
     ].map(([t, fn]) => h('button', { type: 'button', class: 'btn profil-btn', text: t, on: { click: fn } })));
 
-    const grid = h('div', { class: 'profil-grid', role: 'group', 'aria-label': 'Poz seç' });
+    const grid = h('div', { class: 'profil-grid', role: 'group', 'aria-label': tr('Poz seç') });
     for (const p of PD.POSES) {
       const cv = h('canvas', { class: 'profil-pose-canvas', width: PA.W, height: PA.H, 'aria-hidden': 'true' });
       const lock = h('span', { class: 'profil-pose-lock' });
@@ -76,16 +76,16 @@
     el.kSel = h('select', { class: 'profil-sel', id: 'profilSelK', on: { change: onLookChange } });
     el.cSel = h('select', { class: 'profil-sel', id: 'profilSelC', on: { change: onLookChange } });
     const look = h('div', { class: 'profil-look' }, [
-      h('h3', { class: 'profil-h', text: 'Görünüm (profil ve vitrin için sabit)' }),
-      h('label', { class: 'profil-lbl' }, [h('span', { text: 'Şövalye' }), el.kSel]),
-      h('label', { class: 'profil-lbl' }, [h('span', { text: 'Tavuk' }), el.cSel]),
+      h('h3', { class: 'profil-h', text: tr('Görünüm (profil ve vitrin için sabit)') }),
+      h('label', { class: 'profil-lbl' }, [h('span', { text: tr('Şövalye') }), el.kSel]),
+      h('label', { class: 'profil-lbl' }, [h('span', { text: tr('Tavuk') }), el.cSel]),
     ]);
 
     el.msg = h('p', { class: 'profil-msg', role: 'status' });
     root.appendChild(h('div', { class: 'profil-wrap' }, [
       hero,
       quick,
-      h('h3', { class: 'profil-h', text: 'Poz seç' }),
+      h('h3', { class: 'profil-h', text: tr('Poz seç') }),
       grid,
       look,
       el.msg,
@@ -112,7 +112,7 @@
     const sk = st.skin || {};
     return { k: S.profile.look.k || sk.knight || 'klasik', c: S.profile.look.c || sk.chicken || 'klasik' };
   }
-  const fmtNum = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('tr-TR') : '—');
+  const fmtNum = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString(DCI18n.locale()) : '—');
 
   function drawInto(canvas, poseId, look, t) {
     const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
@@ -127,7 +127,7 @@
     const ids = who === 'chicken' ? unlocked.chickenSkins : unlocked.knightSkins;
     const list = (window.DCSkins && window.DCSkins[who]) || [];
     const names = new Map(list.map((s) => [s.id, s.name || s.id]));
-    const out = [['', 'Seçili karakteri kullan']];
+    const out = [['', tr('Seçili karakteri kullan')]];
     for (const id of Array.isArray(ids) ? ids : []) if (typeof id === 'string') out.push([id, names.get(id) || id]);
     return out;
   }
@@ -148,12 +148,12 @@
     const info = S.prog && S.prog.info ? S.prog.info : null;
     const lv = st && Number.isFinite(st.level) ? Math.max(1, Math.floor(st.level)) : 1;
     el.name.textContent = currentName();
-    el.level.textContent = 'Seviye ' + lv;
+    el.level.textContent = tr('Seviye ') + lv;
     const pct = info && Number.isFinite(info.pct) ? Math.max(0, Math.min(1, info.pct)) : 0;
     el.xpFill.style.width = Math.round(pct * 100) + '%';
     el.xpBar.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
-    el.xpText.textContent = info && info.need ? info.into + ' / ' + info.need + ' XP (sonraki seviye)' : (info ? 'En yüksek seviye' : '');
-    el.tokens.textContent = 'Ortalama günlük token: ≈ ' + fmtNum(S.vit && S.vit.avgDailyTokens);
+    el.xpText.textContent = info && info.need ? info.into + ' / ' + info.need + tr(' XP (sonraki seviye)') : (info ? tr('En yüksek seviye') : '');
+    el.tokens.textContent = tr('Ortalama günlük token: ≈ ') + fmtNum(S.vit && S.vit.avgDailyTokens);
 
     const look = effLook();
     for (const it of el.poses) {
@@ -163,7 +163,7 @@
       it.btn.setAttribute('aria-pressed', String(sel));
       it.btn.classList.toggle('is-selected', sel);
       it.btn.classList.toggle('is-locked', !open);
-      it.lock.textContent = open ? '' : '🔒 Seviye ' + it.level;
+      it.lock.textContent = open ? '' : tr('🔒 Seviye ') + it.level;
       drawInto(it.cv, it.id, look, 0);
     }
     fillSel(el.kSel, 'knight', S.profile.look.k);
@@ -174,19 +174,19 @@
   // ---- Eylemler ----
   async function choose(id) {
     const vg = DC().vitrin;
-    if (!vg || typeof vg.setProfile !== 'function') return say('Vitrin kullanılamıyor.', true);
+    if (!vg || typeof vg.setProfile !== 'function') return say(tr('Vitrin kullanılamıyor.'), true);
     const r = await vg.setProfile(id, S.profile.look.k, S.profile.look.c);
-    if (!r || r.ok !== true) return say(REASON[r && r.reason] || 'Poz seçilemedi.', true);
-    say('Poz değişti.');
+    if (!r || r.ok !== true) return say(REASON[r && r.reason] || tr('Poz seçilemedi.'), true);
+    say(tr('Poz değişti.'));
   }
   async function onLookChange() {
     const vg = DC().vitrin;
-    if (!vg || typeof vg.setProfile !== 'function') return say('Vitrin kullanılamıyor.', true);
+    if (!vg || typeof vg.setProfile !== 'function') return say(tr('Vitrin kullanılamıyor.'), true);
     const k = el.kSel.value || null;
     const c = el.cSel.value || null;
     const r = await vg.setProfile(S.profile.pose, k, c);
-    if (!r || r.ok !== true) return say(REASON[r && r.reason] || 'Görünüm kaydedilemedi.', true);
-    say('Görünüm kaydedildi.');
+    if (!r || r.ok !== true) return say(REASON[r && r.reason] || tr('Görünüm kaydedilemedi.'), true);
+    say(tr('Görünüm kaydedildi.'));
   }
   function openAccounts() { if (window.DCAccountsUI && typeof window.DCAccountsUI.open === 'function') window.DCAccountsUI.open(); }
   function openSkills() { if (window.DCSessionTabs && window.DCSessionTabs.openSkills) window.DCSessionTabs.openSkills('left'); }
@@ -202,10 +202,10 @@
   }
   function renderSess() {
     const s = S.sess;
-    el.sessTot.textContent = s ? 'Toplam: ' + fmtSess(s.totalMs) : '';
+    el.sessTot.textContent = s ? tr('Toplam: ') + fmtSess(s.totalMs) : '';
     const on = !!(s && s.online);
     el.sessNow.hidden = !on;
-    el.sessNow.textContent = on ? 'Şimdi: ' + fmtSess(s.currentMs) : '';
+    el.sessNow.textContent = on ? tr('Şimdi: ') + fmtSess(s.currentMs) : '';
   }
   function applySess(s) {
     if (!s || typeof s !== 'object') return;

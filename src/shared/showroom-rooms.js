@@ -24,7 +24,7 @@
 
   const GEOM = Object.freeze({ W: 256, H: 144, HZ: 92, SK: 88, SHELF_Y: 83, VASE_SHELF_Y: 58 });
   const IDS = Object.freeze(['somine', 'hippi', 'ortacag', 'saray']);
-  const NAMES = Object.freeze({ somine: 'Şömineli oda', hippi: 'Hippi odası', ortacag: 'Ortaçağ odası', saray: 'Saray odası' });
+  const NAMES = Object.freeze({ somine: tr('Şömineli oda'), hippi: tr('Hippi odası'), ortacag: tr('Ortaçağ odası'), saray: tr('Saray odası') });
   // Animasyonlu bölgeler (kutular). Yalnız bu kutular içindeki çizimler t ile değişir.
   const ANIM = Object.freeze({
     somine: Object.freeze([{ x: 212, y: 50, w: 40, h: 42 }]),

@@ -52,13 +52,13 @@
     const s = sanitize(state);
     const name = clean(o && o.name, LIMITS.name);
     const text = cleanText(o && o.text);
-    if (!name) return { state: s, error: 'Kural adı boş olamaz.' };
-    if (!text) return { state: s, error: 'Kural metni boş olamaz.' };
-    if (s.rules.length >= LIMITS.rules) return { state: s, error: 'En çok ' + LIMITS.rules + ' kayıtlı kural olabilir.' };
+    if (!name) return { state: s, error: tr('Kural adı boş olamaz.') };
+    if (!text) return { state: s, error: tr('Kural metni boş olamaz.') };
+    if (s.rules.length >= LIMITS.rules) return { state: s, error: tr('En çok ') + LIMITS.rules + tr(' kayıtlı kural olabilir.') };
     const group = cleanGroup(o && o.group);
     let groups = s.groups;
     if (group && !groups.includes(group)) {
-      if (groups.length >= LIMITS.groups) return { state: s, error: 'En çok ' + LIMITS.groups + ' grup olabilir.' };
+      if (groups.length >= LIMITS.groups) return { state: s, error: tr('En çok ') + LIMITS.groups + tr(' grup olabilir.') };
       groups = groups.concat([group]);
     }
     const id = nextId(s);
@@ -68,16 +68,16 @@
   function updateRule(state, id, patch) {
     const s = sanitize(state);
     const cur = s.rules.find((r) => r.id === id);
-    if (!cur) return { state: s, error: 'Kural bulunamadı.' };
+    if (!cur) return { state: s, error: tr('Kural bulunamadı.') };
     const p = patch || {};
     const name = 'name' in p ? clean(p.name, LIMITS.name) : cur.name;
     const text = 'text' in p ? cleanText(p.text) : cur.text;
-    if (!name) return { state: s, error: 'Kural adı boş olamaz.' };
-    if (!text) return { state: s, error: 'Kural metni boş olamaz.' };
+    if (!name) return { state: s, error: tr('Kural adı boş olamaz.') };
+    if (!text) return { state: s, error: tr('Kural metni boş olamaz.') };
     const group = 'group' in p ? cleanGroup(p.group) : cur.group;
     let groups = s.groups;
     if (group && !groups.includes(group)) {
-      if (groups.length >= LIMITS.groups) return { state: s, error: 'En çok ' + LIMITS.groups + ' grup olabilir.' };
+      if (groups.length >= LIMITS.groups) return { state: s, error: tr('En çok ') + LIMITS.groups + tr(' grup olabilir.') };
       groups = groups.concat([group]);
     }
     const auto = 'auto' in p ? p.auto !== false : cur.auto;
@@ -90,17 +90,17 @@
   function addGroup(state, name) {
     const s = sanitize(state);
     const n = cleanGroup(name);
-    if (!n) return { state: s, error: 'Grup adı boş olamaz.' };
-    if (s.groups.includes(n)) return { state: s, error: 'Bu grup zaten var.' };
-    if (s.groups.length >= LIMITS.groups) return { state: s, error: 'En çok ' + LIMITS.groups + ' grup olabilir.' };
+    if (!n) return { state: s, error: tr('Grup adı boş olamaz.') };
+    if (s.groups.includes(n)) return { state: s, error: tr('Bu grup zaten var.') };
+    if (s.groups.length >= LIMITS.groups) return { state: s, error: tr('En çok ') + LIMITS.groups + tr(' grup olabilir.') };
     return { state: { v: VERSION, groups: s.groups.concat([n]), rules: s.rules } };
   }
   function renameGroup(state, oldName, newName) {
     const s = sanitize(state);
     const n = cleanGroup(newName);
-    if (!s.groups.includes(oldName)) return { state: s, error: 'Grup bulunamadı.' };
-    if (!n) return { state: s, error: 'Grup adı boş olamaz.' };
-    if (n !== oldName && s.groups.includes(n)) return { state: s, error: 'Bu ada sahip bir grup var.' };
+    if (!s.groups.includes(oldName)) return { state: s, error: tr('Grup bulunamadı.') };
+    if (!n) return { state: s, error: tr('Grup adı boş olamaz.') };
+    if (n !== oldName && s.groups.includes(n)) return { state: s, error: tr('Bu ada sahip bir grup var.') };
     return { state: { v: VERSION, groups: s.groups.map((x) => (x === oldName ? n : x)), rules: s.rules.map((r) => (r.group === oldName ? Object.assign({}, r, { group: n }) : r)) } };
   }
   // Grup silinince kurallar silinmez, grupsuz kalır.

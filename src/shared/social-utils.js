@@ -8,10 +8,10 @@
   // Aciliyet ve yazı rengi (gece paketi B). Eski kayıtlarda alanlar yoktur: varsayılanlarla kayıpsız yüklenir.
   const URGENCY = Object.freeze(['low', 'normal', 'high', 'urgent']);
   const URGENCY_INFO = Object.freeze({
-    low: { icon: '▽', label: 'Düşük' }, normal: { icon: '◇', label: 'Normal' }, high: { icon: '▲', label: 'Yüksek' }, urgent: { icon: '🔥', label: 'Acil' },
+    low: { icon: '▽', label: tr('Düşük') }, normal: { icon: '◇', label: 'Normal' }, high: { icon: '▲', label: tr('Yüksek') }, urgent: { icon: '🔥', label: tr('Acil') },
   });
   const COLORS = Object.freeze({ kirmizi: '#ff6b6b', turuncu: '#ffa94d', sari: '#ffd43b', yesil: '#69db7c', mavi: '#4dabf7', mor: '#b197fc', pembe: '#f783ac' });
-  const COLOR_NAMES = Object.freeze({ kirmizi: 'Kırmızı', turuncu: 'Turuncu', sari: 'Sarı', yesil: 'Yeşil', mavi: 'Mavi', mor: 'Mor', pembe: 'Pembe' });
+  const COLOR_NAMES = Object.freeze({ kirmizi: tr('Kırmızı'), turuncu: tr('Turuncu'), sari: tr('Sarı'), yesil: tr('Yeşil'), mavi: tr('Mavi'), mor: tr('Mor'), pembe: tr('Pembe') });
   const ID_RE = /^[a-z0-9_-]{1,24}$/;
   const VID_RE = /^[A-Za-z0-9_-]{11}$/;
   const OWNER_RE = /^[A-Za-z0-9-]{1,39}$/;
@@ -121,9 +121,9 @@
   function addTrack(state, raw, title, YT) {
     const s = sanitizeSocial(state);
     const ref = YT && YT.parseYouTube ? YT.parseYouTube(raw) : null;
-    if (!ref || !ref.vid) return { state: s, error: 'Geçerli bir YouTube video bağlantısı yazın.' };
-    if (s.tracks.some((t) => t.id === ref.vid)) return { state: s, error: 'Bu parça zaten favorilerde.' };
-    if (s.tracks.length >= LIMITS.tracks) return { state: s, error: 'En çok ' + LIMITS.tracks + ' favori müzik eklenebilir.' };
+    if (!ref || !ref.vid) return { state: s, error: tr('Geçerli bir YouTube video bağlantısı yazın.') };
+    if (s.tracks.some((t) => t.id === ref.vid)) return { state: s, error: tr('Bu parça zaten favorilerde.') };
+    if (s.tracks.length >= LIMITS.tracks) return { state: s, error: tr('En çok ') + LIMITS.tracks + tr(' favori müzik eklenebilir.') };
     return { state: Object.assign({}, s, { tracks: s.tracks.concat([{ id: ref.vid, title: cleanText(title, LIMITS.title) }]) }) };
   }
   function removeTrack(state, id) {
@@ -135,12 +135,12 @@
   function addProject(state, name, desc, repoText) {
     const s = sanitizeSocial(state);
     const n = cleanText(name, LIMITS.name);
-    if (!n) return { state: s, error: 'Proje adı boş olamaz.' };
-    if (s.projects.length >= LIMITS.projects) return { state: s, error: 'En çok ' + LIMITS.projects + ' proje eklenebilir.' };
+    if (!n) return { state: s, error: tr('Proje adı boş olamaz.') };
+    if (s.projects.length >= LIMITS.projects) return { state: s, error: tr('En çok ') + LIMITS.projects + tr(' proje eklenebilir.') };
     let repo = null;
     if (typeof repoText === 'string' && repoText.trim()) {
       repo = parseRepo(repoText);
-      if (!repo) return { state: s, error: 'Depo "sahip/ad" ya da https://github.com/sahip/ad biçiminde olmalı.' };
+      if (!repo) return { state: s, error: tr('Depo "sahip/ad" ya da https://github.com/sahip/ad biçiminde olmalı.') };
     }
     const id = newId('p', s.projects.map((p) => p.id));
     return { state: Object.assign({}, s, { projects: s.projects.concat([{ id, name: n, desc: cleanText(desc, LIMITS.desc), repo, pinned: false, todos: [] }]) }), id };
@@ -154,9 +154,9 @@
     const s = sanitizeSocial(state);
     const p = s.projects.find((x) => x.id === pid);
     const t = cleanText(text, LIMITS.todo);
-    if (!p) return { state: s, error: 'Proje bulunamadı.' };
-    if (!t) return { state: s, error: 'Görev metni boş olamaz.' };
-    if (p.todos.length >= LIMITS.todos) return { state: s, error: 'Bir projede en çok ' + LIMITS.todos + ' görev olabilir.' };
+    if (!p) return { state: s, error: tr('Proje bulunamadı.') };
+    if (!t) return { state: s, error: tr('Görev metni boş olamaz.') };
+    if (p.todos.length >= LIMITS.todos) return { state: s, error: tr('Bir projede en çok ') + LIMITS.todos + tr(' görev olabilir.') };
     const id = newId('t', p.todos.map((x) => x.id));
     return { state: mapProject(s, pid, (q) => Object.assign({}, q, { todos: q.todos.concat([{ id, text: t, state: 'open', by: '', ts: Number.isFinite(now) ? now : 0, urgency: 'normal', pinned: false, color: '', subs: [] }]) })) };
   }
@@ -171,43 +171,43 @@
   function claimDone(state, pid, tid, by, now) {
     const s = sanitizeSocial(state);
     const { p, t } = findTodo(s, pid, tid);
-    if (!t || t.state !== 'open') return { state: s, error: 'Yalnız açık görev bitirildi diye işaretlenebilir.' };
-    const who = cleanText(by, LIMITS.by) || 'Sen';
-    const next = pushInbox(setTodo(s, pid, tid, { state: 'doneClaimed', by: who, ts: now }), 'doneClaimed', who + ' bitirdi: "' + t.text + '" (' + p.name + ') — merge isteği', now);
+    if (!t || t.state !== 'open') return { state: s, error: tr('Yalnız açık görev bitirildi diye işaretlenebilir.') };
+    const who = cleanText(by, LIMITS.by) || tr('Sen');
+    const next = pushInbox(setTodo(s, pid, tid, { state: 'doneClaimed', by: who, ts: now }), 'doneClaimed', who + tr(' bitirdi: "') + t.text + '" (' + p.name + tr(') — merge isteği'), now);
     return { state: next };
   }
   // Mergele YALNIZ sahibin açık komutudur: explicit === true olmadan hiçbir şey olmaz; toplu/otomatik yol yok.
   function mergeTodo(state, pid, tid, explicit, now) {
     const s = sanitizeSocial(state);
     const { p, t } = findTodo(s, pid, tid);
-    if (explicit !== true) return { state: s, error: 'Mergele yalnızca sahibin açık komutuyla yapılır.' };
-    if (!t || t.state !== 'doneClaimed') return { state: s, error: 'Yalnız "bitirdim" denmiş görev birleştirilebilir.' };
-    return { state: pushInbox(setTodo(s, pid, tid, { state: 'merged', ts: now }), 'merged', 'Birleştirildi: "' + t.text + '" (' + p.name + ')', now) };
+    if (explicit !== true) return { state: s, error: tr('Mergele yalnızca sahibin açık komutuyla yapılır.') };
+    if (!t || t.state !== 'doneClaimed') return { state: s, error: tr('Yalnız "bitirdim" denmiş görev birleştirilebilir.') };
+    return { state: pushInbox(setTodo(s, pid, tid, { state: 'merged', ts: now }), 'merged', tr('Birleştirildi: "') + t.text + '" (' + p.name + ')', now) };
   }
   function rejectTodo(state, pid, tid, now) {
     const s = sanitizeSocial(state);
     const { p, t } = findTodo(s, pid, tid);
-    if (!t || t.state !== 'doneClaimed') return { state: s, error: 'Yalnız "bitirdim" denmiş görev reddedilebilir.' };
-    return { state: pushInbox(setTodo(s, pid, tid, { state: 'open', by: '' }), 'rejected', 'Geri çevrildi: "' + t.text + '" (' + p.name + ')', now) };
+    if (!t || t.state !== 'doneClaimed') return { state: s, error: tr('Yalnız "bitirdim" denmiş görev reddedilebilir.') };
+    return { state: pushInbox(setTodo(s, pid, tid, { state: 'open', by: '' }), 'rejected', tr('Geri çevrildi: "') + t.text + '" (' + p.name + ')', now) };
   }
   // ---- Aciliyet, sabitleme, yazı rengi, alt görevler ----
   const patchTodo = (state, pid, tid, fn) => {
     const s = sanitizeSocial(state);
     const { t } = findTodo(s, pid, tid);
-    if (!t) return { state: s, error: 'Görev bulunamadı.' };
+    if (!t) return { state: s, error: tr('Görev bulunamadı.') };
     return { state: setTodo(s, pid, tid, fn(t)) };
   };
-  const setUrgency = (state, pid, tid, u) => (URGENCY.includes(u) ? patchTodo(state, pid, tid, () => ({ urgency: u })) : { state: sanitizeSocial(state), error: 'Geçersiz aciliyet.' });
+  const setUrgency = (state, pid, tid, u) => (URGENCY.includes(u) ? patchTodo(state, pid, tid, () => ({ urgency: u })) : { state: sanitizeSocial(state), error: tr('Geçersiz aciliyet.') });
   // Döngü: normal -> yüksek -> acil -> düşük -> normal
   const cycleUrgency = (state, pid, tid) => patchTodo(state, pid, tid, (t) => ({ urgency: { normal: 'high', high: 'urgent', urgent: 'low', low: 'normal' }[t.urgency] || 'normal' }));
   const toggleTodoPin = (state, pid, tid) => patchTodo(state, pid, tid, (t) => ({ pinned: !t.pinned }));
-  const setTodoColor = (state, pid, tid, key) => (key === '' || Object.prototype.hasOwnProperty.call(COLORS, key) ? patchTodo(state, pid, tid, () => ({ color: key })) : { state: sanitizeSocial(state), error: 'Geçersiz renk.' });
+  const setTodoColor = (state, pid, tid, key) => (key === '' || Object.prototype.hasOwnProperty.call(COLORS, key) ? patchTodo(state, pid, tid, () => ({ color: key })) : { state: sanitizeSocial(state), error: tr('Geçersiz renk.') });
   function addSub(state, pid, tid, text) {
     const x = cleanText(text, LIMITS.todo);
-    if (!x) return { state: sanitizeSocial(state), error: 'Alt görev metni boş olamaz.' };
+    if (!x) return { state: sanitizeSocial(state), error: tr('Alt görev metni boş olamaz.') };
     const s0 = sanitizeSocial(state);
     const { t } = findTodo(s0, pid, tid);
-    if (t && t.subs.length >= LIMITS.subs) return { state: s0, error: 'Bir görevde en çok ' + LIMITS.subs + ' alt görev olabilir.' };
+    if (t && t.subs.length >= LIMITS.subs) return { state: s0, error: tr('Bir görevde en çok ') + LIMITS.subs + tr(' alt görev olabilir.') };
     return patchTodo(state, pid, tid, (q) => ({ subs: q.subs.concat([{ id: newId('s', q.subs.map((y) => y.id)), text: x, done: false }]) }));
   }
   const toggleSub = (state, pid, tid, sid) => patchTodo(state, pid, tid, (q) => ({ subs: q.subs.map((y) => (y.id === sid ? Object.assign({}, y, { done: !y.done }) : y)) }));

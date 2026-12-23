@@ -169,3 +169,9 @@
 :root:is([data-theme="ortadunya"], [data-theme="miami"], [data-theme="ghetto"], [data-theme="despot"]) .dw-nav[data-px]::before { width: 22px; height: 22px; }
 :root:is([data-theme="ortadunya"], [data-theme="miami"], [data-theme="ghetto"], [data-theme="despot"]) .dw-ctl[data-px]::before { width: 11px; height: 11px; }
 :root:is([data-theme="ortadunya"], [data-theme="miami"], [data-theme="ghetto"], [data-theme="despot"]) .an-side [data-px]::before { width: 11px; height: 11px; }
+
+/* CLI indirme/kurma denetimi (cli-install-ui.js) */
+.ci-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.ci-text:empty { display: none; }
+.ci-text { overflow-wrap: anywhere; }
+.ci-box progress { flex: 1 1 120px; min-width: 80px; height: 8px; accent-color: var(--accent); }

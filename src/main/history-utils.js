@@ -1,4 +1,5 @@
 'use strict';
+const { tr } = require('../shared/i18n');
 // Oturum geçmişi: saf kayıt işlemleri (oluşturma, ayrıştırma, özet, süzme, budama). main.js ve history-store.js (node) kullanır;
 // testler node'da çalışır. Hiçbir fonksiyon girdiyi değiştirmez; geçersiz girdide null / [] / boş sonuç döner.
 (function (g) {
@@ -11,7 +12,7 @@
   // Yeni kayıtlar panel = yuva ('left'|'right'); eski kayıtlarda panel = sağlayıcı ('claude'|'gemini') olabilir.
   const LEGACY_PANELS = ['claude', 'gemini'];
   const PANELS = [...PV.SLOTS, ...LEGACY_PANELS];
-  const TRUNC_NOTE = '\n…(kırpıldı)';
+  const TRUNC_NOTE = tr('\n…(kırpıldı)');
   const MAX_TOOLS = 50;
   const MAX_TOOL_NAME = 60;
   const MAX_TOOL_INPUT = 160;

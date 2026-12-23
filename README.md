@@ -403,11 +403,13 @@ npm install
 npm start
 ```
 
-Tests: `node --test`. To build the small version yourself: `python shell/build.py <new folder>` (needs the .NET SDK).
+Tests: `npm test`. To build the small version yourself: `python shell/build.py <new folder>` (needs the .NET SDK).
 
 ## Good to know
 
-- **The interface is in Turkish.** The gallery above shows what is where, and the icons do most of the talking.
+- **English by default, Turkish built in.** Switch in Settings > Language. The pictures above show the Turkish interface.
+- **Updates:** when a newer release is out, an Update button appears at the top. It checks the download's SHA-256 before installing.
+- **Missing an agent CLI?** Press Download, follow it in the notifications, then press Install. Files come only from the makers' own addresses.
 - This is a hobby project and an early release. The small build is newer than the Electron one; its main flows were tested with stand-in agents, not with every real CLI.
 - In the small build, a web page hides for a moment while a menu is open on top of it.
 - Codex works in a workspace-write sandbox: it can only write to the folder you pick.

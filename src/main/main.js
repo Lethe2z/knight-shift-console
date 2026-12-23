@@ -1,5 +1,8 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, session, Menu, net, Notification, shell } = require('electron');
+const { loadLanguage, saveLanguage } = require('./language');
+loadLanguage(app.getPath('userData')); // aşağıdaki modüller yüklenirken metinlerini seçer
+const { tr } = require('../shared/i18n');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -32,16 +35,18 @@ const BU = require('../shared/brain-utils');
 const { createChatManager } = require('./chat/chat-manager');
 const AUTH = require('../shared/auth-utils');
 const { createAuth, makeSpawnRunner } = require('./auth-main');
+const { createUpdater, findInstallDir } = require('./updater');
+const { createCliInstaller, installPaths } = require('./cli-installer');
 
 const CLAUDE_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const CLAUDE_MODELS = ['sonnet', 'opus', 'haiku'];
 // Oturum kimliği '-' ile başlayamaz (bayrak sanılmasın).
 const SAFE_SESSION = /^[A-Za-z0-9][A-Za-z0-9-]{7,63}$/;
-const AGY_FALLBACK = path.join(os.homedir(), 'AppData', 'Local', 'agy', 'bin', 'agy.exe');
+const CLI_PATHS = installPaths(app.getPath('userData')); // PATH'te görünmeyen kurulumlar için bilinen yerler
 // GPT (Codex) sandbox'ı: tek sabit. Renderer'dan başka sandbox/onay değeri KABUL EDİLMEZ (Claude paneliyle aynı temkin).
 // 'workspace-write': yalnızca seçilen çalışma klasörüne yazar, ağ kapalı. Bu yüzden GPT için klasör seçimi zorunlu.
 const GPT_SANDBOX = 'workspace-write';
-const GPT_AUTH_TEXT = "Codex'e giriş yapılmamış. Terminalde `codex login` çalıştır.";
+const GPT_AUTH_TEXT = tr("Codex'e giriş yapılmamış. Terminalde `codex login` çalıştır.");
 const SLOTS = PV.SLOTS; // yuvalar: 'left' | 'right' (sağlayıcılar yuvalardan bağımsız)
 const MAX_MESSAGE = 200000; // karakter
 const STALL_MS = 10 * 60 * 1000; // çıktı yokken uyarı eşiği (süreç ÖLDÜRÜLMEZ)
@@ -103,6 +108,18 @@ function handleSecure(channel, fn, fallback) {
   });
 }
 
+// ---- Dil ve güncelleme ----
+handleSecure('app:setLanguage', (event, language) => saveLanguage(app.getPath('userData'), language), false);
+const updater = createUpdater({
+  fetch: (...a) => net.fetch(...a),
+  currentVersion: app.getVersion(),
+  installDir: findInstallDir(),
+  openExternal: (url) => shell.openExternal(url),
+  quit: () => app.quit(),
+});
+handleSecure('update:check', () => updater.check().catch(() => null), null);
+handleSecure('update:install', () => updater.install(), { ok: false });
+
 // ---- CLI tespiti ----
 function findCli(name) {
   return new Promise((resolve) => {
@@ -118,11 +135,10 @@ function findCli(name) {
 }
 
 async function detectClis() {
-  cliPaths.claude = await findCli('claude');
-  // Gemini sağlayıcısı Antigravity CLI (agy) kullanır.
-  cliPaths.gemini = (await findCli('agy')) || (fs.existsSync(AGY_FALLBACK) ? AGY_FALLBACK : null);
-  // GPT sağlayıcısı OpenAI Codex CLI kullanır.
-  cliPaths.gpt = await findCli('codex');
+  const find = async (id, command) => (await findCli(command)) || (fs.existsSync(CLI_PATHS[id]) ? CLI_PATHS[id] : null);
+  cliPaths.claude = await find('claude', 'claude');
+  cliPaths.gemini = await find('gemini', 'agy'); // Antigravity CLI
+  cliPaths.gpt = await find('gpt', 'codex'); // OpenAI Codex CLI
   return { ...cliPaths };
 }
 
@@ -142,7 +158,7 @@ function spawnCli(bin, args, cwd) {
   const opts = { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] };
   if (/\.(cmd|bat)$/i.test(bin)) {
     // npm .cmd sarmalayıcıları cmd.exe üzerinden. Yol güvenli karakter içermeli.
-    if (/[%"&|<>^]/.test(bin)) throw new Error('CLI yolu cmd.exe için güvensiz karakter içeriyor (% " & | < > ^)');
+    if (/[%"&|<>^]/.test(bin)) throw new Error(tr('CLI yolu cmd.exe için güvensiz karakter içeriyor (% " & | < > ^)'));
     // Argümanlar sabit bayraklar ve doğrulanmış değerler; prompt stdin'den gider (kabuk enjeksiyonu yok).
     const cmdline = `"${bin}" ${args.map(quoteArg).join(' ')}`;
     return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${cmdline}"`], {
@@ -182,17 +198,17 @@ function buildArgs(provider, opts, message, resumeId, cwd, plan, perm) {
 // Çalışma klasörü: boş -> kullanıcı klasörü; geçersiz -> hata (sessizce home'a düşmez).
 function resolveCwd(raw) {
   if (raw == null || raw === '') return { cwd: os.homedir() };
-  if (typeof raw !== 'string') return { error: 'Çalışma klasörü geçersiz.' };
+  if (typeof raw !== 'string') return { error: tr('Çalışma klasörü geçersiz.') };
   const p = raw.trim();
   if (!p) return { cwd: os.homedir() };
-  if (p.startsWith('\\\\') || p.startsWith('//')) return { error: 'UNC (ağ) yolları desteklenmiyor: ' + p };
+  if (p.startsWith('\\\\') || p.startsWith('//')) return { error: tr('UNC (ağ) yolları desteklenmiyor: ') + p };
   let st;
   try {
     st = fs.statSync(p);
   } catch (e) {
-    return { error: 'Çalışma klasörü bulunamadı: ' + p + ' (📁 ile yeniden seç)' };
+    return { error: tr('Çalışma klasörü bulunamadı: ') + p + tr(' (📁 ile yeniden seç)') };
   }
-  if (!st.isDirectory()) return { error: 'Çalışma klasörü bir klasör değil: ' + p };
+  if (!st.isDirectory()) return { error: tr('Çalışma klasörü bir klasör değil: ') + p };
   return { cwd: p };
 }
 
@@ -204,7 +220,7 @@ function stderrDetail(tail) {
 function killTree(pid) {
   return new Promise((resolve) => {
     execFile('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, (err) => {
-      if (err) resolve({ ok: false, error: 'Süreç durdurulamadı: ' + String(err.message).split(/\r?\n/)[0] });
+      if (err) resolve({ ok: false, error: tr('Süreç durdurulamadı: ') + String(err.message).split(/\r?\n/)[0] });
       else resolve({ ok: true });
     });
   });
@@ -223,15 +239,15 @@ const fail = (error) => ({ ok: false, error });
 async function startCli(opts) {
   const o = opts && typeof opts === 'object' ? opts : {};
   const slot = o.panel; // 'panel' alanı yuva kimliğidir ('left' | 'right')
-  if (!PV.isSlot(slot)) return fail('Geçersiz yuva');
+  if (!PV.isSlot(slot)) return fail(tr('Geçersiz yuva'));
   const provider = o.provider;
-  if (!PV.isProvider(provider)) return fail('Geçersiz sağlayıcı');
+  if (!PV.isProvider(provider)) return fail(tr('Geçersiz sağlayıcı'));
   const sid = typeof o.sid === 'string' && SM.okSid(o.sid) ? o.sid : '';
   const st = stateFor(slot, sid);
-  if (st.proc || st.starting) return fail('Bu oturum zaten çalışıyor');
+  if (st.proc || st.starting) return fail(tr('Bu oturum zaten çalışıyor'));
   const message = typeof o.message === 'string' ? o.message : '';
-  if (!message.trim()) return fail('Boş mesaj');
-  if (message.length > MAX_MESSAGE) return fail(`Mesaj çok uzun (en fazla ${MAX_MESSAGE} karakter)`);
+  if (!message.trim()) return fail(tr('Boş mesaj'));
+  if (message.length > MAX_MESSAGE) return fail(tr`Mesaj çok uzun (en fazla ${MAX_MESSAGE} karakter)`);
   const choice = PV.normalizeChoice(provider, o.model, o.effort);
   if (choice.error) return fail(choice.error);
   const cleanOpts = { ...o, model: choice.model, effort: choice.effort };
@@ -241,14 +257,14 @@ async function startCli(opts) {
     await ensureDetect(false);
     const bin = cliPaths[provider];
     const cliName = PV.getProvider(provider).cli;
-    if (!bin) return fail(`${cliName} bulunamadı (PATH'te yok)`);
+    if (!bin) return fail(tr`${cliName} bulunamadı (PATH'te yok)`);
 
     const r = resolveCwd(o.cwd);
     if (r.error) return fail(r.error);
     const cwd = r.cwd;
     // GPT yazabildiği için kullanıcı klasörünün tamamına açılmasın: açıkça klasör seçilmeli.
     if (provider === 'gpt' && GPT_SANDBOX !== 'read-only' && path.resolve(cwd).toLowerCase() === path.resolve(os.homedir()).toLowerCase()) {
-      return fail('GPT dosya yazabildiği için önce "Çalışma klasörü" seç (kullanıcı klasörü kabul edilmez).');
+      return fail(tr('GPT dosya yazabildiği için önce "Çalışma klasörü" seç (kullanıcı klasörü kabul edilmez).'));
     }
     // Program yeniden açıldıysa ajan tarafındaki konuşma kimliği diskten gelir: kalınan yerden sürer.
     if (!st.session && !st.linkRead && sessionLive) st.session = sessionLive.sessionOf(slot, sid);
@@ -315,7 +331,7 @@ async function startCli(opts) {
       if (ev.type === 'exit' || ev.type === 'stall') maybeNotify(slot, provider, ev, st);
     };
     const lb = StreamParser.createLineBuffer({
-      onOverflow: () => emit({ type: 'raw', text: '(çıktı satırı 5 MB sınırını aştı; tampon boşaltıldı)' }),
+      onOverflow: () => emit({ type: 'raw', text: tr('(çıktı satırı 5 MB sınırını aştı; tampon boşaltıldı)') }),
     });
     const agy = provider === 'gemini' ? AgyParser.createAgyParser() : null;
     const codex = provider === 'gpt' ? CodexParser.createCodexParser() : null;
@@ -384,7 +400,7 @@ async function startCli(opts) {
       if (resumeId && !stopped && (code !== 0 || hist.hadError) && !hist.hasText && SL.isLost(stderrTail + '\n' + (hist.errText || ''))) {
         st.session = null;
         if (sessionMain) sessionMain.lostConvo(slot, sid);
-        detail = 'Ajan eski konuşmayı bulamadı. Mesajı yeniden gönder: kısa bir özetle yeni konuşma açılır.';
+        detail = tr('Ajan eski konuşmayı bulamadı. Mesajı yeniden gönder: kısa bir özetle yeni konuşma açılır.');
       }
       emit(detail ? { type: 'exit', code, stopped, detail } : { type: 'exit', code, stopped });
       quota.touch(provider);
@@ -397,7 +413,7 @@ async function startCli(opts) {
           if (sessionLive) {
             sessionLive.setSession(slot, sid, null);
             if (act === 'new') sessionLive.clearLog(slot, sid);
-            sessionLive.divider(slot, sid, act === 'new' ? '— uzun sohbet: yeni sohbet başladı, kısa özet taşınacak —' : '— bağlam otomatik temizlendi (kısa özet bir sonraki mesaja eklenecek) —');
+            sessionLive.divider(slot, sid, act === 'new' ? tr('— uzun sohbet: yeni sohbet başladı, kısa özet taşınacak —') : tr('— bağlam otomatik temizlendi (kısa özet bir sonraki mesaja eklenecek) —'));
           }
         }
       }
@@ -471,7 +487,7 @@ handleSecure('cli:status', () => ({
   right: busy('right'),
 }), () => ({ left: false, right: false }));
 
-handleSecure('cli:send', (_e, opts) => startCli(opts), () => fail('Yetkisiz istek'));
+handleSecure('cli:send', (_e, opts) => startCli(opts), () => fail(tr('Yetkisiz istek')));
 
 // ---- Hesaplar (giriş/çıkış) ----
 // Renderer komut vermez: yalnızca sağlayıcı kimliği gelir; komut auth-utils whitelist'inden seçilir.
@@ -482,7 +498,7 @@ const authHelperFile = () => path.join(app.getPath('userData'), 'auth-helper.jso
 // .cmd/.bat npm sarmalayıcıları cmd.exe üzerinden (spawnCli ile aynı kural); diğerleri doğrudan.
 function authSpawn(bin, args, opts) {
   if (/\.(cmd|bat)$/i.test(bin)) {
-    if (/[%"&|<>^]/.test(bin)) throw new Error('CLI yolu güvensiz');
+    if (/[%"&|<>^]/.test(bin)) throw new Error(tr('CLI yolu güvensiz'));
     const cmdline = `"${bin}" ${args.map(quoteArg).join(' ')}`;
     return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${cmdline}"`], { ...opts, windowsVerbatimArguments: true });
   }
@@ -490,7 +506,6 @@ function authSpawn(bin, args, opts) {
 }
 const authRunner = makeSpawnRunner(authSpawn);
 async function authBinPath(bin) {
-  if (bin === 'npm') return findCli('npm'); // yalnızca kurulum (whitelist: gpt)
   const id = Object.prototype.hasOwnProperty.call(AUTH_BIN_PROVIDER, bin) ? AUTH_BIN_PROVIDER[bin] : null;
   return id ? cliPaths[id] : null;
 }
@@ -537,13 +552,18 @@ handleSecure('auth:logout', async (_e, id, confirmed) => {
   return authApi.logout(String(id || ''), { confirmed: true });
 }, () => ({ ok: false, error: 'yetkisiz' }));
 
-handleSecure('auth:installRun', async (_e, id) => {
-  if (AUTH_FAKE) return { ok: true, fake: true };
-  await ensureDetect(false);
-  const r = await authApi.installRun(String(id || ''));
-  if (r.ok) await ensureDetect(true); // kurulumdan sonra CLI yolunu yeniden tara
-  return r;
-}, () => ({ ok: false, error: 'yetkisiz' }));
+// ---- Eksik CLI'yı indirme ve kurma (cli-installer.js) ----
+const cliInstaller = createCliInstaller({
+  fetch: (...a) => net.fetch(...a),
+  send: (states) => sendToWin('cliInstall:changed', states),
+  onInstalled: () => ensureDetect(true),
+  dir: path.join(app.getPath('userData'), 'cli-downloads'),
+  targets: CLI_PATHS,
+});
+handleSecure('cliInstall:states', () => cliInstaller.states(), () => ({}));
+handleSecure('cliInstall:download', (_e, id) => cliInstaller.download(id));
+handleSecure('cliInstall:install', (_e, id) => cliInstaller.install(id));
+handleSecure('cliInstall:dismiss', (_e, id) => cliInstaller.dismiss(id));
 
 handleSecure('auth:openOfficial', async (_e, id) => {
   try {
@@ -568,15 +588,15 @@ handleSecure('auth:helperDismiss', () => {
 }, () => ({ ok: false, error: 'yetkisiz' }));
 
 handleSecure('cli:stop', async (_e, slot, sid) => {
-  if (!PV.isSlot(slot)) return fail('Geçersiz yuva');
+  if (!PV.isSlot(slot)) return fail(tr('Geçersiz yuva'));
   const st = stateFor(slot, SM.okSid(sid) ? sid : '');
   const c = st.proc;
-  if (!c || !c.pid) return { ok: false, error: 'Çalışan süreç yok' };
+  if (!c || !c.pid) return { ok: false, error: tr('Çalışan süreç yok') };
   st.stopRequested = true;
   const r = await killTree(c.pid);
   if (!r.ok) st.stopRequested = false;
   return r;
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 // ayrac: sağlayıcı değişti gibi durumlarda ekran kalır, yalnız konuşma bağı kopar ve araya bu yazı girer.
 handleSecure('cli:clear', (_e, slot, sid, ayrac) => {
@@ -600,12 +620,12 @@ const sameDir = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLo
 
 // Beyin klasörü: var olan gerçek klasör; kullanıcı klasörü, sürücü kökü ve UNC kabul edilmez.
 function resolveBeyinDir(raw) {
-  if (typeof raw !== 'string' || !raw.trim()) return { error: 'Önce bir çalışma klasörü seç.' };
+  if (typeof raw !== 'string' || !raw.trim()) return { error: tr('Önce bir çalışma klasörü seç.') };
   const r = resolveCwd(raw);
   if (r.error) return { error: r.error };
   const p = path.resolve(r.cwd);
-  if (sameDir(p, os.homedir())) return { error: 'Kullanıcı klasörün kendisi seçilemez; bir proje klasörü seç.' };
-  if (path.parse(p).root.toLowerCase() === p.toLowerCase()) return { error: 'Sürücü kökü seçilemez; bir proje klasörü seç.' };
+  if (sameDir(p, os.homedir())) return { error: tr('Kullanıcı klasörün kendisi seçilemez; bir proje klasörü seç.') };
+  if (path.parse(p).root.toLowerCase() === p.toLowerCase()) return { error: tr('Sürücü kökü seçilemez; bir proje klasörü seç.') };
   return { dir: p };
 }
 
@@ -635,7 +655,7 @@ function computeBeyinPlan(dir) {
   }
   // Okunamayan ya da çok büyük dosyaya hiç dokunulmaz: 'conflict' olarak işaretlenir (yazılmaz).
   return BU.planSetup(files, ['claude', 'gpt', 'gemini']).map((x) => (bad.has(x.path)
-    ? { path: x.path, action: 'conflict', content: '', preview: '', note: 'Dosya okunamadı ya da çok büyük; dokunulmaz.' } : x));
+    ? { path: x.path, action: 'conflict', content: '', preview: '', note: tr('Dosya okunamadı ya da çok büyük; dokunulmaz.') } : x));
 }
 
 function isInside(dir, rel) {
@@ -656,7 +676,7 @@ handleSecure('beyin:setConfig', (_e, c) => {
   }
   beyinCfg = { enabled: o.enabled === true && !!dir, mode: BU.parseMode(o.mode), dir };
   return { ok: true, config: { ...beyinCfg } };
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 handleSecure('beyin:plan', (_e, dirRaw) => {
   const r = resolveBeyinDir(dirRaw);
@@ -664,15 +684,15 @@ handleSecure('beyin:plan', (_e, dirRaw) => {
   try {
     return { ok: true, dir: r.dir, plan: computeBeyinPlan(r.dir).map((x) => ({ path: x.path, action: x.action, preview: x.preview, note: x.note })) };
   } catch (err) {
-    console.error('[beyin] plan hatası:', err && err.message);
-    return fail('Plan çıkarılamadı');
+    console.error(tr('[beyin] plan hatası:'), err && err.message);
+    return fail(tr('Plan çıkarılamadı'));
   }
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 handleSecure('beyin:apply', (_e, dirRaw, paths) => {
   const r = resolveBeyinDir(dirRaw);
   if (r.error) return fail(r.error);
-  if (!Array.isArray(paths) || !paths.length) return fail('Onaylanan dosya yok.');
+  if (!Array.isArray(paths) || !paths.length) return fail(tr('Onaylanan dosya yok.'));
   try {
     const approved = new Set(paths.filter((p) => typeof p === 'string'));
     const written = [];
@@ -688,10 +708,10 @@ handleSecure('beyin:apply', (_e, dirRaw, paths) => {
     }
     return { ok: true, written };
   } catch (err) {
-    console.error('[beyin] yazma hatası:', err && err.message);
-    return fail('Dosyalar yazılamadı: ' + String(err && err.code ? err.code : 'hata'));
+    console.error(tr('[beyin] yazma hatası:'), err && err.message);
+    return fail(tr('Dosyalar yazılamadı: ') + String(err && err.code ? err.code : 'hata'));
   }
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 // Not dosyalarını okuyup mod bütçesine göre özet üretir; hata olursa isteğe dokunulmaz.
 function withBeyinDigest(message, cwd, isFirstMessage, slot) {
@@ -708,7 +728,7 @@ function withBeyinDigest(message, cwd, isFirstMessage, slot) {
     const notes = { core: rd('Core.md'), kurallar: rd('Kurallar.md'), last: rd('Last-Session.md'), threads: rd('Threads.md'), journal: rd('Journal.md') };
     return BU.injectPrompt(message, BU.buildDigest({ notes, mode: cfg.mode, message }));
   } catch (err) {
-    console.error('[beyin] özet hatası:', err && err.message);
+    console.error(tr('[beyin] özet hatası:'), err && err.message);
     return message;
   }
 }
@@ -751,7 +771,7 @@ handleSecure('session:save', (_e, st) => (sessionMain ? sessionMain.setState(st)
 handleSecure('session:usage', (_e, slot, sid) => (sessionMain && PV.isSlot(slot) && SM.okSid(sid) ? sessionMain.usage(slot, sid) : { tokens: 0, turns: 0 }), () => ({ tokens: 0, turns: 0 }));
 
 // ---- Ortak beceri (skill) deposu ----
-const skFail = () => ({ ok: false, error: 'Kullanılamıyor' });
+const skFail = () => ({ ok: false, error: tr('Kullanılamıyor') });
 // Sosyal profil (yerel): favori müzik, projeler, bildirim kutusu. Ağ yok; doğrulama burada.
 const socialFile = () => path.join(app.getPath('userData'), 'social.json');
 handleSecure('social:get', () => SOC.sanitizeSocial(JS.readJson(socialFile(), null)), () => SOC.emptyState());
@@ -761,12 +781,12 @@ handleSecure('social:save', (_e, st) => {
     JS.writeJsonAtomic(socialFile(), clean);
     return { ok: true, state: clean };
   } catch (err) {
-    console.error('[social] yazma hatası:', err && err.message);
+    console.error(tr('[social] yazma hatası:'), err && err.message);
     return { ok: false };
   }
 }, () => ({ ok: false }));
 // Git sekmesi: giriş GitHub CLI ile kullanıcının kendi terminalinde; token uygulamaya hiç girmez. Yazan işlemler izinsiz çalışmaz.
-const gitFail = () => ({ ok: false, error: 'Kullanılamıyor' });
+const gitFail = () => ({ ok: false, error: tr('Kullanılamıyor') });
 const gitStr = (v) => (typeof v === 'string' ? v : '');
 handleSecure('git:status', () => (gitMain ? gitMain.status() : null), () => null);
 handleSecure('git:login', () => (gitMain ? gitMain.login() : gitFail()), gitFail);
@@ -780,7 +800,7 @@ handleSecure('git:write', (_e, kind, p, gid) => (gitMain ? gitMain.doWrite(gitSt
 handleSecure('git:setConsole', (_e, on) => (gitMain ? gitMain.setConsole(on === true) : gitFail()), gitFail);
 handleSecure('git:openConsole', (_e, d) => (gitMain ? gitMain.openConsole(gitStr(d)) : gitFail()), gitFail);
 handleSecure('git:pickFolder', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Klasör seç', properties: ['openDirectory', 'createDirectory'] });
+  const r = await dialog.showOpenDialog(win, { title: tr('Klasör seç'), properties: ['openDirectory', 'createDirectory'] });
   if (r.canceled || !r.filePaths.length) return { ok: false };
   return { ok: true, dir: r.filePaths[0] };
 }, gitFail);
@@ -790,7 +810,7 @@ handleSecure('skill:pick', async (_e, kind) => {
   if (!skillMain) return skFail();
   const folder = kind === 'folder';
   const r = await dialog.showOpenDialog(win, {
-    title: folder ? 'Beceri klasörü seç' : 'Beceri dosyalarını seç',
+    title: folder ? tr('Beceri klasörü seç') : tr('Beceri dosyalarını seç'),
     properties: folder ? ['openDirectory'] : ['openFile', 'multiSelections'],
   });
   if (r.canceled || !r.filePaths.length) return { ok: true, canceled: true };
@@ -881,7 +901,7 @@ function getLobi() {
   }
   return lobiMain;
 }
-const lobiFail = () => ({ ok: false, error: 'Yetkisiz istek' });
+const lobiFail = () => ({ ok: false, error: tr('Yetkisiz istek') });
 handleSecure('lobi:get', () => {
   const r = getLobi().get();
   // Arayüz sözleşmesi: state = { status, error }.
@@ -935,8 +955,8 @@ function getAtariData() {
   }
   return atariData;
 }
-const atariFail = () => ({ ok: false, error: 'Yetkisiz istek' });
-const atariNotReady = () => ({ ok: false, error: 'Atari hazır değil' });
+const atariFail = () => ({ ok: false, error: tr('Yetkisiz istek') });
+const atariNotReady = () => ({ ok: false, error: tr('Atari hazır değil') });
 const isIntIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const withAtariData = (fn) => {
   const d = getAtariData();
@@ -956,19 +976,19 @@ handleAtari('atari:close', ['atari'], () => getAtari().close(), atariFail);
 handleAtari('atari:data:get', ['main', 'atari'], () => withAtariData((d) => d.get()), atariFail);
 handleAtari('atari:data:setConsent', ['main', 'atari'], (_e, on) => withAtariData((d) => d.setConsent(on === true)), atariFail);
 handleAtari('atari:data:setName', ['main', 'atari'], (_e, s) => (
-  typeof s === 'string' && s.length <= 20 ? withAtariData((d) => d.setName(s)) : { ok: false, error: 'Geçersiz ad' }
+  typeof s === 'string' && s.length <= 20 ? withAtariData((d) => d.setName(s)) : { ok: false, error: tr('Geçersiz ad') }
 ), atariFail);
 handleAtari('atari:data:recordLocal', ['atari'], (_e, n) => (
-  isIntIn(n, 0, 10000000) ? withAtariData((d) => d.recordLocal(n)) : { ok: false, error: 'Geçersiz skor' }
+  isIntIn(n, 0, 10000000) ? withAtariData((d) => d.recordLocal(n)) : { ok: false, error: tr('Geçersiz skor') }
 ), atariFail);
 handleAtari('atari:data:submit', ['atari'], (_e, o) => {
   const x = o && typeof o === 'object' ? o : {};
-  if (!isIntIn(x.score, 0, 10000000) || !isIntIn(x.dur, 0, 86400)) return { ok: false, error: 'Geçersiz skor' };
+  if (!isIntIn(x.score, 0, 10000000) || !isIntIn(x.dur, 0, 86400)) return { ok: false, error: tr('Geçersiz skor') };
   return withAtariData((d) => d.submit({ score: x.score, dur: x.dur }));
 }, atariFail);
 handleAtari('atari:data:list', ['atari'], () => withAtariData((d) => d.list()), atariFail);
 
-const chatFail = () => fail('Yetkisiz istek');
+const chatFail = () => fail(tr('Yetkisiz istek'));
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 handleSecure('chat:state', async () => {
   const r = await getChat().state();
@@ -988,11 +1008,11 @@ handleSecure('chat:mute', (_e, name, on) => getChat().mute(str(name, 40), on ===
 handleSecure('chat:tunnelInfo', () => getChat().tunnelInfo(), chatFail);
 handleSecure('chat:tunnelPick', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'cloudflared programını seç',
+    title: tr('cloudflared programını seç'),
     properties: ['openFile'],
     filters: [{ name: 'cloudflared', extensions: ['exe'] }],
   });
-  if (r.canceled || !r.filePaths[0]) return { ok: false, error: 'Seçim iptal edildi' };
+  if (r.canceled || !r.filePaths[0]) return { ok: false, error: tr('Seçim iptal edildi') };
   return getChat().tunnelSetPath(r.filePaths[0]);
 }, chatFail);
 handleSecure('chat:tunnelStart', (_e, o) => getChat().tunnelStart({ confirmUntrusted: !!o && o.confirmUntrusted === true }), chatFail);
@@ -1056,7 +1076,7 @@ handleSecure('notify:getConfig', () => ({ enabled: notifyCfg.enabled, sound: not
 
 // Uygulama içi ajan bildirimleri: arayüz dosyaya yalnız bildirim kimliği + sıra numarasıyla ulaşır.
 const anFail = () => ({ ok: false });
-const anCall = (fn) => async (_e, ...a) => { try { return agentNotes ? await fn(...a) : anFail(); } catch (err) { console.error('[bildirim]', err && err.message); return { ok: false, error: 'İşlem yapılamadı.' }; } };
+const anCall = (fn) => async (_e, ...a) => { try { return agentNotes ? await fn(...a) : anFail(); } catch (err) { console.error('[bildirim]', err && err.message); return { ok: false, error: tr('İşlem yapılamadı.') }; } };
 handleSecure('notes:list', () => (agentNotes ? agentNotes.list() : []), () => []);
 handleSecure('notes:read', anCall((id, on) => agentNotes.setRead(id, on === true)), anFail);
 handleSecure('notes:pin', anCall((id, on) => agentNotes.setPinned(id, on === true)), anFail);
@@ -1080,7 +1100,7 @@ function recordTurn(raw) {
     const rec = HU.makeRecord(raw, new Date(), crypto.randomBytes(4).toString('hex'));
     if (rec) HS.appendRecord(historyDir(), rec);
   } catch (err) {
-    console.error('[history] kayıt yazılamadı:', err && err.message);
+    console.error(tr('[history] kayıt yazılamadı:'), err && err.message);
   }
 }
 
@@ -1103,7 +1123,7 @@ function lobiMayConnect() {
   const p = getChatStore().prefsGet();
   return p.decided === true && p.presence === 'friends';
 }
-const chatStoreFail = () => ({ ok: false, error: 'Yetkisiz istek' });
+const chatStoreFail = () => ({ ok: false, error: tr('Yetkisiz istek') });
 const chatStorePrefs = () => getChatStore().prefsGet();
 const pickPrefs = (p) => {
   const o = p && typeof p === 'object' ? p : {};
@@ -1162,9 +1182,9 @@ function setNowPlaying(np) {
 }
 handleSecure('chat:setNowPlaying', (_e, o) => {
   if (o === null || o === undefined) return setNowPlaying(null);
-  if (typeof o !== 'object') return fail('Geçersiz parça');
+  if (typeof o !== 'object') return fail(tr('Geçersiz parça'));
   const name = str(o.name, 100);
-  if (!name) return fail('Geçersiz parça');
+  if (!name) return fail(tr('Geçersiz parça'));
   const np = { name };
   if (typeof o.id === 'string') np.id = str(o.id, 40);
   if (typeof o.list === 'string') np.list = str(o.list, 60);
@@ -1200,8 +1220,8 @@ function saveProfiles(store) {
     JS.writeJsonAtomic(profilesFile(), store);
     return { ok: true, profiles: store.profiles };
   } catch (err) {
-    console.error('[profiles] yazma hatası:', err && err.message);
-    return fail('Profil kaydedilemedi');
+    console.error(tr('[profiles] yazma hatası:'), err && err.message);
+    return fail(tr('Profil kaydedilemedi'));
   }
 }
 
@@ -1211,17 +1231,17 @@ handleSecure('profiles:list', () => loadProfiles().profiles, () => []);
 handleSecure('profiles:save', (_e, data) => {
   const r = PU.addProfile(loadProfiles(), data, crypto.randomUUID());
   return r.error ? fail(r.error) : saveProfiles(r);
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 handleSecure('profiles:rename', (_e, id, name) => {
   const r = PU.renameProfile(loadProfiles(), id, name);
   return r.error ? fail(r.error) : saveProfiles(r);
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 handleSecure('profiles:delete', (_e, id) => {
   const r = PU.deleteProfile(loadProfiles(), id);
   return r.error ? fail(r.error) : saveProfiles(r);
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 // ---- İstem şablonları ----
 // Dosya yolu yalnızca bu süreçte kalır. Dosya hiç yoksa varsayılanlar yazılır (bir kez); kullanıcı hepsini silerse
@@ -1234,7 +1254,7 @@ function loadTemplates() {
     try {
       JS.writeJsonAtomic(file, seed);
     } catch (err) {
-      console.error('[templates] ilk yazma hatası:', err && err.message);
+      console.error(tr('[templates] ilk yazma hatası:'), err && err.message);
     }
     return seed;
   }
@@ -1247,25 +1267,25 @@ function saveTemplates(store) {
     JS.writeJsonAtomic(templatesFile(), store);
     return { ok: true, templates: store.templates };
   } catch (err) {
-    console.error('[templates] yazma hatası:', err && err.message);
-    return fail('Şablon kaydedilemedi');
+    console.error(tr('[templates] yazma hatası:'), err && err.message);
+    return fail(tr('Şablon kaydedilemedi'));
   }
 }
 
-handleSecure('templates:list', () => ({ ok: true, templates: loadTemplates().templates }), () => fail('Yetkisiz istek'));
+handleSecure('templates:list', () => ({ ok: true, templates: loadTemplates().templates }), () => fail(tr('Yetkisiz istek')));
 
 // Kimliği yalnızca main üretir (id yoksa); renderer'dan gelen veri sanitize edilir.
 handleSecure('templates:save', (_e, data) => {
   const r = TU.upsertTemplate(loadTemplates(), data, crypto.randomUUID());
   return r.error ? fail(r.error) : saveTemplates(r);
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 handleSecure('templates:delete', (_e, id) => {
   const r = TU.deleteTemplate(loadTemplates(), id);
   return r.error ? fail(r.error) : saveTemplates(r);
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
-handleSecure('templates:reset', () => saveTemplates(TU.defaultStore()), () => fail('Yetkisiz istek'));
+handleSecure('templates:reset', () => saveTemplates(TU.defaultStore()), () => fail(tr('Yetkisiz istek')));
 
 // ---- Oturum geçmişi (IPC) ----
 // Girdiler doğrulanır; hatada sabit boş sonuç döner (yol ya da hata ayrıntısı renderer'a gitmez).
@@ -1274,10 +1294,10 @@ const isDateStr = (v) => v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{
 const HISTORY_PROVIDER_FILTER = ['', ...PV.PROVIDER_IDS];
 
 handleSecure('history:setEnabled', (_e, on) => {
-  if (typeof on !== 'boolean') return fail('Geçersiz değer');
+  if (typeof on !== 'boolean') return fail(tr('Geçersiz değer'));
   historyEnabled = on;
   return { ok: true };
-}, () => fail('Yetkisiz istek'));
+}, () => fail(tr('Yetkisiz istek')));
 
 // Süzme sağlayıcıya göre (claude/gemini/gpt). Eski çağrılarda 'panel' alanı da kabul edilir.
 handleSecure('history:search', (_e, q) => {
@@ -1288,7 +1308,7 @@ handleSecure('history:search', (_e, q) => {
   try {
     return HS.search(historyDir(), { q: o.q, provider, from: o.from, to: o.to });
   } catch (err) {
-    console.error('[history] arama hatası:', err && err.message);
+    console.error(tr('[history] arama hatası:'), err && err.message);
     return emptyHistory();
   }
 }, emptyHistory);
@@ -1297,7 +1317,7 @@ handleSecure('history:get', (_e, id) => {
   try {
     return HS.getRecord(historyDir(), id);
   } catch (err) {
-    console.error('[history] okuma hatası:', err && err.message);
+    console.error(tr('[history] okuma hatası:'), err && err.message);
     return null;
   }
 }, () => null);
@@ -1306,7 +1326,7 @@ handleSecure('history:delete', (_e, id) => {
   try {
     return { ok: HS.deleteRecord(historyDir(), id) === true };
   } catch (err) {
-    console.error('[history] silme hatası:', err && err.message);
+    console.error(tr('[history] silme hatası:'), err && err.message);
     return { ok: false };
   }
 }, () => ({ ok: false }));
@@ -1316,7 +1336,7 @@ handleSecure('history:clear', () => {
     HS.clearAll(historyDir());
     return { ok: true };
   } catch (err) {
-    console.error('[history] temizleme hatası:', err && err.message);
+    console.error(tr('[history] temizleme hatası:'), err && err.message);
     return { ok: false };
   }
 }, () => ({ ok: false }));
@@ -1326,7 +1346,7 @@ handleSecure('history:stats', () => {
     const st = HS.stats(historyDir());
     return { count: st.count, bytes: st.bytes, enabled: historyEnabled };
   } catch (err) {
-    console.error('[history] istatistik hatası:', err && err.message);
+    console.error(tr('[history] istatistik hatası:'), err && err.message);
     return { count: 0, bytes: 0, enabled: historyEnabled };
   }
 }, () => ({ count: 0, bytes: 0, enabled: false }));
@@ -1339,9 +1359,9 @@ handleSecure('dialog:pickFolder', async () => {
 
 handleSecure('music:pick', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'Müzik seç',
+    title: tr('Müzik seç'),
     properties: ['openFile', 'multiSelections'],
-    filters: [{ name: 'Ses', extensions: ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'webm'] }],
+    filters: [{ name: tr('Ses'), extensions: ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'webm'] }],
   });
   if (r.canceled) return [];
   return r.filePaths.map((p) => ({ name: path.basename(p), src: pathToFileURL(p).href }));
@@ -1510,7 +1530,7 @@ function setupBrowserSession() {
 // Geliştirme ölçümü için sahte yanıt metni: başlık, kalın/kod, kod blokları, liste; sınır noktalarında biter.
 // exit=false ise sonda açık bir ``` bloğu bırakılır (yarım kod kutusu durumu).
 function buildFakeText(total, exit) {
-  const sec = (i) => `## Bölüm ${i}\n\nBu paragraf **kalın** ve \`kod ${i}\` içerir, <b>ham</b> & işaret.\nİkinci satır devam eder.\n\n` +
+  const sec = (i) => tr`## Bölüm ${i}\n\nBu paragraf **kalın** ve \`kod ${i}\` içerir, <b>ham</b> & işaret.\nİkinci satır devam eder.\n\n` +
     '```js\n' + `const v${i} = [${i}, 2, 3];\nconsole.log(v${i});\n` + '```\n\n- madde bir\n- madde iki\n\n';
   let s = '';
   for (let i = 1; s.length < total; i++) s += sec(i);
@@ -1539,7 +1559,7 @@ function setupShotHarness() {
   const w = sizeMatch ? Number(sizeMatch[1]) : 1500;
   const h = sizeMatch ? Number(sizeMatch[2]) : 900;
   const shotName = path.basename(process.env.DC_SHOT_NAME || 'shot');
-  if (!/^[A-Za-z0-9._-]+$/.test(shotName)) throw new Error('DC_SHOT_NAME geçersiz karakter içeriyor');
+  if (!/^[A-Za-z0-9._-]+$/.test(shotName)) throw new Error(tr('DC_SHOT_NAME geçersiz karakter içeriyor'));
   const tab = ['console', 'music', 'browser', 'vitrin', 'profil'].includes(process.env.DC_SHOT_TAB) ? process.env.DC_SHOT_TAB : '';
   const theme = process.env.DC_THEME || '';
   // Çoklu kare: DC_SHOT_FRAMES (varsayılan 1 = tek kare, eski davranış), kareler arası DC_SHOT_INTERVAL ms (varsayılan 100).
@@ -1572,7 +1592,7 @@ function setupShotHarness() {
             fs.writeFileSync(path.join(dir, shotName + '-' + String(i).padStart(3, '0') + '.png'), img.toPNG());
             if (i < frames - 1) await new Promise((r) => setTimeout(r, interval));
           }
-          console.log('[shot] kare:', frames, 'süre(ms):', Date.now() - t0);
+          console.log('[shot] kare:', frames, tr('süre(ms):'), Date.now() - t0);
         } else {
           const img = await win.webContents.capturePage();
           fs.writeFileSync(path.join(dir, shotName + '.png'), img.toPNG());
@@ -1652,7 +1672,7 @@ app.whenReady().then(() => {
     try {
       setupShotHarness();
     } catch (err) {
-      console.error('[shot] kurulum hatası:', err && err.message);
+      console.error(tr('[shot] kurulum hatası:'), err && err.message);
       app.quit();
     }
   }

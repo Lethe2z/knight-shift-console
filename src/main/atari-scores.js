@@ -5,6 +5,7 @@
 // Bunlardan biri yoksa fetch HIC cagrilmaz. Ozel anahtar disari cikmaz; imza chat-identity.sign ile atilir.
 // Hicbir metot throw etmez: her sonuc {ok, ...} doner.
 
+const { tr } = require('../shared/i18n');
 const crypto = require('crypto');
 const path = require('path');
 const { readJson, writeJsonAtomic } = require('./json-store');
@@ -115,7 +116,7 @@ function parseList(b) {
 // opts: {dir, store, identityLoader, getLobiUrl, getPresence, fetchImpl, now, rng, timeoutMs}
 function createAtariData(opts = {}) {
   const dir = opts.dir;
-  if (typeof dir !== 'string' || dir.length === 0) throw new TypeError('Atari veri klasoru gerekli');
+  if (typeof dir !== 'string' || dir.length === 0) throw new TypeError(tr('Atari veri klasoru gerekli'));
   const store = opts.store || { read: readJson, write: writeJsonAtomic };
   const file = path.join(dir, FILE);
   const identityLoader = typeof opts.identityLoader === 'function'
@@ -260,7 +261,7 @@ function createAtariData(opts = {}) {
   }
 
   function localList() {
-    const items = state.best > 0 ? [{ rank: 1, name: 'Sen', fp8: '', score: state.best, ts: null }] : [];
+    const items = state.best > 0 ? [{ rank: 1, name: tr('Sen'), fp8: '', score: state.best, ts: null }] : [];
     return {
       ok: true,
       source: 'local',

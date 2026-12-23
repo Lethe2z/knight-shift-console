@@ -9,6 +9,15 @@ const subscribe = (channel, map) => (cb) => {
 };
 
 contextBridge.exposeInMainWorld('dc', {
+  setLanguage: (language) => ipcRenderer.invoke('app:setLanguage', String(language)),
+  cliInstall: {
+    states: () => ipcRenderer.invoke('cliInstall:states'),
+    download: (id) => ipcRenderer.invoke('cliInstall:download', String(id)),
+    install: (id) => ipcRenderer.invoke('cliInstall:install', String(id)),
+    dismiss: (id) => ipcRenderer.invoke('cliInstall:dismiss', String(id)),
+    onChanged: subscribe('cliInstall:changed'),
+  },
+  update: { check: () => ipcRenderer.invoke('update:check'), install: () => ipcRenderer.invoke('update:install') },
   detectCli: (force) => ipcRenderer.invoke('cli:detect', force === true),
   cliStatus: () => ipcRenderer.invoke('cli:status'),
   // Gönderme: yalnızca bilinen alanlar geçer (panel = yuva 'left'|'right', provider = 'claude'|'gemini'|'gpt').
@@ -289,7 +298,6 @@ contextBridge.exposeInMainWorld('dc', {
     status: () => ipcRenderer.invoke('auth:status'),
     login: (id) => ipcRenderer.invoke('auth:login', typeof id === 'string' ? id : ''),
     logout: (id, confirmed) => ipcRenderer.invoke('auth:logout', typeof id === 'string' ? id : '', confirmed === true),
-    installRun: (id) => ipcRenderer.invoke('auth:installRun', typeof id === 'string' ? id : ''),
     openOfficial: (id) => ipcRenderer.invoke('auth:openOfficial', typeof id === 'string' ? id : ''),
     helperGet: () => ipcRenderer.invoke('auth:helperGet'),
     helperDismiss: () => ipcRenderer.invoke('auth:helperDismiss'),

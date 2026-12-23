@@ -99,7 +99,7 @@
   }
   function mountEmpty(p) {
     disposeBig(p);
-    p.el.msgs.innerHTML = '<div class="empty"><div class="slot-big"></div><p>Bir şey yaz…</p></div>';
+    p.el.msgs.innerHTML = tr('<div class="empty"><div class="slot-big"></div><p>Bir şey yaz…</p></div>');
     p.el.panel.classList.remove('has-msgs');
     p.big = makeEmptyScene(p.el.msgs.querySelector('.slot-big'), p.id);
   }
@@ -176,7 +176,7 @@
     const label = provLabel(prov);
     const ch = validChoice(prov, store.get(slot + '.model', ''), store.get(slot + '.effort', ''));
     host.dataset.provider = prov;
-    host.innerHTML = `
+    host.innerHTML = tr`
       <div class="panel-head">
         <div class="title-row">
           <span class="dot"></span>
@@ -309,7 +309,7 @@
       try {
         cliPaths = await window.dc.detectCli(true);
       } catch (err) {
-        pushSeg(p, { kind: 'err', text: 'Tarama hatası: ' + (err && err.message) });
+        pushSeg(p, { kind: 'err', text: tr('Tarama hatası: ') + (err && err.message) });
       }
       Object.values(panels).forEach(renderStatus);
     });
@@ -319,7 +319,7 @@
         const res = await window.dc.cliStop(p.id, p.sid);
         if (res && !res.ok && res.error) pushSeg(p, { kind: 'err', text: res.error });
       } catch (err) {
-        pushSeg(p, { kind: 'err', text: 'Durdurma hatası: ' + (err && err.message) });
+        pushSeg(p, { kind: 'err', text: tr('Durdurma hatası: ') + (err && err.message) });
       }
     });
 
@@ -372,7 +372,7 @@
     if (!PV.isProvider(prov) || prov === p.provider) { p.el.provSel.value = p.provider; return; }
     if (p.busy) {
       p.el.provSel.value = p.provider;
-      panelToast(p, 'Yuva çalışıyor; bitince sağlayıcıyı değiştir.');
+      panelToast(p, tr('Yuva çalışıyor; bitince sağlayıcıyı değiştir.'));
       return;
     }
     const hadMsgs = !!p.el.msgs.querySelector('.msg');
@@ -386,7 +386,7 @@
     store.set(p.id + '.model', '');
     store.set(p.id + '.effort', '');
     syncPanelLabels(p);
-    const provNote = hadMsgs ? `— sağlayıcı değişti: ${p.label} —` : '';
+    const provNote = hadMsgs ? tr`— sağlayıcı değişti: ${p.label} —` : '';
     if (hadMsgs) {
       const d = document.createElement('div');
       d.className = 'prov-divider';
@@ -401,8 +401,8 @@
 
   // Sağlayıcıya bağlı metinler: başlık kutusu, erişilebilirlik etiketleri.
   function syncPanelLabels(p) {
-    p.el.msgs.setAttribute('aria-label', `${p.label} yanıtları`);
-    p.el.input.setAttribute('aria-label', `${p.label} mesajı`);
+    p.el.msgs.setAttribute('aria-label', tr`${p.label} yanıtları`);
+    p.el.input.setAttribute('aria-label', tr`${p.label} mesajı`);
     p.el.provSel.title = slotName(p);
   }
 
@@ -410,7 +410,7 @@
   function renderProvSel(p) {
     const html = PROVIDER_IDS.map((id) => {
       const missing = !cliPaths[id];
-      return `<option value="${id}"${id === p.provider ? ' selected' : ''}${missing ? ' class="missing"' : ''}>${esc(provLabel(id))}${missing ? ' · kurulu değil' : ''}</option>`;
+      return `<option value="${id}"${id === p.provider ? ' selected' : ''}${missing ? ' class="missing"' : ''}>${esc(provLabel(id))}${missing ? tr(' · kurulu değil') : ''}</option>`;
     }).join('');
     const sel = p.el.provSel;
     if (sel.dataset.key === html) return;
@@ -420,11 +420,11 @@
 
   // ---- Çapraz panel aktarımı ----
   const INPUT_MAX = 200000; // main.js MAX_MESSAGE ile aynı
-  const XFER_MODES = [['review', 'İncele'], ['critique', 'Eleştir'], ['continue', 'Devam ettir'], ['raw', 'Olduğu gibi gönder']];
+  const XFER_MODES = [['review', tr('İncele')], ['critique', tr('Eleştir')], ['continue', tr('Devam ettir')], ['raw', tr('Olduğu gibi gönder')]];
   const XFER_PREFIX = {
-    review: (src) => `Aşağıdaki ${src} yanıtını incele; hataları ve eksikleri belirt:\n\n`,
-    critique: (src) => `Aşağıdaki ${src} yanıtını eleştir; neyi farklı yapardın?\n\n`,
-    continue: (src) => `Aşağıdaki ${src} yanıtından devam et ve işi ilerlet:\n\n`,
+    review: (src) => tr`Aşağıdaki ${src} yanıtını incele; hataları ve eksikleri belirt:\n\n`,
+    critique: (src) => tr`Aşağıdaki ${src} yanıtını eleştir; neyi farklı yapardın?\n\n`,
+    continue: (src) => tr`Aşağıdaki ${src} yanıtından devam et ve işi ilerlet:\n\n`,
     raw: () => '',
   };
   const replyText = new WeakMap(); // yanıt balonu (.msg.assistant) -> yalnızca metin segmentlerinin birleşimi
@@ -459,7 +459,7 @@
   function transferTo(src, mode, payload) {
     const dst = otherPanel(src);
     if (dst.busy) {
-      panelToast(dst, `${slotName(dst)} şu an çalışıyor; bitince tekrar dene.`);
+      panelToast(dst, tr`${slotName(dst)} şu an çalışıyor; bitince tekrar dene.`);
       return;
     }
     placeInInput(dst, XFER_PREFIX[mode](src.label) + payload);
@@ -479,7 +479,7 @@
     dst.el.input.value = next;
     dst.el.input.focus();
     dst.el.input.setSelectionRange(next.length, next.length);
-    if (truncated) panelToast(dst, `Metin ${INPUT_MAX} karaktere kırpıldı.`);
+    if (truncated) panelToast(dst, tr`Metin ${INPUT_MAX} karaktere kırpıldı.`);
     return truncated;
   }
 
@@ -538,8 +538,8 @@
     closeXferMenu(false);
     const m = ensureXferMenu();
     const dst = otherPanel(src);
-    m.setAttribute('aria-label', `${slotName(dst)} yuvasına aktar`);
-    m.querySelector('.xfer-head').textContent = `Hedef: ${slotName(dst)}`;
+    m.setAttribute('aria-label', tr`${slotName(dst)} yuvasına aktar`);
+    m.querySelector('.xfer-head').textContent = tr`Hedef: ${slotName(dst)}`;
     xferOpen = { anchor, src, payload };
     m.hidden = false;
     placeXferMenu();
@@ -566,7 +566,7 @@
     if (!v) return;
     // Gemini model adı harf/rakamla başlamalı ve yalnızca [A-Za-z0-9._-] içermeli.
     if (p.provider !== 'gemini' || !PV.isValidModel('gemini', v)) {
-      p.el.customErr.textContent = 'Geçersiz model adı: harf/rakamla başlamalı; yalnızca harf, rakam, . _ - kullanılabilir.';
+      p.el.customErr.textContent = tr('Geçersiz model adı: harf/rakamla başlamalı; yalnızca harf, rakam, . _ - kullanılabilir.');
       p.el.customErr.hidden = false;
       p.el.customInput.setAttribute('aria-invalid', 'true');
       p.el.customInput.focus();
@@ -590,7 +590,7 @@
     } else {
       p.el.models.innerHTML = info.models.map(([v, l]) => {
         const on = v === '__custom__' ? isCustom : v === p.model;
-        const label = v === '__custom__' && isCustom ? 'Özel: ' + p.model : l;
+        const label = v === '__custom__' && isCustom ? tr('Özel: ') + p.model : l;
         return `<button data-v="${esc(v)}" class="${on ? 'on' : ''}" title="${esc(label)}">${esc(label)}</button>`;
       }).join('');
     }
@@ -609,7 +609,7 @@
   }
 
   function renderCwd(p) {
-    p.el.cwdPath.textContent = p.cwd || '(varsayılan: kullanıcı klasörü)';
+    p.el.cwdPath.textContent = p.cwd || tr('(varsayılan: kullanıcı klasörü)');
     p.el.cwdPath.title = p.cwd || '';
   }
 
@@ -618,7 +618,7 @@
     const info = PV.getProvider(p.provider);
     const found = !!cliPaths[p.provider];
     p.el.dot.className = 'dot ' + (p.busy ? 'busy' : found ? 'idle' : 'off');
-    p.el.status.textContent = p.busy ? 'çalışıyor' : found ? 'boşta' : 'kurulu değil';
+    p.el.status.textContent = p.busy ? tr('çalışıyor') : found ? tr('boşta') : tr('kurulu değil');
     p.el.send.disabled = !found || p.busy;
     p.el.stop.disabled = !p.busy;
     p.el.clear.disabled = p.busy;
@@ -628,7 +628,8 @@
       p.el.warn.hidden = true;
     } else {
       p.el.warn.hidden = false;
-      p.el.warn.innerHTML = `${esc(info.label)} CLI bulunamadı (${esc(info.cli)}): PATH'te olduğundan emin ol. <button class="btn sm recheck">Yeniden tara</button>`;
+      p.el.warn.innerHTML = tr`${esc(info.label)} CLI bulunamadı (${esc(info.cli)}): PATH'te olduğundan emin ol. <button class="btn sm recheck">Yeniden tara</button>`;
+      if (window.DCCliInstall) p.el.warn.append(window.DCCliInstall.controls(p.provider));
     }
   }
 
@@ -642,7 +643,7 @@
     clearEmpty(p);
     const d = document.createElement('div');
     d.className = 'msg user';
-    d.innerHTML = `<div class="who">Sen</div><div class="body">${md(text)}</div>`;
+    d.innerHTML = `<div class="who">${tr('Sen')}</div><div class="body">${md(text)}</div>`;
     p.el.msgs.appendChild(d);
     scrollBottom(p);
   }
@@ -674,8 +675,8 @@
       const bt = document.createElement('button');
       bt.type = 'button';
       bt.className = 'code-xfer';
-      bt.title = 'Diğer yuvaya aktar';
-      bt.setAttribute('aria-label', 'Kod bloğunu diğer yuvaya aktar');
+      bt.title = tr('Diğer yuvaya aktar');
+      bt.setAttribute('aria-label', tr('Kod bloğunu diğer yuvaya aktar'));
       bt.textContent = '⇄';
       el.appendChild(bt);
     }
@@ -800,7 +801,7 @@
     // Aktarım için yalnızca metin segmentleri (araç kartları ve hatalar hariç); placeholder'dan önce alınır.
     const replyBody = p.turn.segs.filter((s) => s.kind === 'text').map((s) => s.text).join('\n\n');
     const msg = p.turn.msg;
-    if (!p.turn.segs.length) p.turn.segs.push({ kind: 'text', text: '(yanıt yok)' });
+    if (!p.turn.segs.length) p.turn.segs.push({ kind: 'text', text: tr('(yanıt yok)') });
     renderTurn(p);
     // Son kez: açık kuyruk da kapanır (yarım ``` kod kutusu olarak kalır), tam render ile aynı çıktı.
     for (const s of p.turn.segs) if (s.kind === 'text' && s.el) finalizeText(s);
@@ -810,7 +811,7 @@
       replyText.set(msg, replyBody);
       const tools = document.createElement('div');
       tools.className = 'msg-tools';
-      tools.innerHTML = '<button type="button" class="btn ghost sm xfer-btn" title="Diğer yuvaya aktarma seçenekleri">⇄ Diğer yuva</button>';
+      tools.innerHTML = tr('<button type="button" class="btn ghost sm xfer-btn" title="Diğer yuvaya aktarma seçenekleri">⇄ Diğer yuva</button>');
       msg.appendChild(tools);
     }
   }
@@ -881,7 +882,7 @@
         break;
       case 'result':
         ensureTurn(p);
-        if (ev.isError) pushSeg(p, { kind: 'err', text: ev.text || 'Hata' });
+        if (ev.isError) pushSeg(p, { kind: 'err', text: ev.text || tr('Hata') });
         else if (!p.turn.hasText && ev.text) addText(p, ev.text, false);
         break;
       case 'raw':
@@ -893,22 +894,22 @@
       case 'auth':
         // Metin ana süreçten geldiyse (gpt) onu göster; yoksa sağlayıcıya özgü kendi mesajımız.
         pushSeg(p, { kind: 'err', text: ev.text || (p.provider === 'claude'
-          ? 'claude girişi gerekli: bir terminalde `claude` çalıştırıp /login yap (kod/şifreyi uygulamaya girme).'
+          ? tr('claude girişi gerekli: bir terminalde `claude` çalıştırıp /login yap (kod/şifreyi uygulamaya girme).')
           : p.provider === 'gpt'
-            ? 'codex girişi gerekli: bir terminalde `codex` çalıştırıp giriş yap (kod/şifreyi uygulamaya girme).'
-            : 'agy girişi gerekli: bir terminalde `agy` çalıştırıp giriş yap (kod/şifreyi uygulamaya girme).') });
+            ? tr('codex girişi gerekli: bir terminalde `codex` çalıştırıp giriş yap (kod/şifreyi uygulamaya girme).')
+            : tr('agy girişi gerekli: bir terminalde `agy` çalıştırıp giriş yap (kod/şifreyi uygulamaya girme).')) });
         break;
       case 'stall':
-        pushSeg(p, { kind: 'warn', text: `Uzun süredir çıktı yok (${ev.minutes} dk). Süreç hâlâ çalışıyor; gerekirse Durdur ile bitir.` });
+        pushSeg(p, { kind: 'warn', text: tr`Uzun süredir çıktı yok (${ev.minutes} dk). Süreç hâlâ çalışıyor; gerekirse Durdur ile bitir.` });
         break;
       case 'error':
-        pushSeg(p, { kind: 'err', text: 'Hata: ' + ev.text });
+        pushSeg(p, { kind: 'err', text: tr('Hata: ') + ev.text });
         break;
       case 'exit':
         ensureTurn(p);
         // Kullanıcı "Durdur" dediyse kırmızı hata gösterme.
-        if (ev.stopped) pushSeg(p, { kind: 'warn', text: 'Durduruldu.' });
-        else if (ev.code !== 0) pushSeg(p, { kind: 'err', text: `Süreç kodu ${ev.code} ile bitti` + (ev.detail ? '\n' + ev.detail : '') });
+        if (ev.stopped) pushSeg(p, { kind: 'warn', text: tr('Durduruldu.') });
+        else if (ev.code !== 0) pushSeg(p, { kind: 'err', text: tr`Süreç kodu ${ev.code} ile bitti` + (ev.detail ? '\n' + ev.detail : '') });
         p.busy = false;
         finishTurn(p);
         renderStatus(p);
@@ -946,10 +947,10 @@
         started = true;
         return true;
       }
-      pushSeg(p, { kind: 'err', text: (res && res.error) || 'Gönderilemedi' });
+      pushSeg(p, { kind: 'err', text: (res && res.error) || tr('Gönderilemedi') });
       return false;
     } catch (err) {
-      pushSeg(p, { kind: 'err', text: 'Gönderim hatası: ' + (err && err.message ? err.message : err) });
+      pushSeg(p, { kind: 'err', text: tr('Gönderim hatası: ') + (err && err.message ? err.message : err) });
       return false;
     } finally {
       if (!started) {
@@ -1042,7 +1043,7 @@
   // ---- Tam ekran ----
   const fsBtn = $('#fsBtn');
   function setFs(on) {
-    fsBtn.innerHTML = on ? '⤓ <span class="lbl">Pencereli</span>' : '⛶ <span class="lbl">Tam ekran</span>';
+    fsBtn.innerHTML = on ? tr('⤓ <span class="lbl">Pencereli</span>') : tr('⛶ <span class="lbl">Tam ekran</span>');
     fsBtn.classList.toggle('primary', on);
   }
   fsBtn.addEventListener('click', () => window.dc.toggleFullscreen());
@@ -1091,14 +1092,14 @@
   }
 
   function paintNotify() {
-    notifyBtn.innerHTML = (notifyOn ? '🔔' : '🔕') + ' <span class="lbl">Bildirim</span>';
+    notifyBtn.innerHTML = (notifyOn ? '🔔' : '🔕') + tr(' <span class="lbl">Bildirim</span>');
     notifyBtn.classList.toggle('primary', notifyOn);
     notifyBtn.setAttribute('aria-pressed', String(notifyOn));
-    notifyBtn.title = notifyOn ? 'Masaüstü bildirimi açık (pencere arkadayken haber verir)' : 'Masaüstü bildirimi kapalı';
-    soundBtn.innerHTML = (soundOn ? '🔊' : '🔇') + ' <span class="lbl">Ses</span>';
+    notifyBtn.title = notifyOn ? tr('Masaüstü bildirimi açık (pencere arkadayken haber verir)') : tr('Masaüstü bildirimi kapalı');
+    soundBtn.innerHTML = (soundOn ? '🔊' : '🔇') + tr(' <span class="lbl">Ses</span>');
     soundBtn.classList.toggle('primary', soundOn);
     soundBtn.setAttribute('aria-pressed', String(soundOn));
-    soundBtn.title = soundOn ? 'Bildirim sesi açık' : 'Bildirim sesi kapalı';
+    soundBtn.title = soundOn ? tr('Bildirim sesi açık') : tr('Bildirim sesi kapalı');
   }
   function pushNotify() {
     window.dc.setNotify({ enabled: notifyOn, sound: soundOn }).catch(() => {});
@@ -1186,7 +1187,7 @@
   const chatApi = window.dc && window.dc.chat;
   const chatStoreApi = window.dc && window.dc.chatStore;
   const SHARE_MIN_MS = 5000;          // aynı kanal: en çok 5 sn'de bir gönderim
-  const LOCAL_NOTE = 'Yerel dosya, paylaşılamaz';
+  const LOCAL_NOTE = tr('Yerel dosya, paylaşılamaz');
   let shareMusicOn = false;
   let shareKey = '';                  // son gönderilen parçanın anahtarı (konum hariç)
   let shareAt = 0;                    // son gönderim zamanı
@@ -1281,7 +1282,7 @@
   // Arkadaşın "♪ Dinle" isteği (chat-ui.js çağırır): yalnız doğrulanmış YouTube kimlikleri; tek seferlik çalma,
   // listeye EKLENMEZ. Başarıda true; geçersizse musicMsg'e yazar ve false döner.
   window.__dcListen = function (np) {
-    const bad = () => { musicMsg.textContent = 'Geçersiz paylaşım'; return false; };
+    const bad = () => { musicMsg.textContent = tr('Geçersiz paylaşım'); return false; };
     if (!np || typeof np !== 'object') return bad();
     if (np.id !== undefined && !YT.isVideoId(np.id)) return bad();
     if (np.list !== undefined && !YT.isListId(np.list)) return bad();
@@ -1317,7 +1318,7 @@
     muteBtn.textContent = volState.muted ? '🔇' : '🔊';
     muteBtn.classList.toggle('on', volState.muted);
     muteBtn.setAttribute('aria-pressed', volState.muted ? 'true' : 'false');
-    const lbl = volState.muted ? 'Sesi aç' : 'Sessize al';
+    const lbl = volState.muted ? tr('Sesi aç') : tr('Sessize al');
     muteBtn.setAttribute('aria-label', lbl);
     muteBtn.title = lbl;
   }
@@ -1361,7 +1362,7 @@
     if (!playlist.length) {
       const empty = document.createElement('li');
       empty.style.cursor = 'default';
-      empty.textContent = 'Liste boş';
+      empty.textContent = tr('Liste boş');
       plEl.appendChild(empty);
       return;
     }
@@ -1379,8 +1380,8 @@
       const del = document.createElement('button');
       del.className = 'pl-del';
       del.dataset.d = String(i);
-      del.title = 'Listeden çıkar';
-      del.setAttribute('aria-label', 'Listeden çıkar');
+      del.title = tr('Listeden çıkar');
+      del.setAttribute('aria-label', tr('Listeden çıkar'));
       del.textContent = '×';
       li.append(ico, name, del);
       plEl.appendChild(li);
@@ -1389,11 +1390,11 @@
 
   function renderNow() {
     const cur = idx >= 0 ? playlist[idx] : null;
-    const title = ytMode ? (cur ? cur.name : ytTitle) : cur ? cur.name : 'Hiçbir şey çalmıyor';
+    const title = ytMode ? (cur ? cur.name : ytTitle) : cur ? cur.name : tr('Hiçbir şey çalmıyor');
     nowTitle.textContent = title;
     nowSub.textContent = ytMode
       ? (cur ? `YouTube · ${idx + 1} / ${playlist.length}` : 'YouTube')
-      : idx >= 0 ? `${idx + 1} / ${playlist.length}` : 'Dosya ekle ya da bir URL yapıştır';
+      : idx >= 0 ? `${idx + 1} / ${playlist.length}` : tr('Dosya ekle ya da bir URL yapıştır');
     miniTitle.textContent = title;
     const playing = isPlayingNow();
     btnPlay.textContent = playing ? '❚❚' : '▶';
@@ -1470,7 +1471,7 @@
         ? { vid: item.id, list: item.list || null }
         : { vid: null, list: item.id };
       ref.mix = !!ref.list && ref.list.startsWith('RD');
-      if (!YT.embedUrl(ref)) { musicMsg.textContent = 'Bu YouTube öğesi geçersiz.'; return; }
+      if (!YT.embedUrl(ref)) { musicMsg.textContent = tr('Bu YouTube öğesi geçersiz.'); return; }
       startYt(ref, i, item.name);
       return;
     }
@@ -1478,7 +1479,7 @@
     idx = i;
     audio.src = item.src;
     audio.play().catch((err) => {
-      if (err && err.name !== 'AbortError') musicMsg.textContent = 'Oynatılamadı: ' + err.message;
+      if (err && err.name !== 'AbortError') musicMsg.textContent = tr('Oynatılamadı: ') + err.message;
     });
     musicMsg.textContent = '';
     renderPlaylist();
@@ -1527,7 +1528,7 @@
   // YouTube adresi için ortak ayrıştırma. Dönüş: ref | null (null ise mesaj gösterilmiş olabilir).
   function parseYtOrMsg(url) {
     const ref = YT.parseYouTube(url);
-    if (!ref && YT.isYouTubeUrl(url)) musicMsg.textContent = 'Geçersiz YouTube linki.';
+    if (!ref && YT.isYouTubeUrl(url)) musicMsg.textContent = tr('Geçersiz YouTube linki.');
     return ref;
   }
 
@@ -1546,7 +1547,7 @@
     }
     if (YT.isYouTubeUrl(url)) return;
     if (!/^https:\/\//i.test(url)) {
-      musicMsg.textContent = 'Yalnızca https adresleri kabul edilir (http reddedildi). YouTube linki de olabilir.';
+      musicMsg.textContent = tr('Yalnızca https adresleri kabul edilir (http reddedildi). YouTube linki de olabilir.');
       return;
     }
     playlist.push({ name: url.length > 60 ? url.slice(0, 57) + '…' : url, src: url });
@@ -1591,7 +1592,7 @@
     if (!raw) return;
     const ref = parseYtOrMsg(raw);
     if (!ref) {
-      if (!YT.isYouTubeUrl(raw)) musicMsg.textContent = 'Listeye yalnızca YouTube linki eklenebilir.';
+      if (!YT.isYouTubeUrl(raw)) musicMsg.textContent = tr('Listeye yalnızca YouTube linki eklenebilir.');
       return;
     }
     const item = ytItemFromRef(ref);
@@ -1623,7 +1624,7 @@
   // Temanın varsayılan öğesi; bağlantı ayrıştırılamazsa null.
   function themeDefaultItem(themeId) {
     const ref = YT.parseYouTube(MD.urlFor(themeId));
-    return ref ? ytItemFromRef(ref, 'Tema müziği · ' + (themeId === MD.DOOM_ID ? 'Doom soundtrack' : 'önerilen karışım')) : null;
+    return ref ? ytItemFromRef(ref, tr('Tema müziği · ') + (themeId === MD.DOOM_ID ? 'Doom soundtrack' : tr('önerilen karışım'))) : null;
   }
 
   // Öğeyi listeye ekler (zaten varsa tekrar eklemez); listedeki indeksini döndürür.
@@ -1647,7 +1648,7 @@
   // "Tema müziğini çal" ve nothing-loaded durumunda oynat düğmesi: varsayılanı ekle ve çal.
   function playThemeMusic() {
     const i = ensureThemeDefault(currentTheme());
-    if (i < 0) { musicMsg.textContent = 'Tema müziği bağlantısı geçersiz.'; return; }
+    if (i < 0) { musicMsg.textContent = tr('Tema müziği bağlantısı geçersiz.'); return; }
     playIndex(i);
   }
 
@@ -1658,8 +1659,8 @@
   const btnThemeOwn = $('#btnThemeOwn');
   const btnThemeAuto = $('#btnThemeAuto');
   const themeMusicHint = $('#themeMusicHint');
-  const THEME_OWN_MISSING = 'Bu tema için henüz bağlantı yok';
-  const THEME_HINT_DEFAULT = 'Bu temanın önerilen listesi çalma listesine eklenir ve başlar';
+  const THEME_OWN_MISSING = tr('Bu tema için henüz bağlantı yok');
+  const THEME_HINT_DEFAULT = tr('Bu temanın önerilen listesi çalma listesine eklenir ve başlar');
   let themeAuto = TM.loadAutoPref(store.get('themeAutoPlay', true)); // varsayılan AÇIK
 
   // Temanın kendi bağlantısının çalma listesi öğesi; bağlantı yoksa ya da geçersizse null.
@@ -1671,11 +1672,11 @@
   function refreshThemeMusicUi() {
     const hasOwn = !!themeOwnItem(currentTheme());
     btnThemeOwn.disabled = !hasOwn;
-    btnThemeOwn.title = hasOwn ? 'Bu temanın kendi müziğini çalar' : THEME_OWN_MISSING;
+    btnThemeOwn.title = hasOwn ? tr('Bu temanın kendi müziğini çalar') : THEME_OWN_MISSING;
     themeMusicHint.textContent = hasOwn ? THEME_HINT_DEFAULT : THEME_OWN_MISSING;
     btnThemeAuto.setAttribute('aria-pressed', String(themeAuto));
     btnThemeAuto.classList.toggle('on', themeAuto);
-    btnThemeAuto.textContent = themeAuto ? '✓ Otomatik çal: Açık' : 'Otomatik çal: Kapalı';
+    btnThemeAuto.textContent = themeAuto ? tr('✓ Otomatik çal: Açık') : tr('Otomatik çal: Kapalı');
   }
   // "Tema müziğini çal": temanın kendi öğesini listeye ekler ve çalar.
   function playThemeOwn() {
@@ -1736,7 +1737,7 @@
     if (r.kind === 'error') { miniAddMsg.textContent = r.text; return; } // popover açık kalır, girdi korunur
     const item = r.kind === 'yt' ? ytItemFromRef(r.ref) : { name: r.name, src: r.src };
     addNext(item);
-    musicMsg.textContent = 'Sıradaki olarak eklendi: ' + item.name;
+    musicMsg.textContent = tr('Sıradaki olarak eklendi: ') + item.name;
     miniAddInput.value = '';
     closeAdd(true);
   }
@@ -1775,7 +1776,7 @@
       idx = -1;
       ytMode = true; ytPlaying = true; ytReady = false;
       ytInfo.pos = null; ytInfo.vid = null; ytInfo.state = -1;
-      ytTitle = '📻 Radyo';
+      ytTitle = tr('📻 Radyo');
       ytCur = { vid, list: null, mix: false };
       ytWrap.hidden = false;
       ytFrame.src = YT.embedUrl({ vid, list: null, start: Math.floor(start) || 0 });
@@ -1837,10 +1838,10 @@
         ytFrame.src = YT.embedUrl(ytCur);
         ytReady = false;
         ytPlaying = true;
-        musicMsg.textContent = 'Bu karışım listesi gömülemiyor, tek video olarak çalınıyor';
+        musicMsg.textContent = tr('Bu karışım listesi gömülemiyor, tek video olarak çalınıyor');
       } else {
         ytPlaying = false;
-        musicMsg.textContent = 'Bu karışım listesi gömülemiyor.';
+        musicMsg.textContent = tr('Bu karışım listesi gömülemiyor.');
       }
       renderNow();
       return;
@@ -1939,7 +1940,7 @@
     const d = MD.navDecide({ step, n: playlist.length, idx, shuffle, repeat, ytMode, ytCur, ytReady });
     if (d.action === 'yt') {
       if (ytCmd(d.func)) { musicMsg.textContent = ''; return; }
-      musicMsg.textContent = 'YouTube oynatıcısı yanıt vermedi.';
+      musicMsg.textContent = tr('YouTube oynatıcısı yanıt vermedi.');
       return;
     }
     if (d.action === 'msg') { musicMsg.textContent = d.text; return; }
@@ -2006,7 +2007,7 @@
     else playIndex(j);
   });
   audio.addEventListener('error', () => {
-    if (audio.getAttribute('src')) musicMsg.textContent = 'Ses kaynağı oynatılamadı.';
+    if (audio.getAttribute('src')) musicMsg.textContent = tr('Ses kaynağı oynatılamadı.');
   });
 
   // Gramofon ve dans sahnesi (Müzik sekmesi)
@@ -2094,7 +2095,7 @@
 
   function newTab(url) {
     const id = ++tabSeq;
-    const tab = { id, wv: null, title: 'Yeni sekme', url: url || '', loading: false };
+    const tab = { id, wv: null, title: tr('Yeni sekme'), url: url || '', loading: false };
     tabs.push(tab);
     if (tab.url) ensureWebview(tab);
     activate(id);
@@ -2179,13 +2180,13 @@
   function profSummary(pr) {
     const part = (slot) => {
       const x = pr.panels[slot];
-      const bits = [provLabel(x.provider), x.model || 'varsayılan model'];
+      const bits = [provLabel(x.provider), x.model || tr('varsayılan model')];
       if (x.effort) bits.push(effortLabel(x.provider, x.effort));
       return `${SLOT_LABEL[slot]}: ${bits.join(' · ')}`;
     };
     const folder = pr.panels.left.cwd || pr.panels.right.cwd;
-    const folderName = folder ? folder.split(/[\\/]/).filter(Boolean).pop() || folder : 'varsayılan klasör';
-    const tabText = pr.tabs.length ? `${pr.tabs.length} sekme` : 'sekme yok';
+    const folderName = folder ? folder.split(/[\\/]/).filter(Boolean).pop() || folder : tr('varsayılan klasör');
+    const tabText = pr.tabs.length ? `${pr.tabs.length} sekme` : tr('sekme yok');
     return `${part('left')} · ${part('right')} · ${folderName} · ${tabText}`;
   }
 
@@ -2194,7 +2195,7 @@
     if (!profiles.length) {
       const empty = document.createElement('li');
       empty.className = 'prof-empty';
-      empty.textContent = 'Henüz profil yok';
+      empty.textContent = tr('Henüz profil yok');
       profList.appendChild(empty);
       return;
     }
@@ -2209,14 +2210,14 @@
         inp.maxLength = 40;
         inp.spellcheck = false;
         inp.value = pr.name;
-        inp.setAttribute('aria-label', 'Yeni profil adı (Enter kaydeder, Esc iptal)');
+        inp.setAttribute('aria-label', tr('Yeni profil adı (Enter kaydeder, Esc iptal)'));
         li.appendChild(inp);
       } else {
         const load = document.createElement('button');
         load.type = 'button';
         load.className = 'prof-load';
         load.dataset.act = 'load';
-        load.title = 'Bu profili yükle';
+        load.title = tr('Bu profili yükle');
         const nm = document.createElement('span');
         nm.className = 'prof-name-t';
         nm.textContent = pr.name;
@@ -2229,17 +2230,17 @@
         ren.type = 'button';
         ren.className = 'prof-ico';
         ren.dataset.act = 'ren';
-        ren.title = 'Yeniden adlandır';
-        ren.setAttribute('aria-label', 'Yeniden adlandır: ' + pr.name);
+        ren.title = tr('Yeniden adlandır');
+        ren.setAttribute('aria-label', tr('Yeniden adlandır: ') + pr.name);
         ren.textContent = '✎';
         const del = document.createElement('button');
         del.type = 'button';
         del.dataset.act = 'del';
         const confirming = profDelId === pr.id;
         del.className = 'prof-ico' + (confirming ? ' confirm' : '');
-        del.title = confirming ? 'Silmek için tekrar tıkla' : 'Sil';
-        del.setAttribute('aria-label', (confirming ? 'Emin misin? ' : 'Sil: ') + pr.name);
-        del.textContent = confirming ? 'Emin misin?' : '🗑';
+        del.title = confirming ? tr('Silmek için tekrar tıkla') : tr('Sil');
+        del.setAttribute('aria-label', (confirming ? tr('Emin misin? ') : tr('Sil: ')) + pr.name);
+        del.textContent = confirming ? tr('Emin misin?') : '🗑';
         li.append(load, ren, del);
       }
       profList.appendChild(li);
@@ -2269,7 +2270,7 @@
       profiles = Array.isArray(list) ? list : [];
     } catch (err) {
       profiles = [];
-      profMsg('Profiller okunamadı.', 'warn');
+      profMsg(tr('Profiller okunamadı.'), 'warn');
     }
     renderProfList();
   }
@@ -2277,7 +2278,7 @@
   // Yalnızca profilin kayıt alanları: cwd, model, effort (tarayıcı hariç).
   const capturePanel = (p) => ({ provider: p.provider, cwd: p.cwd || '', model: p.model || '', effort: p.effort || '' });
   const openTabUrls = () => tabs.map((t) => t.url).filter((u) => /^https?:\/\//i.test(u || ''));
-  const defaultProfName = () => 'Profil ' + (profiles.length + 1);
+  const defaultProfName = () => tr('Profil ') + (profiles.length + 1);
 
   async function profSaveCurrent() {
     if (profSaving) return;
@@ -2290,16 +2291,16 @@
         tabs: openTabUrls(),
       });
       if (!res || !res.ok) {
-        profMsg((res && res.error) || 'Profil kaydedilemedi', 'warn');
+        profMsg((res && res.error) || tr('Profil kaydedilemedi'), 'warn');
         return;
       }
       profiles = Array.isArray(res.profiles) ? res.profiles : profiles;
       profSaveBox.hidden = true;
       profNameInput.value = '';
       renderProfList();
-      profMsg('Profil kaydedildi.', 'ok');
+      profMsg(tr('Profil kaydedildi.'), 'ok');
     } catch (err) {
-      profMsg('Profil kaydedilemedi.', 'warn');
+      profMsg(tr('Profil kaydedilemedi.'), 'warn');
     } finally {
       profSaving = false;
     }
@@ -2310,7 +2311,7 @@
     const pr = profiles.find((x) => x.id === id);
     if (!pr) return;
     if (SLOTS.some((slot) => panels[slot].busy)) {
-      profMsg('Bir yuva çalışıyor; bitince ya da Durdur ile durdurup tekrar dene.', 'warn');
+      profMsg(tr('Bir yuva çalışıyor; bitince ya da Durdur ile durdurup tekrar dene.'), 'warn');
       return;
     }
     for (const slot of SLOTS) {
@@ -2336,21 +2337,21 @@
       activeId = 0;
       pr.tabs.forEach((u) => newTab(u));
     }
-    profMsg('Profil yüklendi: ' + pr.name, 'ok');
+    profMsg(tr('Profil yüklendi: ') + pr.name, 'ok');
   }
 
   async function profRename(id, name) {
     try {
       const res = await window.dc.profilesRename(id, name);
       if (!res || !res.ok) {
-        profMsg((res && res.error) || 'Yeniden adlandırılamadı', 'warn');
+        profMsg((res && res.error) || tr('Yeniden adlandırılamadı'), 'warn');
         return;
       }
       profiles = res.profiles;
       profRenameId = null;
       renderProfList();
     } catch (err) {
-      profMsg('Yeniden adlandırılamadı.', 'warn');
+      profMsg(tr('Yeniden adlandırılamadı.'), 'warn');
     }
   }
 
@@ -2359,15 +2360,15 @@
     try {
       const res = await window.dc.profilesDelete(id);
       if (!res || !res.ok) {
-        profMsg((res && res.error) || 'Profil silinemedi', 'warn');
+        profMsg((res && res.error) || tr('Profil silinemedi'), 'warn');
         renderProfList();
         return;
       }
       profiles = res.profiles;
       renderProfList();
-      profMsg('Profil silindi.', 'ok');
+      profMsg(tr('Profil silindi.'), 'ok');
     } catch (err) {
-      profMsg('Profil silinemedi.', 'warn');
+      profMsg(tr('Profil silinemedi.'), 'warn');
       renderProfList();
     }
   }
@@ -2446,7 +2447,7 @@
   // Şablonlar ana süreçte saklanır; tplCache her yükleme/kayıt/silmede yenilenir (saf süzme/doğrulama: template-utils.js).
   // Yönetici paneli tek bir öğedir: açıldığı panelin içine taşınır. Slash listesi de tek öğedir; etkin girişin kapsayıcısına taşınır.
   const TD = window.DCTemplate;
-  const TPL_TARGET_LABEL = { panel: 'Bu panel', both: 'Her iki panel' };
+  const TPL_TARGET_LABEL = { panel: tr('Bu panel'), both: tr('Her iki panel') };
   let tplCache = [];
   let tplLoadErr = false;
   let tplOwner = null;     // yönetici paneli açık olan panel (p); kapalıysa null
@@ -2463,8 +2464,8 @@
   tplPop.className = 'tpl-pop';
   tplPop.hidden = true;
   tplPop.setAttribute('role', 'dialog');
-  tplPop.setAttribute('aria-label', 'İstem şablonları');
-  tplPop.innerHTML = `
+  tplPop.setAttribute('aria-label', tr('İstem şablonları'));
+  tplPop.innerHTML = tr`
     <div class="tpl-head">
       <span class="tpl-title">İstem şablonları</span>
       <span class="spacer"></span>
@@ -2515,7 +2516,7 @@
     if (!tplCache.length) {
       const empty = document.createElement('li');
       empty.className = 'tpl-empty';
-      empty.textContent = 'Henüz şablon yok';
+      empty.textContent = tr('Henüz şablon yok');
       ul.appendChild(empty);
       return;
     }
@@ -2528,7 +2529,7 @@
       ap.type = 'button';
       ap.className = 'tpl-apply';
       ap.dataset.act = 'apply';
-      ap.title = 'Bu şablonu uygula';
+      ap.title = tr('Bu şablonu uygula');
       const nm = document.createElement('span');
       nm.className = 'tpl-name-t';
       nm.textContent = t.name;
@@ -2543,8 +2544,8 @@
       ed.type = 'button';
       ed.className = 'tpl-ico';
       ed.dataset.act = 'edit';
-      ed.title = 'Düzenle';
-      ed.setAttribute('aria-label', t.name + ' şablonunu düzenle');
+      ed.title = tr('Düzenle');
+      ed.setAttribute('aria-label', t.name + tr(' şablonunu düzenle'));
       ed.textContent = '✎';
 
       const armed = tplDelId === t.id;
@@ -2552,9 +2553,9 @@
       del.type = 'button';
       del.className = 'tpl-ico' + (armed ? ' confirm' : '');
       del.dataset.act = 'del';
-      del.title = armed ? 'Silmek için tekrar tıkla' : 'Sil';
-      del.setAttribute('aria-label', t.name + ' şablonunu sil');
-      del.textContent = armed ? 'Emin misin?' : '🗑';
+      del.title = armed ? tr('Silmek için tekrar tıkla') : tr('Sil');
+      del.setAttribute('aria-label', t.name + tr(' şablonunu sil'));
+      del.textContent = armed ? tr('Emin misin?') : '🗑';
 
       li.append(ap, ed, del);
       ul.appendChild(li);
@@ -2563,7 +2564,7 @@
 
   function tplResetView() {
     const b = tplQ('.tpl-reset');
-    b.textContent = tplResetArmed ? 'Emin misin? Özel şablonların silinir' : 'Varsayılanlara dön';
+    b.textContent = tplResetArmed ? tr('Emin misin? Özel şablonların silinir') : tr('Varsayılanlara dön');
     b.classList.toggle('confirm', tplResetArmed);
   }
 
@@ -2572,7 +2573,7 @@
     tplQ('.tpl-f-name').value = '';
     tplQ('.tpl-f-text').value = '';
     tplQ('.tpl-f-target').value = 'panel';
-    tplQ('.tpl-form-t').textContent = 'Yeni şablon';
+    tplQ('.tpl-form-t').textContent = tr('Yeni şablon');
   }
 
   function tplFillForm(id) {
@@ -2582,7 +2583,7 @@
     tplQ('.tpl-f-name').value = t.name;
     tplQ('.tpl-f-text').value = t.text;
     tplQ('.tpl-f-target').value = t.target;
-    tplQ('.tpl-form-t').textContent = 'Şablonu düzenle';
+    tplQ('.tpl-form-t').textContent = tr('Şablonu düzenle');
     tplMsg('');
     renderTplList();
     tplQ('.tpl-f-name').focus();
@@ -2615,24 +2616,24 @@
     if (tplSaving) return;
     const name = tplQ('.tpl-f-name').value.trim();
     const text = tplQ('.tpl-f-text').value.trim();
-    if (!name) { tplMsg('Şablon adı boş olamaz.', 'warn'); return; }
-    if (!text) { tplMsg('Şablon metni boş olamaz.', 'warn'); return; }
+    if (!name) { tplMsg(tr('Şablon adı boş olamaz.'), 'warn'); return; }
+    if (!text) { tplMsg(tr('Şablon metni boş olamaz.'), 'warn'); return; }
     tplSaving = true;
     try {
       const data = { name, text, target: tplQ('.tpl-f-target').value };
       if (tplEditId) data.id = tplEditId;
       const res = await window.dc.templatesSave(data);
       if (!res || !res.ok) {
-        tplMsg((res && res.error) || 'Şablon kaydedilemedi', 'warn');
+        tplMsg((res && res.error) || tr('Şablon kaydedilemedi'), 'warn');
         return;
       }
       tplCache = res.templates;
       tplFormReset();
       tplDelId = null;
       renderTplList();
-      tplMsg('Şablon kaydedildi.', 'ok');
+      tplMsg(tr('Şablon kaydedildi.'), 'ok');
     } catch (err) {
-      tplMsg('Şablon kaydedilemedi.', 'warn');
+      tplMsg(tr('Şablon kaydedilemedi.'), 'warn');
     } finally {
       tplSaving = false;
     }
@@ -2643,16 +2644,16 @@
     try {
       const res = await window.dc.templatesDelete(id);
       if (!res || !res.ok) {
-        tplMsg((res && res.error) || 'Şablon silinemedi', 'warn');
+        tplMsg((res && res.error) || tr('Şablon silinemedi'), 'warn');
         renderTplList();
         return;
       }
       tplCache = res.templates;
       if (tplEditId === id) tplFormReset();
       renderTplList();
-      tplMsg('Şablon silindi.', 'ok');
+      tplMsg(tr('Şablon silindi.'), 'ok');
     } catch (err) {
-      tplMsg('Şablon silinemedi.', 'warn');
+      tplMsg(tr('Şablon silinemedi.'), 'warn');
       renderTplList();
     }
   }
@@ -2671,16 +2672,16 @@
     try {
       const res = await window.dc.templatesReset();
       if (!res || !res.ok) {
-        tplMsg((res && res.error) || 'Şablonlar sıfırlanamadı', 'warn');
+        tplMsg((res && res.error) || tr('Şablonlar sıfırlanamadı'), 'warn');
         return;
       }
       tplCache = res.templates;
       tplDelId = null;
       tplFormReset();
       renderTplList();
-      tplMsg('Varsayılan şablonlar yüklendi.', 'ok');
+      tplMsg(tr('Varsayılan şablonlar yüklendi.'), 'ok');
     } catch (err) {
-      tplMsg('Şablonlar sıfırlanamadı.', 'warn');
+      tplMsg(tr('Şablonlar sıfırlanamadı.'), 'warn');
     }
   }
 
@@ -2713,7 +2714,7 @@
     tplDelId = null;
     tplResetArmed = false;
     tplResetView();
-    tplMsg(tplLoadErr ? 'Şablonlar okunamadı.' : '', 'warn');
+    tplMsg(tplLoadErr ? tr('Şablonlar okunamadı.') : '', 'warn');
     p.el.tplBtn.setAttribute('aria-expanded', 'true');
     p.el.panel.appendChild(tplPop);
     tplPop.hidden = false;
@@ -2776,7 +2777,7 @@
     const ul = document.createElement('ul');
     ul.className = 'tpl-s-list';
     ul.setAttribute('role', 'listbox');
-    ul.setAttribute('aria-label', 'İstem şablonları önerileri');
+    ul.setAttribute('aria-label', tr('İstem şablonları önerileri'));
     // Fare basışı giriş odağını almasın; tıklama seçimi uygular.
     ul.addEventListener('mousedown', (e) => e.preventDefault());
     ul.addEventListener('click', (e) => {
@@ -2811,7 +2812,7 @@
     if (!slash.items.length) {
       const empty = document.createElement('li');
       empty.className = 'tpl-s-empty';
-      empty.textContent = 'Eşleşen şablon yok';
+      empty.textContent = tr('Eşleşen şablon yok');
       ul.appendChild(empty);
     } else {
       slash.items.forEach((t, i) => {
@@ -2937,13 +2938,13 @@
   function histDate(ts) {
     const d = new Date(ts);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString(DCI18n.locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
 
   function histStatus(rec) {
-    if (rec.stopped) return 'Durduruldu';
-    if (rec.error) return rec.code == null ? 'Hata' : `Hata (kod ${rec.code})`;
-    if (rec.code === 0) return 'Tamamlandı';
+    if (rec.stopped) return tr('Durduruldu');
+    if (rec.error) return rec.code == null ? tr('Hata') : `Hata (kod ${rec.code})`;
+    if (rec.code === 0) return tr('Tamamlandı');
     return rec.code == null ? '—' : `Kod ${rec.code}`;
   }
 
@@ -2960,14 +2961,14 @@
   function histArmReset() {
     clearTimeout(histArmTimer);
     histArm = '';
-    histClearBtn.textContent = 'Tüm geçmişi sil';
-    histDelBtn.textContent = 'Sil';
+    histClearBtn.textContent = tr('Tüm geçmişi sil');
+    histDelBtn.textContent = tr('Sil');
   }
   function histArmFor(kind) {
     histArmReset();
     histArm = kind;
-    if (kind === 'clear') histClearBtn.textContent = 'Emin misin? Geri alınamaz';
-    else histDelBtn.textContent = 'Emin misin?';
+    if (kind === 'clear') histClearBtn.textContent = tr('Emin misin? Geri alınamaz');
+    else histDelBtn.textContent = tr('Emin misin?');
     histArmTimer = setTimeout(histArmReset, 4000);
   }
 
@@ -2975,9 +2976,9 @@
     const items = res && Array.isArray(res.items) ? res.items : [];
     const total = res && Number.isFinite(res.total) ? res.total : items.length;
     histList.textContent = '';
-    if (!res) histCount.textContent = 'Kayıtlar okunamadı.';
-    else if (!total) histCount.textContent = 'Kayıt yok';
-    else histCount.textContent = `${total} kayıt` + (total > items.length ? ` · en yeni ${items.length} gösteriliyor` : '');
+    if (!res) histCount.textContent = tr('Kayıtlar okunamadı.');
+    else if (!total) histCount.textContent = tr('Kayıt yok');
+    else histCount.textContent = tr`${total} kayıt` + (total > items.length ? tr` · en yeni ${items.length} gösteriliyor` : '');
     for (const s of items) {
       const li = document.createElement('li');
       const btn = document.createElement('button');
@@ -2995,11 +2996,11 @@
       badge.textContent = prov ? provLabel(prov) : '';
       const model = document.createElement('span');
       model.className = 'hist-model';
-      model.textContent = s.model || 'varsayılan model';
+      model.textContent = s.model || tr('varsayılan model');
       top.append(when, badge, model);
       const prev = document.createElement('span');
       prev.className = 'hist-prev';
-      prev.textContent = s.preview || '(boş)';
+      prev.textContent = s.preview || tr('(boş)');
       btn.append(top, prev);
       li.appendChild(btn);
       histList.appendChild(li);
@@ -3022,7 +3023,7 @@
   async function histLoadStats() {
     try {
       const st = await window.dc.historyStats();
-      histStats.textContent = `${st.count} kayıt · ${(st.bytes / 1048576).toFixed(2)} MB`;
+      histStats.textContent = tr`${st.count} kayıt · ${(st.bytes / 1048576).toFixed(2)} MB`;
     } catch (err) {
       histStats.textContent = '';
     }
@@ -3041,12 +3042,12 @@
     histMeta.textContent = '';
     const prov = histProv(rec);
     const rows = [
-      ['Tarih', histDate(rec.ts)],
-      ['Sağlayıcı', prov ? provLabel(prov) : ''],
-      ['Yuva', SLOT_LABEL[rec.panel] || ''],
-      ['Model', rec.model || 'varsayılan'],
-      ['Klasör', rec.cwd || 'varsayılan klasör'],
-      ['Durum', histStatus(rec)],
+      [tr('Tarih'), histDate(rec.ts)],
+      [tr('Sağlayıcı'), prov ? provLabel(prov) : ''],
+      [tr('Yuva'), SLOT_LABEL[rec.panel] || ''],
+      ['Model', rec.model || tr('varsayılan')],
+      [tr('Klasör'), rec.cwd || tr('varsayılan klasör')],
+      [tr('Durum'), histStatus(rec)],
     ];
     for (const [k, v] of rows) {
       const row = document.createElement('div');
@@ -3063,7 +3064,7 @@
     histConv.textContent = '';
     const user = document.createElement('div');
     user.className = 'msg user';
-    user.innerHTML = `<div class="who">Sen</div><div class="body">${md(rec.message)}</div>`;
+    user.innerHTML = `<div class="who">${tr('Sen')}</div><div class="body">${md(rec.message)}</div>`;
     const asst = document.createElement('div');
     asst.className = 'msg assistant';
     const who = document.createElement('div');
@@ -3072,13 +3073,13 @@
     const body = document.createElement('div');
     body.className = 'body';
     if (rec.reply) body.innerHTML = md(rec.reply);
-    else body.textContent = '(yanıt yok)';
+    else body.textContent = tr('(yanıt yok)');
     asst.append(who, body);
     for (const t of Array.isArray(rec.tools) ? rec.tools : []) {
       const card = document.createElement('div');
       card.className = 'tool-card';
       const nm = document.createElement('b');
-      nm.textContent = t.name || 'araç';
+      nm.textContent = t.name || tr('araç');
       card.append('🔧 ', nm);
       if (t.input) {
         const inp = document.createElement('span');
@@ -3099,7 +3100,7 @@
       rec = null;
     }
     if (!rec) {
-      histNoticeMsg('Kayıt okunamadı.', 'warn');
+      histNoticeMsg(tr('Kayıt okunamadı.'), 'warn');
       return;
     }
     histCur = rec;
@@ -3115,14 +3116,14 @@
     const dst = panels[target];
     if (!rec || !dst) return;
     if (dst.busy) {
-      const msg = `${slotName(dst)} şu an çalışıyor; bitince tekrar dene.`;
+      const msg = tr`${slotName(dst)} şu an çalışıyor; bitince tekrar dene.`;
       panelToast(dst, msg);
       histNoticeMsg(msg, 'warn');
       return;
     }
-    const text = `Önceki konuşma:\n\nSen: ${rec.message}\n\nYanıt: ${rec.reply || '(yanıt yok)'}`;
+    const text = tr`Önceki konuşma:\n\nSen: ${rec.message}\n\nYanıt: ${rec.reply || tr('(yanıt yok)')}`;
     const truncated = placeInInput(dst, text);
-    histNoticeMsg(`${slotName(dst)} giriş kutusuna eklendi (gönderilmedi).` + (truncated ? ` Metin ${INPUT_MAX} karaktere kırpıldı.` : ''), 'ok');
+    histNoticeMsg(tr`${slotName(dst)} giriş kutusuna eklendi (gönderilmedi).` + (truncated ? tr` Metin ${INPUT_MAX} karaktere kırpıldı.` : ''), 'ok');
   }
 
   function histOpen() {
@@ -3182,11 +3183,11 @@
       r = null;
     }
     if (!r || !r.ok) {
-      histNoticeMsg('Kayıt silinemedi.', 'warn');
+      histNoticeMsg(tr('Kayıt silinemedi.'), 'warn');
       return;
     }
     histShowList();
-    histNoticeMsg('Kayıt silindi.', 'ok');
+    histNoticeMsg(tr('Kayıt silindi.'), 'ok');
   });
   histClearBtn.addEventListener('click', async () => {
     if (histArm !== 'clear') {
@@ -3201,12 +3202,12 @@
       r = null;
     }
     if (!r || !r.ok) {
-      histNoticeMsg('Geçmiş silinemedi.', 'warn');
+      histNoticeMsg(tr('Geçmiş silinemedi.'), 'warn');
       return;
     }
     histSearch();
     histLoadStats();
-    histNoticeMsg('Tüm geçmiş silindi.', 'ok');
+    histNoticeMsg(tr('Tüm geçmiş silindi.'), 'ok');
   });
 
   // Dışarı tıklama ve Esc çekmeceyi kapatır (düğmenin kendi tıklaması hariç).
@@ -3245,12 +3246,16 @@
 
   updateActivity();
   (async () => {
+    window.addEventListener('dc:cli-installed', async () => {
+      cliPaths = await window.dc.detectCli(false);
+      Object.values(panels).forEach(renderStatus);
+    });
     try {
       cliPaths = await window.dc.detectCli(false);
       // Açılışta eksik CLI / giriş yok yardımcısı (bir kez; "Bir daha gösterme" ile kapanır).
       if (window.DCAccountsUI) window.DCAccountsUI.maybeShowHelper();
     } catch (err) {
-      console.error('CLI taraması başarısız:', err);
+      console.error(tr('CLI taraması başarısız:'), err);
     }
     // Pencere yeniden yüklendiyse çalışan panelleri senkronla (busy takılmasın, durdur çalışsın).
     try {

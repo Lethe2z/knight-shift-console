@@ -14,7 +14,7 @@
     text: ['txt', 'md', 'markdown', 'csv', 'tsv', 'log', 'srt', 'vtt'],
     code: ['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'json', 'jsonl', 'css', 'scss', 'html', 'htm', 'xml', 'yml', 'yaml', 'toml', 'ini', 'py', 'rb', 'go', 'rs', 'java', 'kt', 'c', 'h', 'cpp', 'hpp', 'cs', 'gd', 'tscn', 'lua', 'php', 'sql', 'sh', 'ps1', 'bat', 'cmd', 'glsl', 'gdshader', 'vue', 'svelte'],
   };
-  const KIND_NAME = { image: 'Görsel', audio: 'Ses', video: 'Video', doc: 'Belge', text: 'Metin', code: 'Kod', other: 'Dosya' };
+  const KIND_NAME = { image: tr('Görsel'), audio: tr('Ses'), video: 'Video', doc: tr('Belge'), text: tr('Metin'), code: tr('Kod'), other: tr('Dosya') };
   // Uygulama içinde oynatılamayan türler: ön izleme yerine "Programla aç" gösterilir.
   const NO_PLAY = ['mid', 'midi', 'mkv', 'avi', 'mov'];
   // Çalıştırılabilenler: yalnız kullanıcı "Çalıştır"a basınca ve ayar açıkken (varsayılan açık) çalışır.
@@ -150,8 +150,8 @@
     if (!options.length && !list) {
       const two = /(?:^|[,;:]\s*)([^,;:?]{1,40}?)\s+m[ıiuü](?![a-zçğıöşü])[^?]*?\byoksa\s+([^,;:?]{1,40}?)\s+m[ıiuü](?![a-zçğıöşü])[^?]*\?$/i.exec(q);
       if (two) options = [two[1], two[2]].map((t) => ({ label: cap(t.trim()), send: cap(t.trim()) }));
-      else if (!/\byoksa\b|\bor\b/i.test(q) && YES_RE.test(q)) options = [{ label: 'Evet', send: 'Evet' }, { label: 'Hayır', send: 'Hayır' }];
-      else if (!/\bor\b/i.test(q) && YES_EN_RE.test(q)) options = [{ label: 'Evet', send: 'Yes' }, { label: 'Hayır', send: 'No' }];
+      else if (!/\byoksa\b|\bor\b/i.test(q) && YES_RE.test(q)) options = [{ label: tr('Evet'), send: tr('Evet') }, { label: tr('Hayır'), send: tr('Hayır') }];
+      else if (!/\bor\b/i.test(q) && YES_EN_RE.test(q)) options = [{ label: tr('Evet'), send: 'Yes' }, { label: tr('Hayır'), send: 'No' }];
     }
     return { q: q.slice(0, LIMITS.question), options };
   }
@@ -182,11 +182,11 @@
   // Sabit kurallarla bulunur, modele istek gitmez. Claude reddedilen araçları yapısal olarak bildirir (denials);
   // diğerlerinde yanıtın sonundaki cümlelere bakılır. Yanlış tanıma zararsızdır: kullanıcı basmadan yetki verilmez.
   const PERM_LEVEL_TEXT = {
-    default: 'İzin verirsen: çalışma klasöründeki dosyaları değiştirebilir.',
-    edits: 'İzin verirsen: çalışma klasöründeki dosyaları sormadan değiştirebilir.',
-    full: 'İzin verirsen: sormadan komut çalıştırabilir, her klasörde dosya değiştirip silebilir.',
+    default: tr('İzin verirsen: çalışma klasöründeki dosyaları değiştirebilir.'),
+    edits: tr('İzin verirsen: çalışma klasöründeki dosyaları sormadan değiştirebilir.'),
+    full: tr('İzin verirsen: sormadan komut çalıştırabilir, her klasörde dosya değiştirip silebilir.'),
   };
-  const PERM_CONTINUE = 'Gereken izni verdim. Az önce izin yüzünden yapamadığın işi şimdi yap ve kaldığın yerden devam et.';
+  const PERM_CONTINUE = tr('Gereken izni verdim. Az önce izin yüzünden yapamadığın işi şimdi yap ve kaldığın yerden devam et.');
   const EDIT_TOOLS = ['Edit', 'MultiEdit', 'Write', 'NotebookEdit'];
   const ASK_TOOLS = ['AskUserQuestion', 'ExitPlanMode'];
   const PERM_SURE = [
@@ -225,9 +225,9 @@
     if (t.provider === 'gpt') { if (t.perm === 'readonly' && files) level = 'default'; } else if (files && t.perm !== 'edits') level = 'edits';
     const what = no.map((d) => {
       const v = String(d.input || '').replace(/\s+/g, ' ').trim();
-      if (EDIT_TOOLS.includes(d.name)) return 'Dosya yazma: ' + v.split(/[\\/]/).pop();
-      if (d.name === 'Bash' || d.name === 'PowerShell') return 'Komut: ' + v;
-      if (d.name === 'WebFetch' || d.name === 'WebSearch') return 'İnternet: ' + v;
+      if (EDIT_TOOLS.includes(d.name)) return tr('Dosya yazma: ') + v.split(/[\\/]/).pop();
+      if (d.name === 'Bash' || d.name === 'PowerShell') return tr('Komut: ') + v;
+      if (d.name === 'WebFetch' || d.name === 'WebSearch') return tr('İnternet: ') + v;
       return d.name + (v ? ': ' + v : '');
     });
     if (said) what.push(plain(said));
@@ -316,12 +316,12 @@
 
   function headline(kind, files) {
     const n = files.length;
-    if (kind === 'question') return 'Cevap bekliyor';
-    if (kind === 'error') return 'Hata verdi';
-    if (kind === 'perm') return 'Yetki istiyor';
+    if (kind === 'question') return tr('Cevap bekliyor');
+    if (kind === 'error') return tr('Hata verdi');
+    if (kind === 'perm') return tr('Yetki istiyor');
     // Başlık ile "Dosyaları aç (N)" düğmesi aynı toplamı göstersin diye yalnız içerik değil, bütün dosyalar sayılır.
-    if (kind === 'content') return !n ? 'Hazırlanan dosyalar silindi' : 'İçerik hazır: ' + n + ' dosya';
-    return n ? 'Bitti: ' + n + ' dosya değişti' : 'Bitti';
+    if (kind === 'content') return !n ? tr('Hazırlanan dosyalar silindi') : tr('İçerik hazır: ') + n + tr(' dosya');
+    return n ? tr('Bitti: ') + n + tr(' dosya değişti') : tr('Bitti');
   }
 
   const api = { LIMITS, KIND_NAME, extOf, fileKind, isContent, canOpen, runPlan, previewMode, sizeText, extractPaths, detectQuestion, fromAskTool, permNeed, PERM_LEVEL_TEXT, PERM_CONTINUE, isOwn, ownSend, sanitizeNote, sanitizeAll, trim, groups, unreadCount, listFolder, startFolder, headline, plain };

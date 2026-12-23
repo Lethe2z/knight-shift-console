@@ -18,7 +18,7 @@
     const out = el('span', 'tg-val');
     const back = el('button', 'btn sm ghost tg-back', '↺');
     back.type = 'button';
-    back.title = o.label + ': ' + o.format(o.normal) + ' değerine dön';
+    back.title = o.label + ': ' + o.format(o.normal) + tr(' değerine dön');
     back.setAttribute('aria-label', back.title);
     const paint = () => {
       const n = api.get();
@@ -35,18 +35,18 @@
     paint();
   }
 
-  host.appendChild(el('h4', 'tg-h', 'Görünüm'));
-  kaydirici({ api: g.DCAnimHiz, id: 'animHiz', label: 'Karakter hızı', step: 5, normal: 100, format: (n) => '%' + n });
-  kaydirici({ api: g.DCBgBlur, id: 'bgBlur', label: 'Arka plan bulanıklığı', step: 1, normal: (g.DCBgBlur || {}).START, format: (n) => n + ' px' });
+  host.appendChild(el('h4', 'tg-h', tr('Görünüm')));
+  kaydirici({ api: g.DCAnimHiz, id: 'animHiz', label: tr('Karakter hızı'), step: 5, normal: 100, format: (n) => tr`%${n}` });
+  kaydirici({ api: g.DCBgBlur, id: 'bgBlur', label: tr('Arka plan bulanıklığı'), step: 1, normal: (g.DCBgBlur || {}).START, format: (n) => n + ' px' });
 
   const gfx = g.DCGfx;
   if (gfx) {
-    const AD = { high: 'Yüksek', low: 'Düşük' };
+    const AD = { high: tr('Yüksek'), low: tr('Düşük') };
     const row = el('div', 'tg-row');
-    row.title = 'Düşük: eski 16x16 piksel görünümü; daha az çizim';
+    row.title = tr('Düşük: eski 16x16 piksel görünümü; daha az çizim');
     const seg = el('div', 'tg-seg');
     seg.setAttribute('role', 'radiogroup');
-    seg.setAttribute('aria-label', 'Grafik kalitesi');
+    seg.setAttribute('aria-label', tr('Grafik kalitesi'));
     const radios = gfx.QUALITIES.map((q) => {
       const lab = el('label', 'tg-opt');
       const input = el('input');
@@ -58,7 +58,7 @@
     });
     const paint = () => { for (const r of radios) r.checked = r.value === gfx.get(); };
     gfx.onChange(paint);
-    row.append(el('span', 'tg-t', 'Grafik kalitesi'), seg);
+    row.append(el('span', 'tg-t', tr('Grafik kalitesi')), seg);
     host.appendChild(row);
     paint();
   }

@@ -144,11 +144,11 @@
   // Tokluk etiketi (tek karakter değeri).
   function moodLabel(satiety) {
     const s = Number(satiety);
-    if (!Number.isFinite(s)) return 'çok aç';
+    if (!Number.isFinite(s)) return tr('çok aç');
     if (s >= 80) return 'tok';
     if (s >= 40) return 'iyi';
-    if (s >= 15) return 'aç';
-    return 'çok aç';
+    if (s >= 15) return tr('aç');
+    return tr('çok aç');
   }
 
   // Aktif dakika ekler. n: tam dakika (negatif/geçersiz ise 0).

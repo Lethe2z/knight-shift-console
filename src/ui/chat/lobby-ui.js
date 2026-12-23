@@ -12,29 +12,29 @@
   const LIMIT = { text: 500, log: 200 };
   const TABS = ['list', 'chat'];
   const CONN_STATES = ['off', 'connecting', 'online', 'error']; // bağlantı durumu (kullanıcı durumu değil)
-  const STATUS_TEXT = { online: 'Çevrimiçi', away: 'Uzakta', busy: 'Meşgul' };
+  const STATUS_TEXT = { online: tr('Çevrimiçi'), away: tr('Uzakta'), busy: tr('Meşgul') };
   const STATUS_RANK = { online: 0, away: 1, busy: 2 };
-  const CONSENT_TEXT = 'Lobiye bağlanırsan ŞU bilgiler Lobi sunucusuna gider ve bağlantı süresince bellekte tutulur: ' +
-    'takma adın, genel anahtar parmak izin, durumun ve (istersen) oda adresin. IP adresin kaydedilmez. Parmak izin sohbet kimliğinle aynıdır; odalarda seni tanıyanlar seni Lobi’de de eşleştirebilir. ' +
-    'Genel odadaki mesajlar kaydedilmez ama orada herkes görür. Lobi sunucusunu kuran kişi trafiği görebilir. ' +
-    'İstediğin an kapatabilirsin.';
+  const CONSENT_TEXT = tr('Lobiye bağlanırsan ŞU bilgiler Lobi sunucusuna gider ve bağlantı süresince bellekte tutulur: ') +
+    tr('takma adın, genel anahtar parmak izin, durumun ve (istersen) oda adresin. IP adresin kaydedilmez. Parmak izin sohbet kimliğinle aynıdır; odalarda seni tanıyanlar seni Lobi’de de eşleştirebilir. ') +
+    tr('Genel odadaki mesajlar kaydedilmez ama orada herkes görür. Lobi sunucusunu kuran kişi trafiği görebilir. ') +
+    tr('İstediğin an kapatabilirsin.');
   const ERR_TEXT = {
-    format: 'Geçersiz istek.',
-    sig: 'İmza doğrulanamadı; kimliğini kontrol et.',
-    ts: 'Saatin Lobi ile arasında çok fark var; saatini kontrol et.',
-    replay: 'Tekrarlanan istek reddedildi.',
-    name: 'Bu ad kullanılamaz ya da kullanımda.',
-    rate: 'Çok hızlı gönderiyorsun; biraz bekle.',
-    size: 'Mesaj çok uzun (en fazla 500 karakter).',
-    banned: 'Bu anahtar Lobi tarafından engellendi.',
-    denied: 'Bu işlem için yetkin yok.',
+    format: tr('Geçersiz istek.'),
+    sig: tr('İmza doğrulanamadı; kimliğini kontrol et.'),
+    ts: tr('Saatin Lobi ile arasında çok fark var; saatini kontrol et.'),
+    replay: tr('Tekrarlanan istek reddedildi.'),
+    name: tr('Bu ad kullanılamaz ya da kullanımda.'),
+    rate: tr('Çok hızlı gönderiyorsun; biraz bekle.'),
+    size: tr('Mesaj çok uzun (en fazla 500 karakter).'),
+    banned: tr('Bu anahtar Lobi tarafından engellendi.'),
+    denied: tr('Bu işlem için yetkin yok.'),
     full: 'Lobi dolu; biraz sonra tekrar dene.',
-    replaced: 'Aynı anahtarla başka bir yerden bağlandın.',
-    kicked: 'Yönetici seni attı.'
+    replaced: tr('Aynı anahtarla başka bir yerden bağlandın.'),
+    kicked: tr('Yönetici seni attı.')
   };
-  const ERR_DEFAULT = 'Bir hata oluştu.';
-  const ERR_UNREACH = 'Lobi erişilemiyor; adresi kontrol et ya da sonra tekrar dene.';
-  const ADDR_HINT = 'Adres wss://… biçiminde olmalı (örnek: wss://lobi.ornek.workers.dev).';
+  const ERR_DEFAULT = tr('Bir hata oluştu.');
+  const ERR_UNREACH = tr('Lobi erişilemiyor; adresi kontrol et ya da sonra tekrar dene.');
+  const ADDR_HINT = tr('Adres wss://… biçiminde olmalı (örnek: wss://lobi.ornek.workers.dev).');
 
   // ---------- Saf yardımcılar (DOM yok) ----------
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -54,10 +54,10 @@
 
   // Rozet metni: Kapalı / Bağlanıyor / Çevrimiçi (N kişi) / Hata
   function badgeText(status, count) {
-    if (status === 'online') return 'Çevrimiçi (' + (Number(count) || 0) + ' kişi)';
-    if (status === 'connecting') return 'Bağlanıyor';
-    if (status === 'error') return 'Hata';
-    return 'Kapalı';
+    if (status === 'online') return tr('Çevrimiçi (') + (Number(count) || 0) + tr(' kişi)');
+    if (status === 'connecting') return tr('Bağlanıyor');
+    if (status === 'error') return tr('Hata');
+    return tr('Kapalı');
   }
 
   // Sunucu hata kodu -> Türkçe metin (bilinmeyen kod: genel metin; ham sunucu mesajı gösterilmez)
@@ -100,7 +100,7 @@
   function checkAddress(s) {
     const v = strOf(s).trim();
     if (!v) return null;
-    if (v.length > 300) return 'Adres çok uzun.';
+    if (v.length > 300) return tr('Adres çok uzun.');
     if (/^wss:\/\/[^\s\/?#]+$/i.test(v) || /^https:\/\/[^\s\/?#]+$/i.test(v)) return null;
     if (/^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(v)) return null; // yalnız yerel test
     return ADDR_HINT;
@@ -123,7 +123,7 @@
 
   // Engel listesi: takma ad ya da '(bilinmiyor)'
   function banNameText(name) {
-    return typeof name === 'string' && name ? clipText(name, 20) : '(bilinmiyor)';
+    return typeof name === 'string' && name ? clipText(name, 20) : tr('(bilinmiyor)');
   }
 
   // Engel zamanı: GG.AA.YYYY SS:DD (yerel). ts 0 ya da geçersizse boş metin (gösterilmez).
@@ -199,8 +199,8 @@
   }
   function copyText(text, okMsg) {
     const c = window.navigator && window.navigator.clipboard;
-    if (!text || !c || typeof c.writeText !== 'function') { note('Kopyalanamadı.'); return; }
-    c.writeText(text).then(() => note(okMsg), () => note('Kopyalanamadı.'));
+    if (!text || !c || typeof c.writeText !== 'function') { note(tr('Kopyalanamadı.')); return; }
+    c.writeText(text).then(() => note(okMsg), () => note(tr('Kopyalanamadı.')));
   }
 
   // ---------- Durum ----------
@@ -211,7 +211,8 @@
   let usersSig = null;          // liste yeniden çizim imzası
   let logLoaded = false;        // geçmiş yalnız bir kez yüklenir
   let openMenu = null;          // { fp, li, trig, menu }
-  let curTab = 'list';
+  let curTab = 'chat';
+  let openedOnce = false;       // ortak oda varsa bölüm ilk görünüşte açık gelir
   let dirty = false;            // panel ayar alanlarında kaydedilmemiş değişiklik
   let mDirty = false;           // Ayarlar penceresindeki adres alanı
 
@@ -226,8 +227,8 @@
     const det = el('details', 'lobi-sec');
     det.id = 'lobiSec';
     const sum = el('summary', 'lobi-sum');
-    sum.appendChild(el('span', 'lobi-title', 'Lobi'));
-    R.badge = el('span', 'lobi-badge', 'Kapalı');
+    sum.appendChild(el('span', 'lobi-title', tr('Lobi')));
+    R.badge = el('span', 'lobi-badge', tr('Kapalı'));
     sum.appendChild(R.badge);
     det.appendChild(sum);
 
@@ -237,7 +238,7 @@
     R.toggle.type = 'checkbox';
     R.toggle.id = 'lobiVisible';
     R.toggle.setAttribute('role', 'switch');
-    sw.append(R.toggle, doc.createTextNode(' Çevrimiçi görün'));
+    sw.append(R.toggle, doc.createTextNode(tr(' Çevrimiçi görün')));
     det.appendChild(sw);
     R.toggle.addEventListener('change', () => {
       if (R.toggle.checked) { R.toggle.checked = false; showConsent(true); return; }
@@ -249,12 +250,16 @@
     R.consent = el('div', 'lobi-consent');
     R.consent.hidden = true;
     R.consent.appendChild(el('p', 'lobi-consent-text', CONSENT_TEXT));
+    R.joinName = field(tr('Takma ad (2–20)'), 'lobiJoinName', tr('Takma adın'), 20);
+    R.consent.appendChild(R.joinName.wrap);
     const cRow = el('div', 'chat-row');
-    R.yes = btn('Anladım, çevrimiçi görün', 'primary', () => {
+    R.yes = btn(tr('Anladım, genel odaya katıl'), 'primary', () => {
+      const name = R.joinName.input.value.trim();
+      if (!name || !validName(name)) { note(tr('Takma ad 2–20 karakter olmalı: harf, rakam, _ . -')); R.joinName.input.focus(); return; }
       showConsent(false);
-      cx('setConfig', { visible: true }).then(refresh);
+      cx('setConfig', { name, visible: true }).then(refresh);
     });
-    const no = btn('Vazgeç', 'ghost', () => { showConsent(false); paint(); });
+    const no = btn(tr('Vazgeç'), 'ghost', () => { showConsent(false); paint(); });
     cRow.append(R.yes, no);
     R.consent.appendChild(cRow);
     det.appendChild(R.consent);
@@ -262,14 +267,15 @@
     // Çevrimdışı / hata durumu
     R.offline = el('div', 'lobi-offline');
     R.offlineText = el('p', 'lobi-hint');
-    R.retry = btn('Yeniden dene', 'ghost', onRetry);
-    R.offline.append(R.offlineText, R.retry);
+    R.retry = btn(tr('Yeniden dene'), 'ghost', onRetry);
+    R.join = btn(tr('Genel odaya katıl'), 'primary', () => showConsent(true));
+    R.offline.append(R.offlineText, R.join, R.retry);
     det.appendChild(R.offline);
 
     // Sekmeler: Liste / Genel oda
     R.tabBar = el('div', 'lobi-tabs');
     R.tabBar.setAttribute('role', 'tablist');
-    const tabLabel = { list: 'Liste', chat: 'Genel oda' };
+    const tabLabel = { list: tr('Liste'), chat: tr('Genel oda') };
     for (const key of TABS) {
       const b = el('button', 'lobi-tab', tabLabel[key]);
       b.type = 'button';
@@ -291,7 +297,7 @@
     R.count = el('div', 'lobi-hint');
     R.ul = el('ul', 'lobi-ul');
     R.ul.setAttribute('role', 'list');
-    R.noUsers = el('p', 'lobi-hint', 'Şu an kimse görünmüyor.');
+    R.noUsers = el('p', 'lobi-hint', tr('Şu an kimse görünmüyor.'));
     R_pan.list.append(R.count, R.ul, R.noUsers);
 
     // Genel oda sekmesi
@@ -302,9 +308,9 @@
     R.log = el('div', 'lobi-log');
     R.log.setAttribute('role', 'log');
     R.log.setAttribute('aria-live', 'polite');
-    R.log.setAttribute('aria-label', 'Genel oda mesajları');
-    R.logEmpty = el('p', 'lobi-hint', 'Henüz mesaj yok.');
-    R.chatHint = el('p', 'lobi-hint', 'Çevrimiçi olunca yazabilirsin.');
+    R.log.setAttribute('aria-label', tr('Genel oda mesajları'));
+    R.logEmpty = el('p', 'lobi-hint', tr('Henüz mesaj yok.'));
+    R.chatHint = el('p', 'lobi-hint', tr('Çevrimiçi olunca yazabilirsin.'));
     R.form = el('form', 'lobi-composer');
     R.form.noValidate = true;
     R.form.addEventListener('submit', onSend);
@@ -313,11 +319,11 @@
     R.input.maxLength = LIMIT.text;
     R.input.autocomplete = 'off';
     R.input.spellcheck = false;
-    R.input.placeholder = 'Genel odaya yaz…';
-    R.input.setAttribute('aria-label', 'Genel oda mesajı');
+    R.input.placeholder = tr('Genel odaya yaz…');
+    R.input.setAttribute('aria-label', tr('Genel oda mesajı'));
     R.input.addEventListener('input', updCount);
     R.counter = el('span', 'lobi-count', '0/' + LIMIT.text);
-    R.send = btn('Gönder', 'primary');
+    R.send = btn(tr('Gönder'), 'primary');
     R.send.type = 'submit';
     R.form.append(R.input, R.counter, R.send);
     R_pan.chat.append(R.log, R.logEmpty, R.chatHint, R.form);
@@ -338,17 +344,17 @@
     const det = el('details', 'lobi-set lobi-bans');
     det.id = 'lobiBans';
     det.hidden = true;
-    R.bansSum = el('summary', 'lobi-sum2', 'Engellenenler (0)');
+    R.bansSum = el('summary', 'lobi-sum2', tr('Engellenenler (0)'));
     det.appendChild(R.bansSum);
     const row = el('div', 'chat-row');
-    row.appendChild(btn('Yenile', 'ghost', () => {
+    row.appendChild(btn(tr('Yenile'), 'ghost', () => {
       cx('banlist').then((r) => {
-        if (r === null || (r && r.ok === false)) say(R.bansMsg, (r && r.error) || 'Liste alınamadı.');
+        if (r === null || (r && r.ok === false)) say(R.bansMsg, (r && r.error) || tr('Liste alınamadı.'));
       });
     }));
     R.bansMsg = el('div', 'lobi-status');
     R.bansMsg.setAttribute('role', 'status');
-    R.bansEmpty = el('p', 'lobi-hint', 'Engelli kimse yok.');
+    R.bansEmpty = el('p', 'lobi-hint', tr('Engelli kimse yok.'));
     R.bansUl = el('ul', 'lobi-ul lobi-bans-ul');
     R.bansUl.setAttribute('role', 'list');
     det.append(row, R.bansMsg, R.bansEmpty, R.bansUl);
@@ -370,7 +376,7 @@
     b.addEventListener('click', () => {
       if (!armed) {
         armed = true;
-        b.textContent = 'Emin misin?';
+        b.textContent = tr('Emin misin?');
         b.classList.add('armed');
         t = setTimeout(disarm, 6000);
         return;
@@ -389,10 +395,10 @@
     fpEl.title = b.fp;
     info.appendChild(fpEl);
     const when = fmtDate(b.ts);
-    if (when) info.appendChild(el('span', 'lobi-hint', 'Engellendi: ' + when));
-    const act = confirmBtn('Engeli kaldır', () => {
+    if (when) info.appendChild(el('span', 'lobi-hint', tr('Engellendi: ') + when));
+    const act = confirmBtn(tr('Engeli kaldır'), () => {
       cx('unban', b.fp).then((r) => {
-        if (r === null || (r && r.ok === false)) say(R.bansMsg, (r && r.error) || 'Engel kaldırılamadı.');
+        if (r === null || (r && r.ok === false)) say(R.bansMsg, (r && r.error) || tr('Engel kaldırılamadı.'));
       });
     });
     li.append(info, act);
@@ -409,7 +415,7 @@
     }
     R.bansDet.hidden = false;
     const items = Array.isArray(list) ? list.filter((b) => b && typeof b === 'object' && typeof b.fp === 'string') : [];
-    R.bansSum.textContent = 'Engellenenler (' + items.length + ')';
+    R.bansSum.textContent = tr('Engellenenler (') + items.length + ')';
     R.bansEmpty.hidden = items.length > 0;
     const sig = items.map((b) => [b.fp, b.name, b.ts].join('\u0001')).join('\u0002');
     if (sig === bansSig) return;
@@ -422,41 +428,41 @@
   function buildSettings() {
     const set = el('details', 'lobi-set');
     set.id = 'lobiSetDet';
-    set.appendChild(el('summary', 'lobi-sum2', 'Ayarlar ve kimlik'));
+    set.appendChild(el('summary', 'lobi-sum2', tr('Ayarlar ve kimlik')));
 
-    R.url = field('Lobi adresi', 'lobiUrl', 'wss://…workers.dev', 300);
-    R.name = field('Takma ad (2–20)', 'lobiName', 'Takma adın', 20);
+    R.url = field(tr('Lobi adresi'), 'lobiUrl', 'wss://…workers.dev', 300);
+    R.name = field(tr('Takma ad (2–20)'), 'lobiName', tr('Takma adın'), 20);
     R.url.input.addEventListener('input', () => { dirty = true; });
     R.name.input.addEventListener('input', () => { dirty = true; });
-    R.urlHint = el('p', 'lobi-hint', 'Boş bırakırsan Lobi devre dışı kalır.');
+    R.urlHint = el('p', 'lobi-hint', tr('Boş bırakırsan Lobi devre dışı kalır.'));
 
     const shareLab = el('label', 'lobi-check');
     R.share = el('input');
     R.share.type = 'checkbox';
     R.share.id = 'lobiShare';
     R.share.addEventListener('change', () => { dirty = true; });
-    shareLab.append(R.share, doc.createTextNode(' Oda adresimi paylaş'));
-    R.shareWarn = el('p', 'lobi-warn', 'Açıkken tünel adresin (oda) cevrimiçi listede herkese görünür.');
+    shareLab.append(R.share, doc.createTextNode(tr(' Oda adresimi paylaş')));
+    R.shareWarn = el('p', 'lobi-warn', tr('Açıkken tünel adresin (oda) cevrimiçi listede herkese görünür.'));
 
     R.saveMsg = el('div', 'lobi-status');
     R.saveMsg.setAttribute('role', 'status');
     const saveRow = el('div', 'chat-row');
-    saveRow.appendChild(btn('Kaydet', 'primary', onSaveCfg));
+    saveRow.appendChild(btn(tr('Kaydet'), 'primary', onSaveCfg));
 
     // Kimlik (parmak izi ve genel anahtar kopyalanabilir)
     const idBox = el('div', 'lobi-id');
-    idBox.appendChild(el('h4', 'lobi-h', 'Kimliğim'));
+    idBox.appendChild(el('h4', 'lobi-h', tr('Kimliğim')));
     const fpRow = el('div', 'lobi-idrow');
     R.fpCode = el('code', 'lobi-code', '—');
-    R.fpCopy = btn('Parmak izini kopyala', 'ghost', () => copyText(R.fpVal, 'Parmak izi kopyalandı.'));
-    fpRow.append(el('span', 'lobi-flabel', 'Parmak izi'), R.fpCode, R.fpCopy);
+    R.fpCopy = btn(tr('Parmak izini kopyala'), 'ghost', () => copyText(R.fpVal, tr('Parmak izi kopyalandı.')));
+    fpRow.append(el('span', 'lobi-flabel', tr('Parmak izi')), R.fpCode, R.fpCopy);
     const pkRow = el('div', 'lobi-idrow');
     R.pkCode = el('code', 'lobi-code lobi-pk', '—');
-    R.pkCopy = btn('Genel anahtarı kopyala', 'ghost', () => copyText(R.pkVal, 'Genel anahtar kopyalandı.'));
-    pkRow.append(el('span', 'lobi-flabel', 'Genel anahtar'), R.pkCode, R.pkCopy);
-    R.adminTag = el('p', 'lobi-hint', 'Yöneticisin: kick/ban komutları açık.');
+    R.pkCopy = btn(tr('Genel anahtarı kopyala'), 'ghost', () => copyText(R.pkVal, tr('Genel anahtar kopyalandı.')));
+    pkRow.append(el('span', 'lobi-flabel', tr('Genel anahtar')), R.pkCode, R.pkCopy);
+    R.adminTag = el('p', 'lobi-hint', tr('Yöneticisin: kick/ban komutları açık.'));
     idBox.append(fpRow, pkRow, R.adminTag,
-      el('p', 'lobi-hint', 'Yönetici anahtarı: Lobi sunucusundaki ADMIN_PK değeri bu genel anahtara eşitse yönetici olursun. Adımlar: lobby-server/KURULUM.md.'));
+      el('p', 'lobi-hint', tr('Yönetici anahtarı: Lobi sunucusundaki ADMIN_PK değeri bu genel anahtara eşitse yönetici olursun. Adımlar: lobby-server/KURULUM.md.')));
 
     set.append(R.url.wrap, R.urlHint, R.name.wrap, shareLab, R.shareWarn, saveRow, R.saveMsg, idBox);
     return set;
@@ -464,7 +470,9 @@
 
   function showConsent(on) {
     R.consent.hidden = !on;
-    if (on) R.yes.focus();
+    if (!on) return;
+    if (!R.joinName.input.value) R.joinName.input.value = ((snap && snap.config) || {}).name || '';
+    (R.joinName.input.value ? R.yes : R.joinName.input).focus();
   }
 
   function onRetry() {
@@ -478,12 +486,12 @@
   function onSaveCfg() {
     const url = R.url.input.value.trim();
     const name = R.name.input.value.trim();
-    const bad = checkAddress(url) || (validName(name) ? null : 'Takma ad 2–20 karakter olmalı: harf, rakam, _ . -');
+    const bad = checkAddress(url) || (validName(name) ? null : tr('Takma ad 2–20 karakter olmalı: harf, rakam, _ . -'));
     if (bad) { say(R.saveMsg, bad); return; }
     cx('setConfig', { url, name, shareRoom: R.share.checked }).then((r) => {
-      if (r === null || (r && r.ok === false)) { say(R.saveMsg, (r && r.msg) || 'Kaydedilemedi.'); return; }
+      if (r === null || (r && r.ok === false)) { say(R.saveMsg, (r && r.msg) || tr('Kaydedilemedi.')); return; }
       dirty = false;
-      say(R.saveMsg, 'Kaydedildi.');
+      say(R.saveMsg, tr('Kaydedildi.'));
       refresh();
     });
   }
@@ -512,7 +520,7 @@
 
   // ---------- Kullanıcı listesi ----------
   function renderList(users, admin, selfFp) {
-    R.count.textContent = users.length ? users.length + ' kişi görünüyor' : '';
+    R.count.textContent = users.length ? users.length + tr(' kişi görünüyor') : '';
     R.noUsers.hidden = users.length > 0;
     const sig = userSig(users) + '|' + selfFp + '|' + (admin ? 1 : 0);
     if (sig === usersSig) return;
@@ -535,13 +543,13 @@
     const nm = el('span', 'lobi-uname', clipText(u.name, 20));
     b.append(dot, nm);
     if (self) b.appendChild(el('span', 'lobi-tag', 'sen'));
-    if (u.admin) b.appendChild(el('span', 'lobi-tag', 'yönetici'));
+    if (u.admin) b.appendChild(el('span', 'lobi-tag', tr('yönetici')));
     if (roomOk(u.room)) {
       const r = el('span', 'lobi-tag lobi-room', 'oda');
-      r.title = 'Oda adresi paylaşılıyor';
+      r.title = tr('Oda adresi paylaşılıyor');
       b.appendChild(r);
     }
-    const label = clipText(u.name, 20) + ', ' + (STATUS_TEXT[st] || 'durum bilinmiyor') + (self ? ', sen' : '');
+    const label = clipText(u.name, 20) + ', ' + (STATUS_TEXT[st] || tr('durum bilinmiyor')) + (self ? tr(', sen') : '');
     b.setAttribute('aria-label', label);
     b.addEventListener('click', () => toggleMenu(u, li, b));
     li.appendChild(b);
@@ -562,7 +570,7 @@
     return mkItem(label, (b) => {
       if (!armed) {
         armed = true;
-        b.textContent = 'Emin misin? ' + label;
+        b.textContent = tr('Emin misin? ') + label;
         b.classList.add('armed');
         return;
       }
@@ -574,21 +582,21 @@
   function buildMenu(u, self) {
     const menu = el('div', 'lobi-menu');
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', clipText(u.name, 20) + ' için işlemler');
-    menu.appendChild(mkItem('Parmak izini kopyala', () => {
+    menu.setAttribute('aria-label', clipText(u.name, 20) + tr(' için işlemler'));
+    menu.appendChild(mkItem(tr('Parmak izini kopyala'), () => {
       closeMenu(true);
-      copyText(u.fp, 'Parmak izi kopyalandı.');
+      copyText(u.fp, tr('Parmak izi kopyalandı.'));
     }));
     if (!self && roomOk(u.room)) {
-      menu.appendChild(mkItem('Odasına katıl (adresi doldur)', () => {
+      menu.appendChild(mkItem(tr('Odasına katıl (adresi doldur)'), () => {
         closeMenu(true);
         joinRoom(u.room);
       }));
-      menu.appendChild(el('p', 'lobi-hint', 'Arkadaş ya da özel mesaj için ortak odaya gir: adres doldurulur, Katıl de.'));
+      menu.appendChild(el('p', 'lobi-hint', tr('Arkadaş ya da özel mesaj için ortak odaya gir: adres doldurulur, Katıl de.')));
     }
     if (isAdmin() && !self) {
-      menu.appendChild(confirmItem('At (kick)', () => { cx('kick', u.fp); }));
-      menu.appendChild(confirmItem('Engelle (ban)', () => { cx('ban', u.fp); }));
+      menu.appendChild(confirmItem(tr('At (kick)'), () => { cx('kick', u.fp); }));
+      menu.appendChild(confirmItem(tr('Engelle (ban)'), () => { cx('ban', u.fp); }));
     }
     menu.addEventListener('keydown', (e) => {
       const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
@@ -634,14 +642,14 @@
     const connScr = panel && panel.querySelector('.chat-connscr');
     const gear = panel && panel.querySelector('button[aria-label="Bağlantı ayarları"]');
     if (!addr || !connScr) {
-      copyText(room, 'Adres panoya kopyalandı; sohbet bağlantı ekranında yapıştır.');
+      copyText(room, tr('Adres panoya kopyalandı; sohbet bağlantı ekranında yapıştır.'));
       return;
     }
     addr.value = room;
     if (panel && panel.hidden && chatBtn) chatBtn.click();
     if (connScr.hidden && gear) gear.click();
     addr.focus();
-    note('Adres alana yazıldı; Katıl ile bağlan.');
+    note(tr('Adres alana yazıldı; Katıl ile bağlan.'));
   }
 
   // ---------- Genel oda ----------
@@ -727,11 +735,15 @@
     if (err) {
       R.offlineText.textContent = ERR_UNREACH + (st.error ? ' (' + clipText(st.error, 160) + ')' : '');
     } else if (off) {
-      R.offlineText.textContent = cfg.visible && !cfg.url
-        ? 'Lobi adresi girilmedi. Aşağıdaki Ayarlar bölümünden adresi yaz.'
-        : 'Lobi kapalı. Çevrimiçi görünmek için yukarıdaki anahtarı aç.';
+      R.offlineText.textContent = !cfg.url
+        ? tr('Lobi adresi girilmedi. Aşağıdaki Ayarlar bölümünden adresi yaz.')
+        : cfg.visible && s.blocked
+          ? tr('Genel oda için Ayarlar > Sohbet’ten durumunu "Arkadaşlara çevrimiçi ol" yap.')
+          : tr('Herkes aynı genel odada buluşur; adres ya da parola gerekmez.');
     }
     R.retry.hidden = !err;
+    R.join.hidden = !off || cfg.visible === true || !cfg.url || !R.consent.hidden;
+    if (cfg.url && !openedOnce) { openedOnce = true; doc.getElementById('lobiSec').open = true; }
 
     // Genel oda girişi yalnız çevrimiçiyken açık
     const on = status === 'online';
@@ -769,21 +781,21 @@
     const sec = el('details', 'lobi-set lobi-set-modal');
     sec.id = 'lobiSettingsSec';
     sec.open = true;
-    sec.appendChild(el('summary', 'lobi-sum2', 'Lobi'));
-    sec.appendChild(el('p', 'lobi-hint', 'Lobi adresi boşsa Lobi kapalıdır. Çevrimiçi görünmek için sohbet panelindeki Lobi bölümünü kullan.'));
-    const f = field('Lobi adresi', 'lobiModalUrl', 'wss://…workers.dev', 300);
+    sec.appendChild(el('summary', 'lobi-sum2', tr('Lobi')));
+    sec.appendChild(el('p', 'lobi-hint', tr('Lobi adresi boşsa Lobi kapalıdır. Çevrimiçi görünmek için sohbet panelindeki Lobi bölümünü kullan.')));
+    const f = field(tr('Lobi adresi'), 'lobiModalUrl', 'wss://…workers.dev', 300);
     f.input.addEventListener('input', () => { mDirty = true; });
     const msg = el('div', 'lobi-status');
     msg.setAttribute('role', 'status');
     const row = el('div', 'chat-row');
-    row.appendChild(btn('Kaydet', 'primary', () => {
+    row.appendChild(btn(tr('Kaydet'), 'primary', () => {
       const url = f.input.value.trim();
       const bad = checkAddress(url);
       if (bad) { say(msg, bad); return; }
       cx('setConfig', { url }).then((r) => {
-        if (r === null || (r && r.ok === false)) { say(msg, 'Kaydedilemedi.'); return; }
+        if (r === null || (r && r.ok === false)) { say(msg, tr('Kaydedilemedi.')); return; }
         mDirty = false;
-        say(msg, 'Kaydedildi.');
+        say(msg, tr('Kaydedildi.'));
         refresh();
       });
     }));

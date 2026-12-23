@@ -11,7 +11,7 @@
   if (!L) return;
   const doc = document;
   const STYLE_ID = 'dcLayoutStyle';
-  const MODE_LABEL = { asis: 'Olduğu gibi', pause: 'Durdur', hide: 'Gizle' };
+  const MODE_LABEL = { asis: tr('Olduğu gibi'), pause: tr('Durdur'), hide: tr('Gizle') };
 
   let state = load();
   let secRoot = null;          // Ayarlar > Animasyonları durdur bölümü
@@ -101,12 +101,12 @@
   function buildSettings() {
     const det = el('details', 'dc-layout-settings');
     det.id = 'dcLayoutSettings';
-    det.appendChild(el('summary', null, 'Animasyonları durdur'));
-    det.appendChild(el('p', 'dc-layout-note', 'Olduğu gibi: değişmez. Durdur: animasyon ya da çizim donar, katman görünür kalır. Gizle: katman kapanır ve işlemci harcamaz. Sekme sütunlarındaki kutular, o sekme açıkken katmanı ayrıca durdurur.'));
+    det.appendChild(el('summary', null, tr('Animasyonları durdur')));
+    det.appendChild(el('p', 'dc-layout-note', tr('Olduğu gibi: değişmez. Durdur: animasyon ya da çizim donar, katman görünür kalır. Gizle: katman kapanır ve işlemci harcamaz. Sekme sütunlarındaki kutular, o sekme açıkken katmanı ayrıca durdurur.')));
 
     const refs = { selects: new Map(), tabBoxes: new Map() };
     const scopeRow = el('div', 'dc-layout-row');
-    scopeRow.appendChild(el('span', null, 'Kapsam'));
+    scopeRow.appendChild(el('span', null, tr('Kapsam')));
     const scopeWrap = el('span', 'dc-layout-radios');
     const mkRadio = (value, text) => {
       const lab = el('label', null);
@@ -125,16 +125,16 @@
       scopeWrap.appendChild(lab);
       return inp;
     };
-    refs.global = mkRadio('global', 'Tüm temalar');
-    refs.theme = mkRadio('theme', 'Yalnız bu tema');
+    refs.global = mkRadio('global', tr('Tüm temalar'));
+    refs.theme = mkRadio('theme', tr('Yalnız bu tema'));
     refs.themeLbl = refs.theme.parentNode;
     scopeRow.appendChild(scopeWrap);
     det.appendChild(scopeRow);
 
     // Başlık satırı: katman | genel | sekmeler
     const head = el('div', 'dc-layout-row dc-layout-headrow');
-    head.appendChild(el('span', null, 'Katman'));
-    head.appendChild(el('span', 'dc-layout-colh', 'Genel'));
+    head.appendChild(el('span', null, tr('Katman')));
+    head.appendChild(el('span', 'dc-layout-colh', tr('Genel')));
     const tabHeads = el('span', 'dc-layout-tabs');
     for (const t of L.TAB_IDS) tabHeads.appendChild(el('span', 'dc-layout-colh', L.TAB_LABELS[t]));
     head.appendChild(tabHeads);
@@ -144,7 +144,7 @@
       const row = el('div', 'dc-layout-row');
       row.appendChild(el('span', null, Ly.label));
       const sel = doc.createElement('select');
-      sel.setAttribute('aria-label', Ly.label + ' durumu');
+      sel.setAttribute('aria-label', Ly.label + tr(' durumu'));
       for (const m of L.allowedModes(Ly.key)) {
         const o = doc.createElement('option');
         o.value = m;
@@ -159,8 +159,8 @@
       for (const t of L.TAB_IDS) {
         const cb = doc.createElement('input');
         cb.type = 'checkbox';
-        cb.setAttribute('aria-label', Ly.label + ' — ' + L.TAB_LABELS[t] + ' sekmesinde durdur');
-        cb.title = L.TAB_LABELS[t] + ' sekmesinde durdur';
+        cb.setAttribute('aria-label', Ly.label + ' — ' + L.TAB_LABELS[t] + tr(' sekmesinde durdur'));
+        cb.title = L.TAB_LABELS[t] + tr(' sekmesinde durdur');
         cb.addEventListener('change', () => setTabMode(t, key, cb.checked ? 'pause' : 'asis'));
         refs.tabBoxes.set(t + '|' + key, cb);
         tabs.appendChild(cb);
@@ -169,7 +169,7 @@
       det.appendChild(row);
     }
 
-    const resetBtn = el('button', 'btn sm ghost', 'Varsayılana dön');
+    const resetBtn = el('button', 'btn sm ghost', tr('Varsayılana dön'));
     resetBtn.type = 'button';
     resetBtn.addEventListener('click', () => {
       state = L.reset(state, themeId());
@@ -200,7 +200,7 @@
     secRefs.global.checked = s.scope === 'global';
     secRefs.theme.checked = s.scope === 'theme';
     const lbl = secRefs.themeLbl.lastChild;
-    if (lbl) lbl.textContent = ' Yalnız bu tema' + (themeId() ? ' (' + themeId() + ')' : '');
+    if (lbl) lbl.textContent = tr(' Yalnız bu tema') + (themeId() ? ' (' + themeId() + ')' : '');
     const map = baseMap();
     for (const [key, sel] of secRefs.selects) {
       if (sel.value !== map[key]) sel.value = map[key];

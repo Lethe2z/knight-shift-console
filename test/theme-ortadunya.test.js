@@ -19,7 +19,7 @@ function listEntry(id) {
   const line = themesSrc.split('\n').find((l) => new RegExp("^\\s*\\{ id: '" + id + "'").test(l));
   if (!line) return null;
   const str = (key) => {
-    const r = line.match(new RegExp(key + ":\\s*'((?:[^'\\\\]|\\\\.)*)'"));
+    const r = line.match(new RegExp(key + ":\\s*(?:tr\\()?'((?:[^'\\\\]|\\\\.)*)'"));
     return r ? r[1] : undefined;
   };
   const sw = line.match(/sw:\s*\[([^\]]*)\]/);

@@ -59,7 +59,7 @@ test('açılış penceresinde seçim pickedPresence ile okunur (offline ayrı)',
 test('Ayarlar > Sohbet: üç radyo, "Her açılışta sor" kutusu kalır', () => {
   const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /R\.setOffline = radio\('csSetOffline', 'csSetPresence', 'offline'/);
-  assert.match(src, /R\.setAsk = check\('csSetAsk', 'Her açılışta sor', false\)/);
+  assert.match(src, /R\.setAsk = check\('csSetAsk', tr\('Her açılışta sor'\), false\)/);
   assert.match(src, /R\.setOffline\.inp\.addEventListener\('change', onSetPresence\)/);
   assert.match(src, /R\.setOffline\.inp\.checked = pr\.presence === 'offline';/);
   assert.match(src, /fs\.append\(R\.setFriends\.w, R\.setHidden\.w, R\.setOffline\.w\)/);
@@ -67,7 +67,7 @@ test('Ayarlar > Sohbet: üç radyo, "Her açılışta sor" kutusu kalır', () =>
 
 test('chat-ui: çevrimdışıyken üst şerit "Çevrimdışısın" der ve Sohbeti aç pasif olur', () => {
   const src = read('src/ui/chat/chat-ui.js');
-  assert.match(src, /if \(isOffline\(\)\) return 'Çevrimdışısın';/);
+  assert.match(src, /if \(isOffline\(\)\) return tr\('Çevrimdışısın'\);/);
   assert.match(src, /refs\.openNet\.disabled = !idle \|\| off;/);
   assert.match(src, /refs\.openLocal\.disabled = !idle \|\| off;/);
   assert.match(src, /if \(isOffline\(\)\) \{ setOpenMsg\(OFFLINE_HINT\); return; \}/);
@@ -76,8 +76,8 @@ test('chat-ui: çevrimdışıyken üst şerit "Çevrimdışısın" der ve Sohbet
 test('chat-ui: çevrimdışı metni backend (chat-manager) ile aynı', () => {
   const ui = read('src/ui/chat/chat-ui.js');
   const mgr = read('src/main/chat/chat-manager.js');
-  const uiText = /const OFFLINE_HINT = '([^']+)'/.exec(ui);
-  const mgrText = /const OFFLINE_TEXT = '([^']+)'/.exec(mgr);
+  const uiText = /const OFFLINE_HINT = tr\('([^']+)'\)/.exec(ui);
+  const mgrText = /const OFFLINE_TEXT = tr\('([^']+)'\)/.exec(mgr);
   assert.ok(uiText && mgrText, 'iki metin de bulunmalı');
   assert.equal(uiText[1], mgrText[1]);
 });

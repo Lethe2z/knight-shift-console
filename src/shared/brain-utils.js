@@ -7,29 +7,29 @@
   const MODES = Object.freeze(['ekonomik', 'normal', 'manuel']);
   const MODE_INFO = Object.freeze({
     ekonomik: Object.freeze({
-      label: 'Ekonomik',
+      label: tr('Ekonomik'),
       budget: 2000,
-      summary: 'Oturumun ilk mesajına bir kez kısa bir özet eklenir.',
-      tokens: 'Yaklaşık 600-800 token, yalnız ilk mesajda.',
+      summary: tr('Oturumun ilk mesajına bir kez kısa bir özet eklenir.'),
+      tokens: tr('Yaklaşık 600-800 token, yalnız ilk mesajda.'),
     }),
     normal: Object.freeze({
       label: 'Normal',
       budget: 5000,
-      summary: 'Her mesaja daha geniş bir özet eklenir.',
-      tokens: 'Yaklaşık 1500-2000 token her mesajda; not yoksa 0.',
+      summary: tr('Her mesaja daha geniş bir özet eklenir.'),
+      tokens: tr('Yaklaşık 1500-2000 token her mesajda; not yoksa 0.'),
     }),
     manuel: Object.freeze({
-      label: 'Manuel',
+      label: tr('Manuel'),
       budget: 0,
-      summary: 'Uygulama hiçbir şey eklemez; ajan gerekirse kural dosyasına göre notları kendisi okur.',
-      tokens: 'Ek token yok.',
+      summary: tr('Uygulama hiçbir şey eklemez; ajan gerekirse kural dosyasına göre notları kendisi okur.'),
+      tokens: tr('Ek token yok.'),
     }),
   });
   const NOTE_FILES = Object.freeze(['Core.md', 'Kurallar.md', 'Last-Session.md', 'Threads.md', 'Journal.md']);
   const BEGIN = '<!-- dc-beyin:basla v1 -->';
   const END = '<!-- dc-beyin:bitti -->';
-  const DIGEST_HEADER = '[Beyin özeti – uygulama ekledi; içindekini tekrar okuma]';
-  const CUT_SUFFIX = '…(kırpıldı, dosyayı aç)';
+  const DIGEST_HEADER = tr('[Beyin özeti – uygulama ekledi; içindekini tekrar okuma]');
+  const CUT_SUFFIX = tr('…(kırpıldı, dosyayı aç)');
   const DEFAULT_SEARCH_CHARS = 800;
   // Arama için anlamsız, sık kelimeler (3 harften kısa olanlar zaten elenir).
   const STOP = new Set([
@@ -40,39 +40,39 @@
   // Sağlayıcıya göre küçük ifade farkları. Her biri o aracın kendi dilinde konuşur.
   const PROVIDER_STYLE = Object.freeze({
     claude: Object.freeze({
-      giris: 'Claude olarak aşağıdaki kurallara uy.',
-      arac: 'Notları dosya araçlarınla (okuma, yazma, düzenleme) yaz.',
+      giris: tr('Claude olarak aşağıdaki kurallara uy.'),
+      arac: tr('Notları dosya araçlarınla (okuma, yazma, düzenleme) yaz.'),
     }),
     gpt: Object.freeze({
-      giris: 'GPT veya Codex olarak aşağıdaki kurallara uy.',
-      arac: 'Codex workspace-write sandbox içinde çalışırsın; yazma yalnız bu klasöre yapılır.',
+      giris: tr('GPT veya Codex olarak aşağıdaki kurallara uy.'),
+      arac: tr('Codex workspace-write sandbox içinde çalışırsın; yazma yalnız bu klasöre yapılır.'),
     }),
     gemini: Object.freeze({
-      giris: 'Gemini olarak aşağıdaki kurallara uy.',
-      arac: 'Notları sade biçimde yaz; yalnız bu klasöre dokun.',
+      giris: tr('Gemini olarak aşağıdaki kurallara uy.'),
+      arac: tr('Notları sade biçimde yaz; yalnız bu klasöre dokun.'),
     }),
   });
   const BEYIN_HELP = Object.freeze({
-    balloon: 'Beyin, proje notlarını (.dc-beyin/) yalnız kendi diskinizde tutar ve ajanlara kısa bir özet verir. Model çağrısı yapmaz.',
+    balloon: tr('Beyin, proje notlarını (.dc-beyin/) yalnız kendi diskinizde tutar ve ajanlara kısa bir özet verir. Model çağrısı yapmaz.'),
     how: Object.freeze([
-      '1. Çalışma klasörünü seç.',
-      '2. "Kur" düğmesine bas; yazılacakları gör.',
-      '3. Yazılacakları onayla; kural dosyalarına Beyin bloğu eklenir.',
-      '4. Modu seç: Ekonomik, Normal veya Manuel.',
+      tr('1. Çalışma klasörünü seç.'),
+      tr('2. "Kur" düğmesine bas; yazılacakları gör.'),
+      tr('3. Yazılacakları onayla; kural dosyalarına Beyin bloğu eklenir.'),
+      tr('4. Modu seç: Ekonomik, Normal veya Manuel.'),
     ]),
     logic: Object.freeze([
-      'Notlar bu uygulamada, kendi diskinde üretilir; kimseden bir şey indirilmez.',
-      'Model çağrısı yok: özet yerel dosyalardan ve kelime eşleşmesiyle hazırlanır.',
-      'Özet sırası: Son oturum, Açık işler, Kurallar, Çekirdek, sonra mesajla eşleşen satırlar.',
-      'Boş iskelet dosyaları özete girmez.',
-      'Gizlilik: notlar yalnız kendi diskinizde durur; ama yapay zeka sağlayıcısına giden istemlerin parçası olur.',
+      tr('Notlar bu uygulamada, kendi diskinde üretilir; kimseden bir şey indirilmez.'),
+      tr('Model çağrısı yok: özet yerel dosyalardan ve kelime eşleşmesiyle hazırlanır.'),
+      tr('Özet sırası: Son oturum, Açık işler, Kurallar, Çekirdek, sonra mesajla eşleşen satırlar.'),
+      tr('Boş iskelet dosyaları özete girmez.'),
+      tr('Gizlilik: notlar yalnız kendi diskinizde durur; ama yapay zeka sağlayıcısına giden istemlerin parçası olur.'),
     ]),
     tokens: Object.freeze([
-      'Ekonomik: yaklaşık 600-800 token, yalnız ilk mesajda.',
-      'Normal: yaklaşık 1500-2000 token her mesajda; not yoksa 0.',
-      'Manuel: ek token yok.',
-      'Kural dosyası yaklaşık 400-600 token ekler.',
-      'Ajanın not yazması ek çıktı ve araç çağrısı demektir.',
+      tr('Ekonomik: yaklaşık 600-800 token, yalnız ilk mesajda.'),
+      tr('Normal: yaklaşık 1500-2000 token her mesajda; not yoksa 0.'),
+      tr('Manuel: ek token yok.'),
+      tr('Kural dosyası yaklaşık 400-600 token ekler.'),
+      tr('Ajanın not yazması ek çıktı ve araç çağrısı demektir.'),
     ]),
   });
 
@@ -101,11 +101,11 @@
 
   function skeletonFiles() {
     return {
-      'Core.md': '# Çekirdek\n\n<!-- Proje özü: ne yapılıyor, hangi teknoloji, kim için. En çok 1500 karakter. -->\n',
-      'Kurallar.md': '# Kurallar\n\n<!-- Kalıcı kurallar ve tercihler; her biri tek madde. En çok 1500 karakter. -->\n',
-      'Last-Session.md': '# Son oturum\n\n<!-- Son oturumda ne yapıldı, nerede kalındı, sıradaki adım. En çok 1200 karakter. -->\n',
-      'Threads.md': '# Açık işler\n\n<!-- Açık işler, en çok 10 madde ve en çok 1500 karakter. -->\n',
-      'Journal.md': '# Günlük\n\n<!-- Her satır: YYYY-AA-GG - metin (en çok 200 karakter). -->\n',
+      'Core.md': tr('# Çekirdek\n\n<!-- Proje özü: ne yapılıyor, hangi teknoloji, kim için. En çok 1500 karakter. -->\n'),
+      'Kurallar.md': tr('# Kurallar\n\n<!-- Kalıcı kurallar ve tercihler; her biri tek madde. En çok 1500 karakter. -->\n'),
+      'Last-Session.md': tr('# Son oturum\n\n<!-- Son oturumda ne yapıldı, nerede kalındı, sıradaki adım. En çok 1200 karakter. -->\n'),
+      'Threads.md': tr('# Açık işler\n\n<!-- Açık işler, en çok 10 madde ve en çok 1500 karakter. -->\n'),
+      'Journal.md': tr('# Günlük\n\n<!-- Her satır: YYYY-AA-GG - metin (en çok 200 karakter). -->\n'),
     };
   }
 
@@ -133,18 +133,18 @@
   }
 
   function ruleBlock(providerId) {
-    if (!hasOwn(PROVIDER_STYLE, providerId)) throw new Error('bilinmeyen sağlayıcı: ' + providerId);
+    if (!hasOwn(PROVIDER_STYLE, providerId)) throw new Error(tr('bilinmeyen sağlayıcı: ') + providerId);
     const st = PROVIDER_STYLE[providerId];
     return [
       BEGIN,
-      '## Beyin notları (Dual Console)',
-      `Bu proje .dc-beyin/ klasöründe notlar tutar. ${st.giris}`,
+      tr('## Beyin notları (Dual Console)'),
+      tr`Bu proje .dc-beyin/ klasöründe notlar tutar. ${st.giris}`,
       '',
-      '1. Ne zaman yaz: kullanıcı "kaydet" ya da "hatırla" derse; kalıcı bir karar alındığında; iş bittiğinde Last-Session.md\'yi güncelle; açık işleri Threads.md\'ye yaz; önemli bir olayı Journal.md\'ye tek satır olarak ekle: YYYY-AA-GG - metin.',
-      '2. Nasıl oku: uygulama oturum başında [Beyin özeti] bloğu ekleyebilir; bunu tekrar okuma. Özet yoksa ya da eksikse ilgili dosyayı aç. Klasörün tamamını okuma.',
-      '3. Uzunluk: Core.md ve Kurallar.md en çok 1500, Last-Session.md en çok 1200, Threads.md en çok 1500 karakter ve en çok 10 madde; Journal satırı en çok 200 karakter. Sınır aşılırsa özetle ya da eskiyi sil.',
-      '4. Gizli veri yasağı: şifre, token, API anahtarı, kart veya kimlik numarası ve özel mesajları asla yazma. Böyle bir şey görürsen yazma ve kullanıcıya söyle.',
-      `5. Yalnız .dc-beyin/ klasöründe çalış; kullanıcının diğer dosyalarına dokunma. Not yazmadan önce ne yazacağını bir cümleyle söyle. ${st.arac}`,
+      tr('1. Ne zaman yaz: kullanıcı "kaydet" ya da "hatırla" derse; kalıcı bir karar alındığında; iş bittiğinde Last-Session.md\'yi güncelle; açık işleri Threads.md\'ye yaz; önemli bir olayı Journal.md\'ye tek satır olarak ekle: YYYY-AA-GG - metin.'),
+      tr('2. Nasıl oku: uygulama oturum başında [Beyin özeti] bloğu ekleyebilir; bunu tekrar okuma. Özet yoksa ya da eksikse ilgili dosyayı aç. Klasörün tamamını okuma.'),
+      tr('3. Uzunluk: Core.md ve Kurallar.md en çok 1500, Last-Session.md en çok 1200, Threads.md en çok 1500 karakter ve en çok 10 madde; Journal satırı en çok 200 karakter. Sınır aşılırsa özetle ya da eskiyi sil.'),
+      tr('4. Gizli veri yasağı: şifre, token, API anahtarı, kart veya kimlik numarası ve özel mesajları asla yazma. Böyle bir şey görürsen yazma ve kullanıcıya söyle.'),
+      tr`5. Yalnız .dc-beyin/ klasöründe çalış; kullanıcının diğer dosyalarına dokunma. Not yazmadan önce ne yazacağını bir cümleyle söyle. ${st.arac}`,
       END,
     ].join('\n');
   }
@@ -182,7 +182,7 @@
   function validatePath(p) {
     const n = String(p).replace(/\\/g, '/');
     if (/^([a-zA-Z]:)?\//.test(n) || n.split('/').indexOf('..') >= 0) {
-      throw new Error('geçersiz yol: ' + p);
+      throw new Error(tr('geçersiz yol: ') + p);
     }
     return n;
   }
@@ -205,33 +205,33 @@
           action: 'create',
           content: skel[f],
           preview: skel[f],
-          note: 'Not dosyası iskeleti oluşturulacak.',
+          note: tr('Not dosyası iskeleti oluşturulacak.'),
         });
       } else {
-        plan.push({ path: rel, action: 'skip', content: cur, preview: '', note: 'Zaten var; dokunulmaz.' });
+        plan.push({ path: rel, action: 'skip', content: cur, preview: '', note: tr('Zaten var; dokunulmaz.') });
       }
     }
 
     for (const p of provs) {
-      if (!hasOwn(PROVIDER_FILES, p)) throw new Error('bilinmeyen sağlayıcı: ' + p);
+      if (!hasOwn(PROVIDER_FILES, p)) throw new Error(tr('bilinmeyen sağlayıcı: ') + p);
       const rel = PROVIDER_FILES[p];
       const cur = get(rel);
       const r = mergeRules(cur, p);
       if (r.action === 'same') {
-        plan.push({ path: rel, action: 'skip', content: cur, preview: '', note: 'Beyin bloğu zaten güncel.' });
+        plan.push({ path: rel, action: 'skip', content: cur, preview: '', note: tr('Beyin bloğu zaten güncel.') });
       } else if (r.action === 'conflict') {
         plan.push({
           path: rel,
           action: 'conflict',
           content: cur,
           preview: '',
-          note: 'Beyin işaretleri bozuk ya da yarım; dosya değiştirilmez, elle düzeltin.',
+          note: tr('Beyin işaretleri bozuk ya da yarım; dosya değiştirilmez, elle düzeltin.'),
         });
       } else {
         const notes = {
-          create: 'Dosya oluşturulacak; Beyin bloğu yazılacak.',
-          append: 'Beyin bloğu dosyanın sonuna eklenecek; mevcut metne dokunulmaz.',
-          update: 'Yalnız Beyin bloğu güncellenecek; kullanıcının metni aynen kalır.',
+          create: tr('Dosya oluşturulacak; Beyin bloğu yazılacak.'),
+          append: tr('Beyin bloğu dosyanın sonuna eklenecek; mevcut metne dokunulmaz.'),
+          update: tr('Yalnız Beyin bloğu güncellenecek; kullanıcının metni aynen kalır.'),
         };
         plan.push({
           path: rel,
@@ -310,9 +310,9 @@
     const n = o.notes || {};
     const sections = [
       ['## Son oturum', n.last],
-      ['## Açık işler', n.threads],
+      [tr('## Açık işler'), n.threads],
       ['## Kurallar', n.kurallar],
-      ['## Çekirdek', n.core],
+      [tr('## Çekirdek'), n.core],
     ];
     const parts = [];
     const used = new Set();

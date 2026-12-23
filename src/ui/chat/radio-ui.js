@@ -23,7 +23,7 @@
   const inRoom = () => !!(cs && cs.status === 'on');
   const ownerName = () => {
     const p = cs && cs.peers ? cs.peers.find((x) => x.owner) : null;
-    return p ? p.name : 'oda sahibi';
+    return p ? p.name : tr('oda sahibi');
   };
 
   // ---- Arayüz çubuğu (Müzik sekmesi, sağ sütunun üstü) ----
@@ -63,14 +63,14 @@
     btnOwner.hidden = !isOwner();
     btnListen.hidden = isOwner() || !(lastRadio && lastRadio.radio.on);
     if (isOwner()) {
-      btnOwner.textContent = publishing ? 'Radyoyu durdur' : 'Radyoyu çal';
-      msgEl.textContent = (publishing ? 'Radyo açık: çaldığın YouTube parçası odadakilerde eş zamanlı çalar. ' : 'Radyoyu açınca Müzik sekmesinde çalan YouTube parçası odadakilerde de çalar. ') +
-        'Yerel dosyalar radyoda paylaşılamaz.' + (note ? ' ' + note : '');
+      btnOwner.textContent = publishing ? tr('Radyoyu durdur') : tr('Radyoyu çal');
+      msgEl.textContent = (publishing ? tr('Radyo açık: çaldığın YouTube parçası odadakilerde eş zamanlı çalar. ') : tr('Radyoyu açınca Müzik sekmesinde çalan YouTube parçası odadakilerde de çalar. ')) +
+        tr('Yerel dosyalar radyoda paylaşılamaz.') + (note ? ' ' + note : '');
     } else {
-      btnListen.textContent = listening ? 'Radyoyu kapat' : 'Radyoyu dinle';
-      if (listening) msgEl.textContent = 'Radyo: ' + ownerName() + ' yayında, eş zamanlı dinliyorsun (ses %50).';
-      else if (lastRadio && lastRadio.radio.on) msgEl.textContent = 'Radyo: ' + ownerName() + ' yayında. Kapalı; kendi müziğini dinliyorsun.';
-      else msgEl.textContent = 'Radyo yayını yok.';
+      btnListen.textContent = listening ? tr('Radyoyu kapat') : tr('Radyoyu dinle');
+      if (listening) msgEl.textContent = tr('Radyo: ') + ownerName() + tr(' yayında, eş zamanlı dinliyorsun (ses %50).');
+      else if (lastRadio && lastRadio.radio.on) msgEl.textContent = tr('Radyo: ') + ownerName() + tr(' yayında. Kapalı; kendi müziğini dinliyorsun.');
+      else msgEl.textContent = tr('Radyo yayını yok.');
     }
     document.body.classList.toggle('radio-on', listening || publishing);
   }
@@ -83,7 +83,7 @@
     if (!br) return;
     const cur = br.getPlayback();
     if (!cur) {
-      note = br.localPlaying() ? '(Şu an yerel dosya çalıyor: yayınlanmıyor.)' : '(YouTube parçası çalınca yayınlanır.)';
+      note = br.localPlaying() ? tr('(Şu an yerel dosya çalıyor: yayınlanmıyor.)') : tr('(YouTube parçası çalınca yayınlanır.)');
       paint();
       return;
     }

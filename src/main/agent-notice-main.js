@@ -1,6 +1,7 @@
 'use strict';
 /* Ajan bildirimleri: ana süreç katmanı. Bir tur bitince yanıtı, üretilen dosyaları ve varsa soruyu bildirime çevirir.
    Arayüz dosyalara yalnızca bildirim kimliği + sıra numarasıyla ulaşır; serbest yol kabul edilmez. Ağ yok. */
+const { tr } = require('../shared/i18n');
 const fsp = require('fs').promises;
 const os = require('os');
 const path = require('path');
@@ -76,7 +77,7 @@ function createAgentNotes(deps) {
   let seq = 0;
   const running = new Set();
 
-  const save = () => { try { JS.writeJsonAtomic(file, { v: 1, allowRun, notes }); } catch (e) { console.error('[bildirim] yazma hatası:', e && e.message); } };
+  const save = () => { try { JS.writeJsonAtomic(file, { v: 1, allowRun, notes }); } catch (e) { console.error(tr('[bildirim] yazma hatası:'), e && e.message); } };
   const relOf = (n, p) => {
     const r = n.cwd ? path.relative(n.cwd, p) : '';
     return r && !r.startsWith('..') && !path.isAbsolute(r) ? r : path.basename(p);
@@ -145,7 +146,7 @@ function createAgentNotes(deps) {
         const kind = perm ? 'perm' : failed ? 'error' : question ? 'question' : files.some((f) => U.isContent(U.fileKind(f.p))) ? 'content' : 'done';
         const note = U.sanitizeNote({
           id: 'n' + now().toString(36) + '-' + (++seq), kind, ts: now(), slot: t.slot, sid: t.sid || '', provider: t.provider, title: t.title || '',
-          text: failed ? String(r.detail || reply || 'Süreç kodu ' + r.code).slice(0, U.LIMITS.text) : reply.length > U.LIMITS.text ? '…' + reply.slice(-(U.LIMITS.text - 1)) : reply,
+          text: failed ? String(r.detail || reply || tr('Süreç kodu ') + r.code).slice(0, U.LIMITS.text) : reply.length > U.LIMITS.text ? '…' + reply.slice(-(U.LIMITS.text - 1)) : reply,
           cwd: t.cwd, files, question: perm ? null : question, perm, read: false, pinned: false,
         });
         if (!note) return null;
@@ -162,10 +163,10 @@ function createAgentNotes(deps) {
   };
   async function fileInfo(id, i) {
     const f = fileOf(id, i);
-    if (!f) return { ok: false, error: 'Dosya bulunamadı.' };
+    if (!f) return { ok: false, error: tr('Dosya bulunamadı.') };
     let st;
-    try { st = await fsp.stat(f.p); } catch (e) { return { ok: false, error: 'Dosya artık yerinde değil; silinmiş ya da taşınmış.' }; }
-    if (!st.isFile()) return { ok: false, error: 'Bu bir dosya değil.' };
+    try { st = await fsp.stat(f.p); } catch (e) { return { ok: false, error: tr('Dosya artık yerinde değil; silinmiş ya da taşınmış.') }; }
+    if (!st.isFile()) return { ok: false, error: tr('Bu bir dosya değil.') };
     const mode = U.previewMode(f.p);
     const res = { ok: true, mode, path: f.p, size: st.size, canOpen: U.canOpen(f.p), canRun: allowRun && !!U.runPlan(f.p) };
     if (mode === 'text') {
@@ -182,24 +183,24 @@ function createAgentNotes(deps) {
   }
   async function openFile(id, i) {
     const f = fileOf(id, i);
-    if (!f || !U.canOpen(f.p)) return { ok: false, error: 'Bu tür dosya buradan açılmaz; klasörde gösterebilirsin.' };
+    if (!f || !U.canOpen(f.p)) return { ok: false, error: tr('Bu tür dosya buradan açılmaz; klasörde gösterebilirsin.') };
     const err = await shell.openPath(f.p);
-    return err ? { ok: false, error: 'Açılamadı: ' + String(err).slice(0, 200) } : { ok: true };
+    return err ? { ok: false, error: tr('Açılamadı: ') + String(err).slice(0, 200) } : { ok: true };
   }
   async function runFile(id, i) {
     const f = fileOf(id, i);
     const plan = f && U.runPlan(f.p);
-    if (!plan) return { ok: false, error: 'Bu dosya çalıştırılamaz.' };
-    if (!allowRun) return { ok: false, error: 'Program çalıştırma Ayarlar bölümünden kapatılmış.' };
-    try { if (!(await fsp.stat(f.p)).isFile()) throw new Error('dosya değil'); } catch (e) { return { ok: false, error: 'Dosya artık yerinde değil; silinmiş ya da taşınmış.' }; }
-    if (/\.(bat|cmd)$/i.test(f.p) && /[%&^|<>"]/.test(f.p)) return { ok: false, error: 'Dosya yolunda % & ^ gibi işaretler var; önce adını değiştir.' };
+    if (!plan) return { ok: false, error: tr('Bu dosya çalıştırılamaz.') };
+    if (!allowRun) return { ok: false, error: tr('Program çalıştırma Ayarlar bölümünden kapatılmış.') };
+    try { if (!(await fsp.stat(f.p)).isFile()) throw new Error(tr('dosya değil')); } catch (e) { return { ok: false, error: tr('Dosya artık yerinde değil; silinmiş ya da taşınmış.') }; }
+    if (/\.(bat|cmd)$/i.test(f.p) && /[%&^|<>"]/.test(f.p)) return { ok: false, error: tr('Dosya yolunda % & ^ gibi işaretler var; önce adını değiştir.') };
     const err = plan.how === 'open' ? await shell.openPath(f.p) : await run2(f.p, plan.via);
-    return err ? { ok: false, error: 'Çalıştırılamadı: ' + String(err).slice(0, 200) } : { ok: true };
+    return err ? { ok: false, error: tr('Çalıştırılamadı: ') + String(err).slice(0, 200) } : { ok: true };
   }
   // Kullanıcı sağ tıkla sildi: dosyalar kalıcı silinmez, Geri Dönüşüm Kutusu'na taşınır. Yalnız bu bildirimin dosyaları.
   async function trashFiles(id, list) {
     const picked = Array.from(new Set(Array.isArray(list) ? list.slice(0, U.LIMITS.files) : [])).map((i) => fileOf(id, i)).filter(Boolean);
-    if (!picked.length) return { ok: false, error: 'Dosya bulunamadı.' };
+    if (!picked.length) return { ok: false, error: tr('Dosya bulunamadı.') };
     const gone = new Set();
     let bad = '';
     for (const f of picked) {
@@ -209,7 +210,7 @@ function createAgentNotes(deps) {
       try { await shell.trashItem(path.normalize(f.p)); gone.add(low(f.p)); } catch (e) { bad = path.basename(f.p); }
     }
     if (gone.size) commit(notes.map((n) => (n.files.some((f) => gone.has(low(f.p))) ? Object.assign({}, n, { files: n.files.map((f) => (gone.has(low(f.p)) ? Object.assign({}, f, { gone: true }) : f)) }) : n)));
-    return bad ? { ok: false, error: '"' + bad + '" silinemedi; başka bir programda açık olabilir.' } : { ok: true, count: gone.size };
+    return bad ? { ok: false, error: '"' + bad + tr('" silinemedi; başka bir programda açık olabilir.') } : { ok: true, count: gone.size };
   }
   function reveal(id, i) {
     const f = fileOf(id, i);

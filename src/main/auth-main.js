@@ -2,11 +2,11 @@
 // Sağlayıcı giriş yöneticisi (ana süreç). Çalıştırıcı (run) ve dış açıcı (openExternal) ENJEKTE edilir;
 // bu dosya child_process kullanmaz. Gerçek spawn yalnızca makeSpawnRunner(spawn) ile, parametre olarak verilir.
 // Gizlilik: hata mesajları yalnızca kısa kodlardır; çıktı metni asla hata sonucuna girmez.
+const { tr } = require('../shared/i18n');
 const C = require('../shared/auth-utils');
 
 const STATUS_TIMEOUT_MS = 15 * 1000;
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
-const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 const MAX_CAPTURE = 64 * 1024; // çıktı tamponu sınırı (bellek)
 
 // spawn: child_process.spawn benzeri fonksiyon. Döner: (bin, args, {timeoutMs}) => Promise<{code,stdout,stderr,missing,timedOut}>
@@ -104,7 +104,7 @@ function createAuth(opts) {
     for (const p of C.PROVIDERS) {
       const parsed = await status(p.id);
       const v = C.viewOf(p.id, parsed, viewOpts);
-      if (parsed && parsed.self) v.badge = parsed.state === 'in' ? 'giriş yapıldı (son işlem)' : 'giriş yok (son işlem)';
+      if (parsed && parsed.self) v.badge = parsed.state === 'in' ? tr('giriş yapıldı (son işlem)') : tr('giriş yok (son işlem)');
       out.push(v);
     }
     return out;
@@ -125,7 +125,7 @@ function createAuth(opts) {
     if (res && res.code === 0 && !res.missing && !res.timedOut) setSelf(id, 'in');
     const parsed = await status(id);
     const view = C.viewOf(id, parsed);
-    if (parsed && parsed.self) view.badge = 'giriş yapıldı (son işlem)';
+    if (parsed && parsed.self) view.badge = tr('giriş yapıldı (son işlem)');
     if (res && res.missing) return { ok: false, error: 'cli-yok', view };
     if (res && res.timedOut) return { ok: false, error: 'zaman-asimi', view };
     if (!res || res.code !== 0) return { ok: false, error: 'hata', view };
@@ -148,28 +148,10 @@ function createAuth(opts) {
     if (res && res.code === 0 && !res.missing && !res.timedOut) setSelf(id, 'out');
     const parsed = await status(id);
     const view = C.viewOf(id, parsed);
-    if (parsed && parsed.self) view.badge = parsed.state === 'in' ? 'giriş yapıldı (son işlem)' : 'giriş yok (son işlem)';
+    if (parsed && parsed.self) view.badge = parsed.state === 'in' ? tr('giriş yapıldı (son işlem)') : tr('giriş yok (son işlem)');
     if (res && res.missing) return { ok: false, error: 'cli-yok', view };
     if (!res || res.code !== 0) return { ok: false, error: 'hata', view };
     return { ok: true, view };
-  }
-
-  // Yalnızca whitelist'teki kurulum (gpt/npm) çalışır.
-  async function installRun(id) {
-    const cmd = C.runnableInstall(id);
-    if (!cmd) return { ok: false, error: 'desteklenmiyor' };
-    const key = 'install:' + id;
-    if (busy.has(key)) return { ok: false, error: 'mesgul' };
-    busy.add(key);
-    let res;
-    try {
-      res = await run(cmd.bin, cmd.args, { timeoutMs: INSTALL_TIMEOUT_MS });
-    } finally {
-      busy.delete(key);
-    }
-    if (res && res.missing) return { ok: false, error: 'cli-yok' };
-    if (!res || res.code !== 0) return { ok: false, error: 'hata' };
-    return { ok: true };
   }
 
   // Yalnızca https resmi sayfası açılır.
@@ -181,9 +163,9 @@ function createAuth(opts) {
   }
 
   return {
-    status, statusAll, login, logout, installRun, openOfficial,
+    status, statusAll, login, logout, openOfficial,
     lastChecked: () => ({ ...lastChecked }),
   };
 }
 
-module.exports = { createAuth, makeSpawnRunner, STATUS_TIMEOUT_MS, LOGIN_TIMEOUT_MS, INSTALL_TIMEOUT_MS };
+module.exports = { createAuth, makeSpawnRunner, STATUS_TIMEOUT_MS, LOGIN_TIMEOUT_MS };

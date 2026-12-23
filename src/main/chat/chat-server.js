@@ -2,6 +2,7 @@
 // Sohbet sunucusu (WebSocket, ws paketi). Dosya sistemi / child_process / net kullanmaz.
 // Gecmis tutmaz, diske yazmaz; stop() ile her sey silinir. Sifre ve oturum anahtari loglanmaz.
 
+const { tr } = require('../../shared/i18n');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const {
@@ -39,7 +40,7 @@ function createChatServer(opts = {}) {
   const now = typeof opts.now === 'function' ? opts.now : Date.now;
   const password = opts.password;
   if (typeof password !== 'string' || password.length === 0) {
-    throw new Error('Sifre gerekli');
+    throw new Error(tr('Sifre gerekli'));
   }
   const host = opts.host || '127.0.0.1';
   const port = Number.isInteger(opts.port) ? opts.port : 0;
@@ -159,7 +160,7 @@ function createChatServer(opts = {}) {
   function handleAuth(ws, rec, msg) {
     const blocked = checkBlocked(rec.ip);
     if (blocked) {
-      sendErr(ws, blocked.err, blocked.err === 'blocked' ? 'Gecici engel' : 'Sunucu gecici kilitli', blocked.retry);
+      sendErr(ws, blocked.err, blocked.err === 'blocked' ? tr('Gecici engel') : tr('Sunucu gecici kilitli'), blocked.retry);
       closeWith(ws, blocked.close, blocked.err);
       return;
     }
@@ -175,27 +176,27 @@ function createChatServer(opts = {}) {
     let fp = null;
     if (msg.pub !== undefined && msg.pub !== null) {
       if (!isPublicKey(msg.pub) || !isSignature(msg.sig) || !verify(msg.pub, authMessage(rec.nonce, nm.name), msg.sig)) {
-        return authFail(ws, rec, 'Kimlik dogrulanamadi');
+        return authFail(ws, rec, tr('Kimlik dogrulanamadi'));
       }
       pub = msg.pub;
       fp = fingerprint(pub);
     }
     if (typeof msg.password !== 'string' || !safeEqual(msg.password, password)) {
-      return authFail(ws, rec, 'Sifre yanlis');
+      return authFail(ws, rec, tr('Sifre yanlis'));
     }
     const key = nameKey(nm.name);
     if (byName.has(key)) {
-      sendErr(ws, 'name', 'Bu ad kullanimda');
+      sendErr(ws, 'name', tr('Bu ad kullanimda'));
       closeWith(ws, CLOSE.NAME, 'name');
       return;
     }
     if (fp !== null && byFp.has(fp)) {
-      sendErr(ws, 'name', 'Bu kimlik zaten bagli');
+      sendErr(ws, 'name', tr('Bu kimlik zaten bagli'));
       closeWith(ws, CLOSE.NAME, 'name');
       return;
     }
     if (byName.size >= maxClients) {
-      sendErr(ws, 'full', 'Sunucu dolu');
+      sendErr(ws, 'full', tr('Sunucu dolu'));
       closeWith(ws, CLOSE.FULL, 'full');
       return;
     }
@@ -239,7 +240,7 @@ function createChatServer(opts = {}) {
     const nm = validateName(to);
     if (!nm.ok) return { err: 'format', text: nm.error };
     const target = byName.get(nameKey(nm.name));
-    if (!target) return { err: 'nouser', text: 'Boyle biri bagli degil' };
+    if (!target) return { err: 'nouser', text: tr('Boyle biri bagli degil') };
     return { target };
   }
 
@@ -248,7 +249,7 @@ function createChatServer(opts = {}) {
     const c = cleanText(raw);
     if (!c.ok) {
       if (c.error === 'long') sendErr(ws, 'size', `Mesaj en fazla ${L.MAX_TEXT} karakter`);
-      else sendErr(ws, 'format', 'Mesaj bos olamaz');
+      else sendErr(ws, 'format', tr('Mesaj bos olamaz'));
       return null;
     }
     return c.text;
@@ -259,19 +260,19 @@ function createChatServer(opts = {}) {
   // (boylece engel sessiz dusurmesi zamanlama/hata farkindan anlasilmaz).
   function handleFreq(ws, rec, msg) {
     if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) {
-      return violation(ws, rec, 'format', 'Arkadaslik istegi alanlari gecersiz');
+      return violation(ws, rec, 'format', tr('Arkadaslik istegi alanlari gecersiz'));
     }
-    if (!rec.fp) return sendErr(ws, 'format', 'Arkadaslik icin kimlik dogrulamasi gerekli');
+    if (!rec.fp) return sendErr(ws, 'format', tr('Arkadaslik icin kimlik dogrulamasi gerekli'));
     const found = findTarget(msg.to);
     if (found.err) return sendErr(ws, found.err, found.text);
     const target = found.target;
-    if (target === rec) return sendErr(ws, 'format', 'Kendine arkadaslik istegi gonderemezsin');
-    if (!target.fp) return sendErr(ws, 'format', 'Bu kullanici kimlik dogrulamasi yapmamis');
+    if (target === rec) return sendErr(ws, 'format', tr('Kendine arkadaslik istegi gonderemezsin'));
+    if (!target.fp) return sendErr(ws, 'format', tr('Bu kullanici kimlik dogrulamasi yapmamis'));
     const t = now();
     const wait = L.FREQ_COOLDOWN - (t - rec.lastFreq);
-    if (wait > 0) return sendErr(ws, 'cooldown', 'Biraz bekle', wait);
+    if (wait > 0) return sendErr(ws, 'cooldown', tr('Biraz bekle'), wait);
     const sent = rec.freqSent.get(target.fp) || 0;
-    if (sent >= L.FREQ_PER_TARGET) return sendErr(ws, 'rate', 'Bu kisiye istek siniri doldu');
+    if (sent >= L.FREQ_PER_TARGET) return sendErr(ws, 'rate', tr('Bu kisiye istek siniri doldu'));
     rec.lastFreq = t;
     rec.freqSent.set(target.fp, sent + 1);
     if (target.blockedFps.has(rec.fp)) return undefined;
@@ -287,16 +288,16 @@ function createChatServer(opts = {}) {
 
   function handleFresp(ws, rec, msg) {
     if (!isTimestamp(msg.ts) || !isSignature(msg.sig) || typeof msg.ok !== 'boolean') {
-      return violation(ws, rec, 'format', 'Arkadaslik cevabi alanlari gecersiz');
+      return violation(ws, rec, 'format', tr('Arkadaslik cevabi alanlari gecersiz'));
     }
-    if (!rec.fp) return sendErr(ws, 'format', 'Arkadaslik icin kimlik dogrulamasi gerekli');
+    if (!rec.fp) return sendErr(ws, 'format', tr('Arkadaslik icin kimlik dogrulamasi gerekli'));
     const found = findTarget(msg.to);
     if (found.err) return sendErr(ws, found.err, found.text);
     const target = found.target;
-    if (target === rec) return sendErr(ws, 'format', 'Kendine arkadaslik cevabi gonderemezsin');
-    if (!target.fp) return sendErr(ws, 'format', 'Bu kullanici kimlik dogrulamasi yapmamis');
+    if (target === rec) return sendErr(ws, 'format', tr('Kendine arkadaslik cevabi gonderemezsin'));
+    if (!target.fp) return sendErr(ws, 'format', tr('Bu kullanici kimlik dogrulamasi yapmamis'));
     if (!rec.frespBucket.take()) {
-      return sendErr(ws, 'rate', 'Cok hizli yanitliyorsun', rec.frespBucket.retryMs());
+      return sendErr(ws, 'rate', tr('Cok hizli yanitliyorsun'), rec.frespBucket.retryMs());
     }
     if (target.blockedFps.has(rec.fp)) return undefined;
     return send(target.ws, {
@@ -313,17 +314,17 @@ function createChatServer(opts = {}) {
   // Vitrin istegi: yalniz iletilir (imzayi alici dogrular). Gonderen basina soguma suresi sunucuda.
   function handleVreq(ws, rec, msg) {
     if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) {
-      return violation(ws, rec, 'format', 'Vitrin istegi alanlari gecersiz');
+      return violation(ws, rec, 'format', tr('Vitrin istegi alanlari gecersiz'));
     }
-    if (!rec.fp) return sendErr(ws, 'format', 'Vitrin icin kimlik dogrulamasi gerekli');
+    if (!rec.fp) return sendErr(ws, 'format', tr('Vitrin icin kimlik dogrulamasi gerekli'));
     const found = findTarget(msg.to);
     if (found.err) return sendErr(ws, found.err, found.text);
     const target = found.target;
-    if (target === rec) return sendErr(ws, 'format', 'Kendi vitrinini istek ile alamazsin');
-    if (!target.fp) return sendErr(ws, 'format', 'Bu kullanici kimlik dogrulamasi yapmamis');
+    if (target === rec) return sendErr(ws, 'format', tr('Kendi vitrinini istek ile alamazsin'));
+    if (!target.fp) return sendErr(ws, 'format', tr('Bu kullanici kimlik dogrulamasi yapmamis'));
     const t = now();
     const wait = L.VREQ_COOLDOWN - (t - rec.lastVreq);
-    if (wait > 0) return sendErr(ws, 'cooldown', 'Biraz bekle', wait);
+    if (wait > 0) return sendErr(ws, 'cooldown', tr('Biraz bekle'), wait);
     rec.lastVreq = t;
     if (target.blockedFps.has(rec.fp)) return undefined;
     return send(target.ws, { t: 'vreq', from: rec.name, fp: rec.fp, pub: rec.pub, ts: msg.ts, sig: msg.sig });
@@ -332,22 +333,22 @@ function createChatServer(opts = {}) {
   // Vitrin cevabi: ozet null (reddedildi) ya da dogrulanmis beyaz liste ozeti olmali; sunucu TEMIZ kopyayi iletir.
   function handleVres(ws, rec, msg) {
     if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) {
-      return violation(ws, rec, 'format', 'Vitrin cevabi alanlari gecersiz');
+      return violation(ws, rec, 'format', tr('Vitrin cevabi alanlari gecersiz'));
     }
     let clean = null;
     if (msg.v !== null) {
       const v = validateSummary(msg.v);
-      if (!v.ok || !summaryFits(v.summary)) return violation(ws, rec, 'format', 'Vitrin ozeti gecersiz');
+      if (!v.ok || !summaryFits(v.summary)) return violation(ws, rec, 'format', tr('Vitrin ozeti gecersiz'));
       clean = v.summary;
     } else if (msg.why !== 'private') {
-      return violation(ws, rec, 'format', 'Vitrin cevabi gecersiz');
+      return violation(ws, rec, 'format', tr('Vitrin cevabi gecersiz'));
     }
-    if (!rec.fp) return sendErr(ws, 'format', 'Vitrin icin kimlik dogrulamasi gerekli');
+    if (!rec.fp) return sendErr(ws, 'format', tr('Vitrin icin kimlik dogrulamasi gerekli'));
     const found = findTarget(msg.to);
     if (found.err) return sendErr(ws, found.err, found.text);
     const target = found.target;
-    if (target === rec || !target.fp) return sendErr(ws, 'format', 'Hedef gecersiz');
-    if (!rec.vresBucket.take()) return sendErr(ws, 'rate', 'Cok hizli yanitliyorsun', rec.vresBucket.retryMs());
+    if (target === rec || !target.fp) return sendErr(ws, 'format', tr('Hedef gecersiz'));
+    if (!rec.vresBucket.take()) return sendErr(ws, 'rate', tr('Cok hizli yanitliyorsun'), rec.vresBucket.retryMs());
     if (target.blockedFps.has(rec.fp)) return undefined;
     const frame = { t: 'vres', from: rec.name, fp: rec.fp, pub: rec.pub, ts: msg.ts, sig: msg.sig, v: clean };
     if (clean === null) frame.why = 'private';
@@ -359,8 +360,8 @@ function createChatServer(opts = {}) {
   // Bicim hatasi 'format' ile ve ihlal sayaci artirilarak bildirilir (eski istemci kapatilmaz: tek cerceve).
   function handlePstat(ws, rec, msg) {
     const v = validatePstat(msg);
-    if (!v.ok) return violation(ws, rec, 'format', 'Durum cercevesi gecersiz');
-    if (!rec.fp) return sendErr(ws, 'format', 'Durum icin kimlik dogrulamasi gerekli');
+    if (!v.ok) return violation(ws, rec, 'format', tr('Durum cercevesi gecersiz'));
+    if (!rec.fp) return sendErr(ws, 'format', tr('Durum icin kimlik dogrulamasi gerekli'));
     const found = findTarget(v.to);
     if (found.err) return undefined;
     const target = found.target;
@@ -375,13 +376,13 @@ function createChatServer(opts = {}) {
 
   // Radyo: yalniz oda sahibi; komut dogrulanir, hiz sinirlanir, imza alicida dogrulanir. Son acik komut onbellegi tutulur.
   function handleRadio(ws, rec, msg) {
-    if (ownerFp === null || rec.fp !== ownerFp) return violation(ws, rec, 'format', 'Radyo yalniz oda sahibi icin');
+    if (ownerFp === null || rec.fp !== ownerFp) return violation(ws, rec, 'format', tr('Radyo yalniz oda sahibi icin'));
     if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) {
-      return violation(ws, rec, 'format', 'Radyo komutu alanlari gecersiz');
+      return violation(ws, rec, 'format', tr('Radyo komutu alanlari gecersiz'));
     }
     const v = validateRadio({ on: msg.on, vid: msg.vid, pos: msg.pos, playing: msg.playing, seq: msg.seq });
-    if (!v.ok) return violation(ws, rec, 'format', 'Radyo komutu gecersiz');
-    if (!rec.radioBucket.take()) return sendErr(ws, 'rate', 'Radyo komutlari cok sik', rec.radioBucket.retryMs());
+    if (!v.ok) return violation(ws, rec, 'format', tr('Radyo komutu gecersiz'));
+    if (!rec.radioBucket.take()) return sendErr(ws, 'rate', tr('Radyo komutlari cok sik'), rec.radioBucket.retryMs());
     const frame = { t: 'radio', from: rec.name, fp: rec.fp, pub: rec.pub, ts: msg.ts, sig: msg.sig, ...v.radio };
     radioCache = v.radio.on ? { frame, at: now() } : null;
     return broadcast(frame, rec);
@@ -390,23 +391,23 @@ function createChatServer(opts = {}) {
   // Engelleme: engel kisi-bazli degil parmak izi bazlidir (kisi cevrimdisi olsa da gecerli).
   // Ad verilirse hedefin su anki parmak izi kullanilir; fp verilirse dogrudan o kullanilir.
   function handleBlock(ws, rec, msg) {
-    if (typeof msg.on !== 'boolean') return violation(ws, rec, 'format', 'Engelleme istegi gecersiz');
+    if (typeof msg.on !== 'boolean') return violation(ws, rec, 'format', tr('Engelleme istegi gecersiz'));
     let fp;
     if (msg.fp !== undefined) {
-      if (!isFingerprint(msg.fp)) return violation(ws, rec, 'format', 'Engelleme istegi gecersiz');
+      if (!isFingerprint(msg.fp)) return violation(ws, rec, 'format', tr('Engelleme istegi gecersiz'));
       fp = msg.fp;
     } else {
       const nm = validateName(msg.name);
-      if (!nm.ok) return violation(ws, rec, 'format', 'Engelleme istegi gecersiz');
+      if (!nm.ok) return violation(ws, rec, 'format', tr('Engelleme istegi gecersiz'));
       const found = findTarget(nm.name);
       if (found.err) return sendErr(ws, found.err, found.text);
-      if (!found.target.fp) return sendErr(ws, 'format', 'Bu kullanicinin kimligi yok');
+      if (!found.target.fp) return sendErr(ws, 'format', tr('Bu kullanicinin kimligi yok'));
       fp = found.target.fp;
     }
-    if (fp === rec.fp) return sendErr(ws, 'format', 'Kendini engelleyemezsin');
+    if (fp === rec.fp) return sendErr(ws, 'format', tr('Kendini engelleyemezsin'));
     if (msg.on) {
       if (!rec.blockedFps.has(fp) && rec.blockedFps.size >= L.BLOCK_MAX) {
-        return sendErr(ws, 'format', 'Engel listesi dolu');
+        return sendErr(ws, 'format', tr('Engel listesi dolu'));
       }
       rec.blockedFps.add(fp);
     } else {
@@ -416,9 +417,9 @@ function createChatServer(opts = {}) {
   }
 
   function handleAuthed(ws, rec, msg) {
-    if (msg.t === 'auth') return violation(ws, rec, 'format', 'Zaten dogrulandi');
+    if (msg.t === 'auth') return violation(ws, rec, 'format', tr('Zaten dogrulandi'));
     if (typeof msg.k !== 'string' || !safeEqual(msg.k, rec.key)) {
-      return violation(ws, rec, 'key', 'Oturum anahtari gecersiz');
+      return violation(ws, rec, 'key', tr('Oturum anahtari gecersiz'));
     }
 
     switch (msg.t) {
@@ -429,7 +430,7 @@ function createChatServer(opts = {}) {
         const text = checkText(ws, msg.text);
         if (text === null) return undefined;
         if (!rec.msgBucket.take()) {
-          return sendErr(ws, 'rate', 'Cok hizli yaziyorsun', rec.msgBucket.retryMs());
+          return sendErr(ws, 'rate', tr('Cok hizli yaziyorsun'), rec.msgBucket.retryMs());
         }
         return broadcast({ t: 'msg', from: rec.name, text, ts: now() });
       }
@@ -439,9 +440,9 @@ function createChatServer(opts = {}) {
         if (found.err) return sendErr(ws, found.err, found.text);
         const text = checkText(ws, msg.text);
         if (text === null) return undefined;
-        if (found.target === rec) return sendErr(ws, 'format', 'Kendine ozel mesaj gonderemezsin');
+        if (found.target === rec) return sendErr(ws, 'format', tr('Kendine ozel mesaj gonderemezsin'));
         if (!rec.msgBucket.take()) {
-          return sendErr(ws, 'rate', 'Cok hizli yaziyorsun', rec.msgBucket.retryMs());
+          return sendErr(ws, 'rate', tr('Cok hizli yaziyorsun'), rec.msgBucket.retryMs());
         }
         const frame = { t: 'pm', from: rec.name, to: found.target.name, text, ts: now() };
         send(found.target.ws, frame);
@@ -451,10 +452,10 @@ function createChatServer(opts = {}) {
       case 'nudge': {
         const found = findTarget(msg.to);
         if (found.err) return sendErr(ws, found.err, found.text);
-        if (found.target === rec) return sendErr(ws, 'format', 'Kendini titretemezsin');
+        if (found.target === rec) return sendErr(ws, 'format', tr('Kendini titretemezsin'));
         const t = now();
         const wait = L.NUDGE_COOLDOWN - (t - rec.lastNudge);
-        if (wait > 0) return sendErr(ws, 'cooldown', 'Biraz bekle', wait);
+        if (wait > 0) return sendErr(ws, 'cooldown', tr('Biraz bekle'), wait);
         rec.lastNudge = t;
         // Hedef bu gondereni sessize aldiysa sessizce dusur
         if (!found.target.mutes.has(rec.nameKey)) {
@@ -466,12 +467,12 @@ function createChatServer(opts = {}) {
       case 'mute': {
         const nm = validateName(msg.name);
         if (!nm.ok || typeof msg.on !== 'boolean') {
-          return violation(ws, rec, 'format', 'Sessize alma istegi gecersiz');
+          return violation(ws, rec, 'format', tr('Sessize alma istegi gecersiz'));
         }
         const k = nameKey(nm.name);
         if (msg.on) {
           if (!rec.mutes.has(k) && rec.mutes.size >= L.MUTE_MAX) {
-            return sendErr(ws, 'format', 'Sessize alma listesi dolu');
+            return sendErr(ws, 'format', tr('Sessize alma listesi dolu'));
           }
           rec.mutes.add(k);
         } else {
@@ -503,17 +504,17 @@ function createChatServer(opts = {}) {
 
       case 'hello':
         // hello yalniz sunucudan istemciye gider
-        return violation(ws, rec, 'format', 'Bu cerceve istemciden kabul edilmez');
+        return violation(ws, rec, 'format', tr('Bu cerceve istemciden kabul edilmez'));
 
       default:
-        return violation(ws, rec, 'format', 'Bilinmeyen istek');
+        return violation(ws, rec, 'format', tr('Bilinmeyen istek'));
     }
   }
 
   function onMessage(ws, rec, data, isBinary) {
     if (rec.closing) return;
     if (isBinary) {
-      return violation(ws, rec, 'format', 'Ikili cerceve desteklenmiyor');
+      return violation(ws, rec, 'format', tr('Ikili cerceve desteklenmiyor'));
     }
     if (!rec.frameBucket.take()) {
       return closeWith(ws, CLOSE.VIOLATION, 'flood');
@@ -524,7 +525,7 @@ function createChatServer(opts = {}) {
     }
     if (!rec.authed) {
       if (p.msg.t !== 'auth') {
-        sendErr(ws, 'auth', 'Once dogrulama gerekli');
+        sendErr(ws, 'auth', tr('Once dogrulama gerekli'));
         return closeWith(ws, CLOSE.VIOLATION, 'auth first');
       }
       return handleAuth(ws, rec, p.msg);
@@ -597,7 +598,7 @@ function createChatServer(opts = {}) {
     rec.authTimer = setTimeout(() => {
       rec.authTimer = null;
       if (!rec.authed) {
-        sendErr(ws, 'auth', 'Dogrulama zaman asimi');
+        sendErr(ws, 'auth', tr('Dogrulama zaman asimi'));
         closeWith(ws, CLOSE.AUTH_TIMEOUT, 'auth timeout');
       }
     }, L.AUTH_TIMEOUT);
@@ -605,7 +606,7 @@ function createChatServer(opts = {}) {
 
   function start() {
     if (wss) return startPromise;
-    if (stoppedOnce) return Promise.reject(new Error('Sunucu durduruldu'));
+    if (stoppedOnce) return Promise.reject(new Error(tr('Sunucu durduruldu')));
     startPromise = new Promise((resolve, reject) => {
       const s = new WebSocketServer({
         host,

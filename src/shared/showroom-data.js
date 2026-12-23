@@ -60,65 +60,65 @@
 
   // ---- Proplar (level = açılış seviyesi; kind = yerleşebileceği yuva türü; w,h mantıksal piksel; anim = animasyonlu mu) ----
   const PROPS = Object.freeze([
-    { id: 'kitap',       name: 'Kitap yığını',     kind: 'shelf', level: 1,  w: 28, h: 20, anim: false },
-    { id: 'saksi',       name: 'Bitki saksısı',    kind: 'shelf', level: 2,  w: 28, h: 36, anim: false },
-    { id: 'lamba',       name: 'Masa lambası',     kind: 'shelf', level: 3,  w: 28, h: 44, anim: true },
-    { id: 'saat',        name: 'Duvar saati',      kind: 'wall',  level: 4,  w: 32, h: 32, anim: true },
-    { id: 'kupa',        name: 'Kupa',             kind: 'shelf', level: 5,  w: 28, h: 32, anim: false },
-    { id: 'gitar',       name: 'Elektro gitar',    kind: 'floor', level: 6,  w: 24, h: 48, anim: false },
-    { id: 'radyo',       name: 'Retro radyo',      kind: 'shelf', level: 6,  w: 40, h: 28, anim: true },
-    { id: 'kar-kuresi',  name: 'Kar küresi',       kind: 'shelf', level: 7,  w: 32, h: 40, anim: true },
-    { id: 'isik-zinciri', name: 'Işık zinciri',    kind: 'wall',  level: 8,  w: 64, h: 16, anim: true },
-    { id: 'kilic',       name: 'Kılıç ve kalkan',  kind: 'wall',  level: 10, w: 40, h: 48, anim: false },
-    { id: 'lav-lambasi', name: 'Lav lambası',      kind: 'shelf', level: 11, w: 28, h: 44, anim: true },
-    { id: 'yay',         name: 'Yay ve ok',        kind: 'wall',  level: 12, w: 36, h: 48, anim: false },
-    { id: 'dunya',       name: 'Dünya küresi',     kind: 'shelf', level: 13, w: 32, h: 36, anim: true },
-    { id: 'neon',        name: 'Neon tabela',      kind: 'wall',  level: 14, w: 48, h: 20, anim: true },
-    { id: 'blaster',     name: 'Lazer tabanca',    kind: 'shelf', level: 15, w: 32, h: 20, anim: true },
-    { id: 'disko-topu',  name: 'Disko topu',       kind: 'wall',  level: 17, w: 32, h: 40, anim: true },
-    { id: 'teleskop',    name: 'Teleskop',         kind: 'floor', level: 20, w: 32, h: 48, anim: false },
-    { id: 'kristal',     name: 'Kristal',          kind: 'shelf', level: 24, w: 28, h: 36, anim: true },
-    { id: 'kum-saati',   name: 'Kum saati',        kind: 'shelf', level: 27, w: 28, h: 40, anim: true },
-    { id: 'col-bayragi', name: 'Çöl bayrağı',      kind: 'wall',  level: 28, w: 36, h: 48, anim: true },
-    { id: 'isin-kilici', name: 'Işın kılıcı',      kind: 'floor', level: 29, w: 12, h: 44, anim: true },
-    { id: 'robot-yardimci', name: 'Robot yardımcı', kind: 'floor', level: 30, w: 32, h: 40, anim: true },
+    { id: 'kitap',       name: tr('Kitap yığını'),     kind: 'shelf', level: 1,  w: 28, h: 20, anim: false },
+    { id: 'saksi',       name: tr('Bitki saksısı'),    kind: 'shelf', level: 2,  w: 28, h: 36, anim: false },
+    { id: 'lamba',       name: tr('Masa lambası'),     kind: 'shelf', level: 3,  w: 28, h: 44, anim: true },
+    { id: 'saat',        name: tr('Duvar saati'),      kind: 'wall',  level: 4,  w: 32, h: 32, anim: true },
+    { id: 'kupa',        name: tr('Kupa'),             kind: 'shelf', level: 5,  w: 28, h: 32, anim: false },
+    { id: 'gitar',       name: tr('Elektro gitar'),    kind: 'floor', level: 6,  w: 24, h: 48, anim: false },
+    { id: 'radyo',       name: tr('Retro radyo'),      kind: 'shelf', level: 6,  w: 40, h: 28, anim: true },
+    { id: 'kar-kuresi',  name: tr('Kar küresi'),       kind: 'shelf', level: 7,  w: 32, h: 40, anim: true },
+    { id: 'isik-zinciri', name: tr('Işık zinciri'),    kind: 'wall',  level: 8,  w: 64, h: 16, anim: true },
+    { id: 'kilic',       name: tr('Kılıç ve kalkan'),  kind: 'wall',  level: 10, w: 40, h: 48, anim: false },
+    { id: 'lav-lambasi', name: tr('Lav lambası'),      kind: 'shelf', level: 11, w: 28, h: 44, anim: true },
+    { id: 'yay',         name: tr('Yay ve ok'),        kind: 'wall',  level: 12, w: 36, h: 48, anim: false },
+    { id: 'dunya',       name: tr('Dünya küresi'),     kind: 'shelf', level: 13, w: 32, h: 36, anim: true },
+    { id: 'neon',        name: tr('Neon tabela'),      kind: 'wall',  level: 14, w: 48, h: 20, anim: true },
+    { id: 'blaster',     name: tr('Lazer tabanca'),    kind: 'shelf', level: 15, w: 32, h: 20, anim: true },
+    { id: 'disko-topu',  name: tr('Disko topu'),       kind: 'wall',  level: 17, w: 32, h: 40, anim: true },
+    { id: 'teleskop',    name: tr('Teleskop'),         kind: 'floor', level: 20, w: 32, h: 48, anim: false },
+    { id: 'kristal',     name: tr('Kristal'),          kind: 'shelf', level: 24, w: 28, h: 36, anim: true },
+    { id: 'kum-saati',   name: tr('Kum saati'),        kind: 'shelf', level: 27, w: 28, h: 40, anim: true },
+    { id: 'col-bayragi', name: tr('Çöl bayrağı'),      kind: 'wall',  level: 28, w: 36, h: 48, anim: true },
+    { id: 'isin-kilici', name: tr('Işın kılıcı'),      kind: 'floor', level: 29, w: 12, h: 44, anim: true },
+    { id: 'robot-yardimci', name: tr('Robot yardımcı'), kind: 'floor', level: 30, w: 32, h: 40, anim: true },
   ]);
   const TV_UNLOCK_LEVEL = 3;
 
   // ---- TV kanalları (level = açılış seviyesi) ----
   const TV_CHANNELS = Object.freeze([
-    { id: 'araba',    name: 'Gün batımı yolu',   level: 3 },
-    { id: 'yagmur',   name: 'Yağmurlu pencere',  level: 7 },
-    { id: 'uzay',     name: 'Uzay yolculuğu',    level: 10 },
-    { id: 'akvaryum', name: 'Akvaryum',          level: 14 },
-    { id: 'test',     name: 'Test deseni',       level: 18 },
-    { id: 'sehir',    name: 'Gece şehri',        level: 22 },
-    { id: 'ates',     name: 'Şömine',            level: 26 },
+    { id: 'araba',    name: tr('Gün batımı yolu'),   level: 3 },
+    { id: 'yagmur',   name: tr('Yağmurlu pencere'),  level: 7 },
+    { id: 'uzay',     name: tr('Uzay yolculuğu'),    level: 10 },
+    { id: 'akvaryum', name: tr('Akvaryum'),          level: 14 },
+    { id: 'test',     name: tr('Test deseni'),       level: 18 },
+    { id: 'sehir',    name: tr('Gece şehri'),        level: 22 },
+    { id: 'ates',     name: tr('Şömine'),            level: 26 },
   ]);
 
   // ---- Çiçek türleri ----
   // habit: 'sik' (çürüme 24 sa) | 'orta' (48 sa) | 'seyrek' (72 sa). rot: çürüme animasyon stili.
   const HABITS = Object.freeze({
-    sik:    { id: 'sik',    rotHours: 24, label: 'Sık kullananlar için', desc: 'Sık sulama ister: sulanmazsa 24 saatte çürür' },
-    orta:   { id: 'orta',   rotHours: 48, label: 'Düzenli kullananlar için', desc: 'Günde bir iki kez bakmak yeter: 48 saatte çürür' },
-    seyrek: { id: 'seyrek', rotHours: 72, label: 'Az kullananlar için', desc: '2-3 günde bir sulama yeter: 72 saatte çürür' },
+    sik:    { id: 'sik',    rotHours: 24, label: tr('Sık kullananlar için'), desc: tr('Sık sulama ister: sulanmazsa 24 saatte çürür') },
+    orta:   { id: 'orta',   rotHours: 48, label: tr('Düzenli kullananlar için'), desc: tr('Günde bir iki kez bakmak yeter: 48 saatte çürür') },
+    seyrek: { id: 'seyrek', rotHours: 72, label: tr('Az kullananlar için'), desc: tr('2-3 günde bir sulama yeter: 72 saatte çürür') },
   });
   const SPECIES = Object.freeze([
-    { id: 'ayciceegi', name: 'Ayçiçeği',      habit: 'sik',    level: 1,  rot: 'sarkma',  pal: { a: '#f2c230', b: '#8a5a1c', c: '#4c9a3a' } },
-    { id: 'papatya',   name: 'Papatya',       habit: 'orta',   level: 1,  rot: 'yaprak',  pal: { a: '#f7f7f0', b: '#f2c230', c: '#4c9a3a' } },
-    { id: 'kaktus',    name: 'Çiçekli kaktüs', habit: 'seyrek', level: 1,  rot: 'buruş',   pal: { a: '#ff7aa8', b: '#3f8f4a', c: '#2c6a38' } },
-    { id: 'lale',      name: 'Lale',          habit: 'orta',   level: 4,  rot: 'yaprak',  pal: { a: '#e8404f', b: '#ff9aa6', c: '#3f9a46' } },
-    { id: 'gelincik',  name: 'Gelincik',      habit: 'sik',    level: 6,  rot: 'yaprak',  pal: { a: '#e8301f', b: '#201418', c: '#4c8a3a' } },
+    { id: 'ayciceegi', name: tr('Ayçiçeği'),      habit: 'sik',    level: 1,  rot: 'sarkma',  pal: { a: '#f2c230', b: '#8a5a1c', c: '#4c9a3a' } },
+    { id: 'papatya',   name: tr('Papatya'),       habit: 'orta',   level: 1,  rot: 'yaprak',  pal: { a: '#f7f7f0', b: '#f2c230', c: '#4c9a3a' } },
+    { id: 'kaktus',    name: tr('Çiçekli kaktüs'), habit: 'seyrek', level: 1,  rot: 'buruş',   pal: { a: '#ff7aa8', b: '#3f8f4a', c: '#2c6a38' } },
+    { id: 'lale',      name: tr('Lale'),          habit: 'orta',   level: 4,  rot: 'yaprak',  pal: { a: '#e8404f', b: '#ff9aa6', c: '#3f9a46' } },
+    { id: 'gelincik',  name: tr('Gelincik'),      habit: 'sik',    level: 6,  rot: 'yaprak',  pal: { a: '#e8301f', b: '#201418', c: '#4c8a3a' } },
     { id: 'lotus',     name: 'Lotus',         habit: 'seyrek', level: 8,  rot: 'erime',   pal: { a: '#ffb3d1', b: '#ff7aa8', c: '#3f9a7a' } },
-    { id: 'nergis',    name: 'Nergis',        habit: 'orta',   level: 9,  rot: 'sarkma',  pal: { a: '#ffe36a', b: '#ff9f1c', c: '#4c9a3a' } },
-    { id: 'gul',       name: 'Gül',           habit: 'sik',    level: 12, rot: 'yaprak',  pal: { a: '#d6204a', b: '#8c1030', c: '#3f8a3a' } },
-    { id: 'orkide',    name: 'Orkide',        habit: 'seyrek', level: 16, rot: 'erime',   pal: { a: '#c77dff', b: '#f2e6ff', c: '#3f9a6a' } },
-    { id: 'kasimpati', name: 'Kasımpatı',     habit: 'sik',    level: 22, rot: 'buruş',   pal: { a: '#ff9f1c', b: '#ffd27a', c: '#4c8a3a' } },
-    { id: 'gececicegi', name: 'Gece çiçeği',  habit: 'seyrek', level: 24, rot: 'erime',   pal: { a: '#8fd0ff', b: '#e8f4ff', c: '#3f7a9a' } },
-    { id: 'kozmik',    name: 'Kozmik çiçek',  habit: 'orta',   level: 26, rot: 'buruş',   pal: { a: '#7aa2ff', b: '#c77dff', c: '#2c6a8a' } },
+    { id: 'nergis',    name: tr('Nergis'),        habit: 'orta',   level: 9,  rot: 'sarkma',  pal: { a: '#ffe36a', b: '#ff9f1c', c: '#4c9a3a' } },
+    { id: 'gul',       name: tr('Gül'),           habit: 'sik',    level: 12, rot: 'yaprak',  pal: { a: '#d6204a', b: '#8c1030', c: '#3f8a3a' } },
+    { id: 'orkide',    name: tr('Orkide'),        habit: 'seyrek', level: 16, rot: 'erime',   pal: { a: '#c77dff', b: '#f2e6ff', c: '#3f9a6a' } },
+    { id: 'kasimpati', name: tr('Kasımpatı'),     habit: 'sik',    level: 22, rot: 'buruş',   pal: { a: '#ff9f1c', b: '#ffd27a', c: '#4c8a3a' } },
+    { id: 'gececicegi', name: tr('Gece çiçeği'),  habit: 'seyrek', level: 24, rot: 'erime',   pal: { a: '#8fd0ff', b: '#e8f4ff', c: '#3f7a9a' } },
+    { id: 'kozmik',    name: tr('Kozmik çiçek'),  habit: 'orta',   level: 26, rot: 'buruş',   pal: { a: '#7aa2ff', b: '#c77dff', c: '#2c6a8a' } },
   ]);
-  const STAGE_NAMES = Object.freeze(['tohum', 'filiz', 'tomurcuk', 'çiçek']);
-  const DECAY_NAMES = Object.freeze(['canlı', 'solgun', 'kuru', 'çürük']);
+  const STAGE_NAMES = Object.freeze(['tohum', 'filiz', 'tomurcuk', tr('çiçek')]);
+  const DECAY_NAMES = Object.freeze([tr('canlı'), 'solgun', 'kuru', tr('çürük')]);
 
   const byId = (list) => { const m = {}; for (const x of list) m[x.id] = x; return Object.freeze(m); };
   const PROP_BY_ID = byId(PROPS);

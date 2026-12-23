@@ -1,4 +1,5 @@
 'use strict';
+const { tr } = require('../../shared/i18n');
 // Oturum suresi: SAF cekirdek. Dosya, zamanlayici ve IPC yok; ana surec (chat-session-main.js) ve testler kullanir.
 // Tarayicida yuklenmez.
 
@@ -13,10 +14,10 @@ function fmtDuration(ms) {
   const totalMin = Math.floor(safeMs(ms) / 60000);
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  if (h === 0 && m === 0) return '<1 dk';
-  if (h === 0) return m + ' dk';
-  if (m === 0) return h + ' sa';
-  return h + ' sa ' + m + ' dk';
+  if (h === 0 && m === 0) return tr('<1 dk');
+  if (h === 0) return m + tr(' dk');
+  if (m === 0) return h + tr(' sa');
+  return h + tr(' sa ') + m + tr(' dk');
 }
 
 // Oturum cekirdegi. tick(online): iki tick arasi gecen sure (online ise) toplama eklenir.

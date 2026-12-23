@@ -155,10 +155,10 @@
     return k;
   }
   const YURUYEN = Object.freeze([
-    { ad: 'kırmızı kep, sarı tişört', ten: '#9a6444', sac: '#2a1a24', tip: 'kep', bas: '#d8483e', ust: '#f0b83c', kisaKol: true, alt: '#3a5a9a', ayk: '#d8d0c8' },
-    { ad: 'uzun saç, turkuaz elbise, omuz çantası', ten: '#cf946c', sac: '#3a2028', tip: 'uzun', ust: '#38a8a4', cizgi: '#f4e4c8', etek: true, alt: '#cf946c', sort: true, kisaKol: true, ayk: '#c85a3a', canta: 'omuz', cantaRenk: '#c8803c' },
-    { ad: 'mor kapüşonlu, sırt çantası', ten: '#7a4c38', sac: '#1e1420', tip: 'kapsonlu', bas: '#8a5cc0', ust: '#8a5cc0', alt: '#b8a488', ayk: '#e8e0d8', canta: 'sirt', cantaRenk: '#e07a3a' },
-    { ad: 'hasır şapka, beyaz gömlek, pazar filesi', ten: '#dca880', sac: '#c8c0c0', tip: 'hasir', bas: '#e0b868', ust: '#e8dcc8', yelek: '#8a5a48', alt: '#6a4a54', ayk: '#5a3a34', canta: 'file', cantaRenk: '#e8d8a8' },
+    { ad: tr('kırmızı kep, sarı tişört'), ten: '#9a6444', sac: '#2a1a24', tip: 'kep', bas: '#d8483e', ust: '#f0b83c', kisaKol: true, alt: '#3a5a9a', ayk: '#d8d0c8' },
+    { ad: tr('uzun saç, turkuaz elbise, omuz çantası'), ten: '#cf946c', sac: '#3a2028', tip: 'uzun', ust: '#38a8a4', cizgi: '#f4e4c8', etek: true, alt: '#cf946c', sort: true, kisaKol: true, ayk: '#c85a3a', canta: 'omuz', cantaRenk: '#c8803c' },
+    { ad: tr('mor kapüşonlu, sırt çantası'), ten: '#7a4c38', sac: '#1e1420', tip: 'kapsonlu', bas: '#8a5cc0', ust: '#8a5cc0', alt: '#b8a488', ayk: '#e8e0d8', canta: 'sirt', cantaRenk: '#e07a3a' },
+    { ad: tr('hasır şapka, beyaz gömlek, pazar filesi'), ten: '#dca880', sac: '#c8c0c0', tip: 'hasir', bas: '#e0b868', ust: '#e8dcc8', yelek: '#8a5a48', alt: '#6a4a54', ayk: '#5a3a34', canta: 'file', cantaRenk: '#e8d8a8' },
   ].map(Object.freeze));
   const YURUYEN_KARE = Object.freeze(YURUYEN.map((o) => Object.freeze(Array.from({ length: KARE }, (_, f) => iki(yuruyen(o, f))))));
 
@@ -166,11 +166,11 @@
   const ATES = '#ffab4a';
   const pozlar = (o, tur, ps, isik) => Object.freeze(ps.map((p) => { const k = (tur === 'otur' ? oturan : ayakta)(o, p); if (isik) k.kenar(1, ATES, 0.62); return iki(k.kontur(KONTUR)); }));
   const SABIT = Object.freeze([
-    { ad: 'bereli, zeytin mont (ateşe el uzatır)', x: 408, yon: 1, hiz: 2.2, faz: 0, k: pozlar({ ten: '#8a5840', sac: '#241820', tip: 'bere', bas: '#e8823c', ust: '#7a8a4a', alt: '#4a4a72', ayk: '#8a6048' }, 'ayak', [{ el: [7, 4], el2: [6, 5.5] }, { el: [7.4, 3.4], el2: [6.4, 5] }, { el: [6.4, 4.4], el2: [6.6, 4.6], nefes: 1 }, { el: [7, 4.8], el2: [7, 4], nefes: 1 }], true) },
-    { ad: 'topuzlu, kırmızı hırka (sohbet eder)', x: 448, yon: -1, hiz: 1.6, faz: 1, k: pozlar({ ten: '#d09a74', sac: '#30202c', tip: 'topuz', ust: '#c84a4a', cizgi: '#f0c890', alt: '#3c4a7c', ayk: '#d0b8a8' }, 'ayak', [{ el: [6.6, 4], el2: [4, 7] }, { el: [6, 1], el2: [4, 7] }, { el: [7, -0.6], el2: [4.4, 6.6], bas: 1 }, { el: [6, 2], el2: [4, 7], nefes: 1 }], true) },
+    { ad: tr('bereli, zeytin mont (ateşe el uzatır)'), x: 408, yon: 1, hiz: 2.2, faz: 0, k: pozlar({ ten: '#8a5840', sac: '#241820', tip: 'bere', bas: '#e8823c', ust: '#7a8a4a', alt: '#4a4a72', ayk: '#8a6048' }, 'ayak', [{ el: [7, 4], el2: [6, 5.5] }, { el: [7.4, 3.4], el2: [6.4, 5] }, { el: [6.4, 4.4], el2: [6.6, 4.6], nefes: 1 }, { el: [7, 4.8], el2: [7, 4], nefes: 1 }], true) },
+    { ad: tr('topuzlu, kırmızı hırka (sohbet eder)'), x: 448, yon: -1, hiz: 1.6, faz: 1, k: pozlar({ ten: '#d09a74', sac: '#30202c', tip: 'topuz', ust: '#c84a4a', cizgi: '#f0c890', alt: '#3c4a7c', ayk: '#d0b8a8' }, 'ayak', [{ el: [6.6, 4], el2: [4, 7] }, { el: [6, 1], el2: [4, 7] }, { el: [7, -0.6], el2: [4.4, 6.6], bas: 1 }, { el: [6, 2], el2: [4, 7], nefes: 1 }], true) },
     { ad: 'kasada oturan, mavi kot ceket', x: 466, yon: -1, hiz: 1.3, faz: 2, k: pozlar({ ten: '#74483a', sac: '#1e1420', tip: 'kisa', ust: '#4a7cb8', yelek: '#35588c', alt: '#8a7a68', ayk: '#e0d8d0' }, 'otur', [{ el: [6, 5], el2: [6.6, 4] }, { el: [6.4, 4.4], el2: [6, 5] }, { el: [6, 5.4], el2: [6.4, 4.4], nefes: 1 }, { el: [6, 5], el2: [6.6, 4], bas: 1 }], true) },
-    { ad: 'pazar dönüşü komşu', x: 738, yon: 1, hiz: 1.4, faz: 0, k: pozlar({ ten: '#a06a4c', sac: '#c0b8bc', tip: 'kisa', ust: '#e8dcc8', cizgi: '#4a86cc', alt: '#5a4468', ayk: '#6a4438', kisaKol: true }, 'ayak', [{ el: [4, 7], el2: [2, 7.6] }, { el: [5.6, 4], el2: [2, 7.6] }, { el: [6.6, 1.6], el2: [2, 7.6] }, { el: [5.6, 4.6], el2: [2, 7.6], nefes: 1 }], false) },
-    { ad: 'pembe elbiseli komşu', x: 757, yon: -1, hiz: 1.1, faz: 2, k: pozlar({ ten: '#7e5040', sac: '#241620', tip: 'topuz', ust: '#e0708a', etek: true, alt: '#7e5040', sort: true, ayk: '#f0d8b0', kisaKol: true }, 'ayak', [{ el: [3.4, 6], el2: [4.4, 5.4] }, { el: [3.4, 6], el2: [4.4, 5.4], nefes: 1 }, { el: [5.4, 3], el2: [4.4, 5.4], bas: 1 }, { el: [3.4, 6], el2: [4.4, 5.4] }], false) },
+    { ad: tr('pazar dönüşü komşu'), x: 738, yon: 1, hiz: 1.4, faz: 0, k: pozlar({ ten: '#a06a4c', sac: '#c0b8bc', tip: 'kisa', ust: '#e8dcc8', cizgi: '#4a86cc', alt: '#5a4468', ayk: '#6a4438', kisaKol: true }, 'ayak', [{ el: [4, 7], el2: [2, 7.6] }, { el: [5.6, 4], el2: [2, 7.6] }, { el: [6.6, 1.6], el2: [2, 7.6] }, { el: [5.6, 4.6], el2: [2, 7.6], nefes: 1 }], false) },
+    { ad: tr('pembe elbiseli komşu'), x: 757, yon: -1, hiz: 1.1, faz: 2, k: pozlar({ ten: '#7e5040', sac: '#241620', tip: 'topuz', ust: '#e0708a', etek: true, alt: '#7e5040', sort: true, ayk: '#f0d8b0', kisaKol: true }, 'ayak', [{ el: [3.4, 6], el2: [4.4, 5.4] }, { el: [3.4, 6], el2: [4.4, 5.4], nefes: 1 }, { el: [5.4, 3], el2: [4.4, 5.4], bas: 1 }, { el: [3.4, 6], el2: [4.4, 5.4] }], false) },
   ].map(Object.freeze));
 
   // ---- Varil ve ateş ----
@@ -315,9 +315,9 @@
     return k.kontur(KONTUR);
   }
   const EKIP = Object.freeze([
-    { ad: 'kırmızı motor: krem kask, kiremit mont', boya: '#c8382e', surucu: { kaskTip: 'acik', kask: '#f0e0c0', serit: '#d8583a', ten: '#a06a4c', ust: '#c86a38', alt: '#3c4a7c', ayk: '#5a3a34' }, artci: { kaskTip: 'acik', kask: '#e8b040', serit: '#f8ecd0', ten: '#b87c58', ust: '#e8dcc8', desen: '#4a86cc', alt: '#6a4a7a', ayk: '#d8d0c8', atki: '#e0506a' } },
-    { ad: 'turkuaz motor: tam yüz kask, kot yelek', boya: '#2a9a94', surucu: { kaskTip: 'tam', kask: '#3a78c0', serit: '#f8ecd0', ten: '#7a4c38', ust: '#e8e0d8', yelek: '#3a5488', kisaKol: true, alt: '#4a4258', ayk: '#e0d8d0' }, artci: { kaskTip: 'tam', kask: '#e8823c', serit: '#fff2be', ten: '#8a5840', ust: '#8a5cc0', alt: '#b8a488', ayk: '#5a3a34', canta: '#d8483e' } },
-    { ad: 'mavi motor: yarım kask ve gözlük, kareli gömlek', boya: '#3c62c0', surucu: { kaskTip: 'yarim', kask: '#4a4058', serit: '#e8b040', ten: '#8a5840', sac: '#241620', ust: '#4f9a5a', desen: '#2c6a48', alt: '#8a6a54', ayk: '#3a2434' }, artci: { kaskTip: 'acik', kask: '#e0708a', serit: '#f8ecd0', ten: '#7e5040', ust: '#f0b83c', kisaKol: true, alt: '#3a5a9a', ayk: '#f0e4d8' } },
+    { ad: tr('kırmızı motor: krem kask, kiremit mont'), boya: '#c8382e', surucu: { kaskTip: 'acik', kask: '#f0e0c0', serit: '#d8583a', ten: '#a06a4c', ust: '#c86a38', alt: '#3c4a7c', ayk: '#5a3a34' }, artci: { kaskTip: 'acik', kask: '#e8b040', serit: '#f8ecd0', ten: '#b87c58', ust: '#e8dcc8', desen: '#4a86cc', alt: '#6a4a7a', ayk: '#d8d0c8', atki: '#e0506a' } },
+    { ad: tr('turkuaz motor: tam yüz kask, kot yelek'), boya: '#2a9a94', surucu: { kaskTip: 'tam', kask: '#3a78c0', serit: '#f8ecd0', ten: '#7a4c38', ust: '#e8e0d8', yelek: '#3a5488', kisaKol: true, alt: '#4a4258', ayk: '#e0d8d0' }, artci: { kaskTip: 'tam', kask: '#e8823c', serit: '#fff2be', ten: '#8a5840', ust: '#8a5cc0', alt: '#b8a488', ayk: '#5a3a34', canta: '#d8483e' } },
+    { ad: tr('mavi motor: yarım kask ve gözlük, kareli gömlek'), boya: '#3c62c0', surucu: { kaskTip: 'yarim', kask: '#4a4058', serit: '#e8b040', ten: '#8a5840', sac: '#241620', ust: '#4f9a5a', desen: '#2c6a48', alt: '#8a6a54', ayk: '#3a2434' }, artci: { kaskTip: 'acik', kask: '#e0708a', serit: '#f8ecd0', ten: '#7e5040', ust: '#f0b83c', kisaKol: true, alt: '#3a5a9a', ayk: '#f0e4d8' } },
   ].map(Object.freeze));
   const EKIP_KARE = Object.freeze(EKIP.map((m) => Object.freeze({ govde: iki(motorGovde(m)), kisi: Object.freeze([0, 1, 2, 3].map((f) => iki(biniciler(m, f)))) })));
 

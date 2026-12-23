@@ -1,4 +1,5 @@
 'use strict';
+const { tr } = require('../shared/i18n');
 // Çalışma alanı profilleri: saf doğrulama ve liste işlemleri. main.js (node) kullanır; testler node'da çalışır.
 // Hiçbir işlem girdi nesnesini değiştirmez; her biri yeni bir store ({profiles:[...]}) ya da {error} döndürür.
 (function (g) {
@@ -119,11 +120,11 @@
 
   function addProfile(store, profile, id) {
     const list = sanitizeStore(store).profiles;
-    if (list.length >= MAX_PROFILES) return { error: `Profil sınırına ulaşıldı (en fazla ${MAX_PROFILES}).` };
-    if (typeof id !== 'string' || !ID_RE.test(id)) return { error: 'Geçersiz profil kimliği.' };
-    if (list.some((p) => p.id === id)) return { error: 'Bu profil kimliği zaten var.' };
+    if (list.length >= MAX_PROFILES) return { error: tr`Profil sınırına ulaşıldı (en fazla ${MAX_PROFILES}).` };
+    if (typeof id !== 'string' || !ID_RE.test(id)) return { error: tr('Geçersiz profil kimliği.') };
+    if (list.some((p) => p.id === id)) return { error: tr('Bu profil kimliği zaten var.') };
     const clean = sanitizeProfile(profile);
-    if (!clean) return { error: 'Profil verisi geçersiz.' };
+    if (!clean) return { error: tr('Profil verisi geçersiz.') };
     const name = uniqueName(list, clean.name, null);
     return { profiles: [...list, { id, ...clean, name }] };
   }
@@ -131,16 +132,16 @@
   function renameProfile(store, id, name) {
     const list = sanitizeStore(store).profiles;
     const idx = list.findIndex((p) => p.id === id);
-    if (idx < 0) return { error: 'Profil bulunamadı.' };
+    if (idx < 0) return { error: tr('Profil bulunamadı.') };
     const clean = cleanName(name);
-    if (!clean) return { error: 'Profil adı boş olamaz.' };
+    if (!clean) return { error: tr('Profil adı boş olamaz.') };
     const unique = uniqueName(list, clean, id);
     return { profiles: list.map((p, i) => (i === idx ? { ...p, name: unique } : p)) };
   }
 
   function deleteProfile(store, id) {
     const list = sanitizeStore(store).profiles;
-    if (!list.some((p) => p.id === id)) return { error: 'Profil bulunamadı.' };
+    if (!list.some((p) => p.id === id)) return { error: tr('Profil bulunamadı.') };
     return { profiles: list.filter((p) => p.id !== id) };
   }
 

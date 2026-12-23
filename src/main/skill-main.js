@@ -5,6 +5,7 @@
    - main/master'a doğrudan gönderme yolu yoktur; zorlanmış (force) gönderme de yoktur. main'e birleştirme GitHub tarafında
      (dal koruması / CODEOWNERS) depo sahibine bırakılır: bkz. docs/SKILL-REPO.tr.md.
    - Parola/anahtar istenmez ya da yazılmaz: yalnızca makinedeki mevcut git/gh oturumu kullanılır. */
+const { tr } = require('../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -27,14 +28,14 @@ function defaultRun(args, opts) {
 
 // Savunma katmanı: gönderme komutu yalnızca "HEAD:refs/heads/skills/<ad>" olabilir; force ve main/master yok.
 function guardArgs(args) {
-  if (!Array.isArray(args) || args.some((a) => typeof a !== 'string')) throw new Error('Geçersiz komut');
-  if (args.some((a) => /^--?f(orce)?(-with-lease)?(=|$)/.test(a) || a === '+' || /^\+/.test(a))) throw new Error('Zorlamalı işlem yasak');
+  if (!Array.isArray(args) || args.some((a) => typeof a !== 'string')) throw new Error(tr('Geçersiz komut'));
+  if (args.some((a) => /^--?f(orce)?(-with-lease)?(=|$)/.test(a) || a === '+' || /^\+/.test(a))) throw new Error(tr('Zorlamalı işlem yasak'));
   if (args[0] === 'push') {
     const spec = args[args.length - 1];
     const m = /^HEAD:refs\/heads\/(skills\/[a-z0-9-]+)$/.exec(spec || '');
-    if (args.length !== 3 || args[1] !== 'origin' || !m || !SU.isSafeBranch(m[1])) throw new Error('Yalnızca kendi katkı dalına gönderilebilir');
+    if (args.length !== 3 || args[1] !== 'origin' || !m || !SU.isSafeBranch(m[1])) throw new Error(tr('Yalnızca kendi katkı dalına gönderilebilir'));
   }
-  if (args[0] === 'remote' || args[0] === 'config') throw new Error('Yapılandırma komutu yasak');
+  if (args[0] === 'remote' || args[0] === 'config') throw new Error(tr('Yapılandırma komutu yasak'));
   return args;
 }
 
@@ -60,7 +61,7 @@ function createSkillMain(deps) {
       repoUrl: cfg.repoUrl, contributor: cfg.contributor,
       connected: repo.ok, repoName: repo.ok ? repo.owner + '/' + repo.repo : '',
       branch: br.ok ? br.branch : '',
-      reason: repo.ok ? (br.ok ? '' : br.error) : (repo.empty ? 'Depo bağlı değil. Depo adresini ve katkı adını gir.' : repo.error),
+      reason: repo.ok ? (br.ok ? '' : br.error) : (repo.empty ? tr('Depo bağlı değil. Depo adresini ve katkı adını gir.') : repo.error),
     };
   }
   function setConfig(c) {
@@ -73,7 +74,7 @@ function createSkillMain(deps) {
     }
     if (who && !SU.branchFor(who).ok) return { ok: false, error: SU.branchFor(who).error };
     cfg = { repoUrl: url, contributor: who ? SU.slugify(who, SU.LIMITS.contributor) : '' };
-    try { JS.writeJsonAtomic(cfgFile, cfg); } catch (e) { return { ok: false, error: 'Ayar kaydedilemedi' }; }
+    try { JS.writeJsonAtomic(cfgFile, cfg); } catch (e) { return { ok: false, error: tr('Ayar kaydedilemedi') }; }
     return { ok: true, status: status() };
   }
 
@@ -95,20 +96,20 @@ function createSkillMain(deps) {
     const k = SU.classifyGitError(r.stderr);
     if (k === 'login') return fail(SU.LOGIN_GUIDE, 'login');
     if (k === 'identity') return fail(SU.IDENTITY_GUIDE, 'identity');
-    if (k === 'protected') return fail('Bu dala doğrudan yazılamıyor; depo sahibiyle konuş.', 'protected');
-    return fail('Gönderilemedi. Depo adresini ve bağlantını kontrol et.', 'error');
+    if (k === 'protected') return fail(tr('Bu dala doğrudan yazılamıyor; depo sahibiyle konuş.'), 'protected');
+    return fail(tr('Gönderilemedi. Depo adresini ve bağlantını kontrol et.'), 'error');
   }
 
   async function publish(input) {
     const st = status();
-    if (!st.connected) return fail(st.reason || 'Depo bağlı değil.', 'no-repo');
+    if (!st.connected) return fail(st.reason || tr('Depo bağlı değil.'), 'no-repo');
     if (!st.branch) return fail(st.reason, 'no-branch');
     const i = input && typeof input === 'object' ? input : {};
     const extra = typeof i.stageId === 'string' && staged.has(i.stageId) ? staged.get(i.stageId) : [];
     const pkg = SU.buildPackage({ name: i.name, description: i.description, body: i.body, files: extra });
     if (!pkg.ok) return fail(pkg.error, 'invalid');
     const branch = st.branch;
-    if (!SU.isSafeBranch(branch)) return fail('Dal adı geçersiz.', 'no-branch');
+    if (!SU.isSafeBranch(branch)) return fail(tr('Dal adı geçersiz.'), 'no-branch');
 
     const hash = crypto.createHash('sha1').update(cfg.repoUrl).digest('hex').slice(0, 8);
     const repoDir = path.join(dir, 'skill-repo-' + hash);
@@ -130,11 +131,11 @@ function createSkillMain(deps) {
       if (co.code !== 0) return failFromGit(co);
 
       const skillDir = path.join(repoDir, 'skills', pkg.slug);
-      if (!path.resolve(skillDir).startsWith(path.resolve(repoDir, 'skills') + path.sep)) return fail('Geçersiz yol');
+      if (!path.resolve(skillDir).startsWith(path.resolve(repoDir, 'skills') + path.sep)) return fail(tr('Geçersiz yol'));
       fs.rmSync(skillDir, { recursive: true, force: true });
       for (const f2 of pkg.files) {
         const abs = path.resolve(skillDir, ...f2.rel.split('/'));
-        if (!abs.startsWith(path.resolve(skillDir) + path.sep)) return fail('Geçersiz dosya yolu');
+        if (!abs.startsWith(path.resolve(skillDir) + path.sep)) return fail(tr('Geçersiz dosya yolu'));
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, f2.text, 'utf8');
       }
@@ -142,14 +143,14 @@ function createSkillMain(deps) {
       const ad = await git(['add', '-A', '--', rel], repoDir);
       if (ad.code !== 0) return failFromGit(ad);
       const sts = await git(['status', '--porcelain', '--', rel], repoDir);
-      if (sts.code === 0 && !sts.stdout.trim()) return { ok: true, state: 'unchanged', slug: pkg.slug, branch, message: 'Bu beceri zaten güncel; değişiklik yok.' };
-      const cm = await git(['commit', '-q', '-m', 'Beceri: ' + pkg.slug, '--', rel], repoDir);
+      if (sts.code === 0 && !sts.stdout.trim()) return { ok: true, state: 'unchanged', slug: pkg.slug, branch, message: tr('Bu beceri zaten güncel; değişiklik yok.') };
+      const cm = await git(['commit', '-q', '-m', tr('Beceri: ') + pkg.slug, '--', rel], repoDir);
       if (cm.code !== 0) return failFromGit(cm);
       const ps = await git(['push', 'origin', 'HEAD:refs/heads/' + branch], repoDir);
       if (ps.code !== 0) return failFromGit(ps);
-      return { ok: true, state: 'sent', slug: pkg.slug, branch, files: pkg.files.length, message: '"' + pkg.slug + '" becerisi katkı dalına gönderildi. Ana koleksiyona eklemeyi depo sahibi onaylar.' };
+      return { ok: true, state: 'sent', slug: pkg.slug, branch, files: pkg.files.length, message: '"' + pkg.slug + tr('" becerisi katkı dalına gönderildi. Ana koleksiyona eklemeyi depo sahibi onaylar.') };
     } catch (e) {
-      return fail('İşlem tamamlanamadı: ' + String(e && e.message ? e.message : e).slice(0, 120));
+      return fail(tr('İşlem tamamlanamadı: ') + String(e && e.message ? e.message : e).slice(0, 120));
     }
   }
 

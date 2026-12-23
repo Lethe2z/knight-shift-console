@@ -415,7 +415,7 @@ test('arayüz: innerHTML yok; klavye (tabIndex, Enter/Escape), aria-live, pointe
   assert.match(ui, /addEventListener\('pointerup'/);
   assert.match(ui, /e\.key === 'Enter'|key === 'Enter'/);
   assert.match(ui, /'Escape'/);
-  assert.match(ui, /'Bitti' : 'Düzenle'/);
+  assert.match(ui, /tr\('Bitti'\) : tr\('Düzenle'\)/);
   assert.match(ui, /Yuvalara sıfırla/);
 });
 test('showroom-layout.js: innerHTML/Math.random yok; window ve module.exports', () => {

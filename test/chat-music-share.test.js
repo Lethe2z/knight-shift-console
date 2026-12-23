@@ -54,7 +54,7 @@ test('5 sn kuralı: en çok 5 sn\'de bir gönderim (SHARE_MIN_MS = 5000); aynı 
 
 test('yerel dosya ve ses bağlantısı: paylaşım null; "Yerel dosya, paylaşılamaz" notu', () => {
   const b = shareBlock();
-  assert.match(b, /const LOCAL_NOTE = 'Yerel dosya, paylaşılamaz';/);
+  assert.match(b, /const LOCAL_NOTE = tr\('Yerel dosya, paylaşılamaz'\);/);
   const sync = fnOf(b, 'syncNowPlaying');
   assert.match(sync, /if \(sh && sh\.local\) \{\s*publishShare\(null\);/);
   assert.match(sync, /musicMsg\.textContent = LOCAL_NOTE/);
@@ -83,7 +83,7 @@ test('__dcListen: kötü id, yerel yol, javascript: ve geçersiz list reddedilir
   assert.match(fn, /if \(np\.id !== undefined && !YT\.isVideoId\(np\.id\)\) return bad\(\);/);
   assert.match(fn, /if \(np\.list !== undefined && !YT\.isListId\(np\.list\)\) return bad\(\);/);
   assert.match(fn, /if \(!vid && !list\) return bad\(\);/);
-  assert.match(fn, /const bad = \(\) => \{ musicMsg\.textContent = 'Geçersiz paylaşım'; return false; \};/);
+  assert.match(fn, /const bad = \(\) => \{ musicMsg\.textContent = tr\('Geçersiz paylaşım'\); return false; \};/);
   assert.match(fn, /startYt\(ref, -1, name, start\);/, 'listeye eklenmeden tek seferlik çalınır');
   assert.equal(/playlist\.push|queue\.push|addYtToList/.test(fn), false, 'listeye ekleme yok');
 });
@@ -138,8 +138,8 @@ test('rıza penceresi: metin birebir; Vazgeç kutuyu kapatır ve kayıt yazmaz; 
 
 test('varsayılanlar: oturum süresi açık, müzik kapalı (kutu durumu ve paint)', () => {
   const src = read('src/ui/chat/chat-store-ui.js');
-  assert.match(src, /check\('csSetShareSession', 'Oturum süremi arkadaşlarıma göster', true\)/);
-  assert.match(src, /check\('csSetShareMusic', 'Dinlediğim müziği arkadaşlarıma göster', false\)/);
+  assert.match(src, /check\('csSetShareSession', tr\('Oturum süremi arkadaşlarıma göster'\), true\)/);
+  assert.match(src, /check\('csSetShareMusic', tr\('Dinlediğim müziği arkadaşlarıma göster'\), false\)/);
   assert.match(src, /R\.setShareSession\.inp\.checked = pr\.shareSession !== false;/);
   assert.match(src, /if \(R\.consent && R\.consent\.hidden\) R\.setShareMusic\.inp\.checked = pr\.shareMusic === true;/);
 });

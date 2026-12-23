@@ -3,6 +3,7 @@
 // Cekirdek (chat-session-utils.js) saf; burada dosya, zamanlayici ve olay yayini var.
 // Hicbir metot throw etmez.
 
+const { tr } = require('../../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const { readJson, writeJsonAtomic } = require('../json-store');
@@ -25,7 +26,7 @@ function defaultStore() {
 
 function createSessionTracker(opts) {
   const o = opts || {};
-  if (!o.dir || typeof o.dir !== 'string') throw new TypeError('Oturum veri klasörü gerekli');
+  if (!o.dir || typeof o.dir !== 'string') throw new TypeError(tr('Oturum veri klasörü gerekli'));
   const emit = typeof o.emit === 'function' ? o.emit : () => {};
   const store = { ...defaultStore(), ...(o.store || {}) };
   const now = typeof o.now === 'function' ? o.now : Date.now;
@@ -50,7 +51,7 @@ function createSessionTracker(opts) {
       return true;
     } catch (e) {
       blocked = true;
-      writeError = 'Bozuk oturum dosyası yedeklenemedi; süre yazılmıyor';
+      writeError = tr('Bozuk oturum dosyası yedeklenemedi; süre yazılmıyor');
       return false;
     }
   }
@@ -88,7 +89,7 @@ function createSessionTracker(opts) {
       writeError = null;
       return { ok: true, wrote: true };
     } catch (e) {
-      writeError = 'Oturum süresi kaydedilemedi: ' + String((e && e.code) || (e && e.message) || e);
+      writeError = tr('Oturum süresi kaydedilemedi: ') + String((e && e.code) || (e && e.message) || e);
       return { ok: false, error: writeError };
     }
   }
@@ -125,7 +126,7 @@ function createSessionTracker(opts) {
 
   // Disaridan tetikleme (ornegin tercih degisimi oncesi/sonrasi): durum o anda okunur.
   function tick() {
-    if (stopped) return { ok: false, error: 'Oturum izleyicisi kapalı' };
+    if (stopped) return { ok: false, error: tr('Oturum izleyicisi kapalı') };
     step();
     return { ok: true };
   }
@@ -145,7 +146,7 @@ function createSessionTracker(opts) {
       return { ok: r.ok, error: r.error || undefined };
     } catch (e) {
       stopped = true;
-      return { ok: false, error: 'Oturum süresi kapanışta kaydedilemedi' };
+      return { ok: false, error: tr('Oturum süresi kapanışta kaydedilemedi') };
     }
   }
 

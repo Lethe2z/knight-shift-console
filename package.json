@@ -1,10 +1,11 @@
 {
   "name": "dual-console",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Knight Shift Console: two AI coding agents side by side, with 33 animated pixel themes",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --require ./test/setup.js --test",
     "prepare": "node tools/privacy-check.js --kur",
     "denetle": "node tools/privacy-check.js --hepsi"
   },

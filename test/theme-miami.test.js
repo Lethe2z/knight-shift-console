@@ -68,7 +68,7 @@ test('liste kaydı: ad, açıklama, rozet ve önizleme renkleri; tek kayıt', ()
   const m = themesSrc.match(/^\s*\{ id: 'miami'[^\n]*\},?\s*$/m);
   assert.ok(m, "'miami' kaydı themes.js LIST içinde tek satır olarak yok");
   assert.ok(m[0].includes("name: 'Miami'"), 'ad Miami olmalı');
-  assert.ok(m[0].includes("desc: 'Neon, palmiye, gün batımı ve gece yarısı'"), 'açıklama beklenen gibi değil');
+  assert.ok(m[0].includes("desc: tr('Neon, palmiye, gün batımı ve gece yarısı')"), 'açıklama beklenen gibi değil');
   assert.ok(m[0].includes("badge: 'MIAMI'"), 'rozet MIAMI olmalı');
   assert.ok(m[0].includes("sw: ['#0b1026', '#ff4fd8', '#2bf0ff']"), 'önizleme renkleri beklenen gibi değil');
   assert.equal(themesSrc.split("id: 'miami'").length - 1, 1, "'miami' id'si birden fazla kez geçiyor");

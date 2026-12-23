@@ -1,4 +1,5 @@
 /* Claude stream-json ayrıştırıcı. Yalnızca main.js (node) kullanır. */
+const { tr } = require('../../shared/i18n');
 (function (g) {
   const MAX_LINE_BUFFER = 5 * 1024 * 1024; // 5 MB
 
@@ -68,7 +69,7 @@
           if (b.type === 'text' && typeof b.text === 'string' && b.text) {
             events.push({ type: 'text', text: b.text });
           } else if (b.type === 'tool_use') {
-            events.push({ type: 'tool', name: typeof b.name === 'string' ? b.name : 'araç', input: summarizeInput(b.input) });
+            events.push({ type: 'tool', name: typeof b.name === 'string' ? b.name : tr('araç'), input: summarizeInput(b.input) });
           }
         }
         break;

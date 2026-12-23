@@ -20,10 +20,10 @@
     begin: '<!-- dc-beyin:basla v1 -->',
     end: '<!-- dc-beyin:bitti -->',
   });
-  const RULES_OPEN = '[Panel kuralları – uygulama ekledi]';
+  const RULES_OPEN = tr('[Panel kuralları – uygulama ekledi]');
   const RULES_CLOSE = '[/Kurallar]';
-  const PENDING_TAG = '[Hatırlatıcı] ';
-  const WHEN_HELP = 'Zaman anlaşılamadı. Örnek: 30dk, 2sa, 1g, 14:30, yarın 09:00, her 90dk, her gün 09:00.';
+  const PENDING_TAG = tr('[Hatırlatıcı] ');
+  const WHEN_HELP = tr('Zaman anlaşılamadı. Örnek: 30dk, 2sa, 1g, 14:30, yarın 09:00, her 90dk, her gün 09:00.');
 
   function isObj(v) {
     return v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -170,66 +170,66 @@
     rules: Object.freeze([
       Object.freeze({
         id: 'kodlama',
-        name: 'Kodlama kuralları',
+        name: tr('Kodlama kuralları'),
         text: [
-          '## Kodlama kuralları',
-          '- Küçük ve odaklı değişiklik yap; ilgisiz kodu yeniden düzenleme.',
-          '- Değişiklikten sonra testleri çalıştır ve sonucu yaz.',
-          '- Var olan stile, adlandırmaya ve klasör yapısına uy.',
-          '- Yeni bağımlılık eklemeden önce sor.',
-          '- Hataları sessizce yutma; açıkça bildir.',
+          tr('## Kodlama kuralları'),
+          tr('- Küçük ve odaklı değişiklik yap; ilgisiz kodu yeniden düzenleme.'),
+          tr('- Değişiklikten sonra testleri çalıştır ve sonucu yaz.'),
+          tr('- Var olan stile, adlandırmaya ve klasör yapısına uy.'),
+          tr('- Yeni bağımlılık eklemeden önce sor.'),
+          tr('- Hataları sessizce yutma; açıkça bildir.'),
         ].join('\n'),
       }),
       Object.freeze({
         id: 'dil',
-        name: 'Yanıt dili ve biçimi',
+        name: tr('Yanıt dili ve biçimi'),
         text: [
-          '## Yanıt dili ve biçimi',
-          '- Türkçe yaz; kısa ve net ol.',
-          '- Önce sonucu söyle, sonra gerekçeyi.',
-          '- Uzun kod bloklarını yalnız gerektiğinde ver.',
-          '- Belirsizlik varsa tahmin etme, kısaca sor.',
-          '- Dosya yollarını tam yaz.',
+          tr('## Yanıt dili ve biçimi'),
+          tr('- Türkçe yaz; kısa ve net ol.'),
+          tr('- Önce sonucu söyle, sonra gerekçeyi.'),
+          tr('- Uzun kod bloklarını yalnız gerektiğinde ver.'),
+          tr('- Belirsizlik varsa tahmin etme, kısaca sor.'),
+          tr('- Dosya yollarını tam yaz.'),
         ].join('\n'),
       }),
       Object.freeze({
         id: 'dokunma',
-        name: 'Dokunulmayacak dosyalar',
+        name: tr('Dokunulmayacak dosyalar'),
         text: [
           '## Dokunulmayacak dosyalar',
-          '- .env ve benzeri gizli yapılandırma dosyalarını okuma, değiştirme.',
-          '- Anahtar, sertifika ve kimlik dosyalarına dokunma.',
-          '- Kilit dosyalarını (package-lock.json, yarn.lock) elle düzenleme.',
-          '- node_modules ve derleme çıktılarını değiştirme.',
-          '- Paylaşılan dosyalara yalnız açıkça istenirse yaz.',
+          tr('- .env ve benzeri gizli yapılandırma dosyalarını okuma, değiştirme.'),
+          tr('- Anahtar, sertifika ve kimlik dosyalarına dokunma.'),
+          tr('- Kilit dosyalarını (package-lock.json, yarn.lock) elle düzenleme.'),
+          tr('- node_modules ve derleme çıktılarını değiştirme.'),
+          tr('- Paylaşılan dosyalara yalnız açıkça istenirse yaz.'),
         ].join('\n'),
       }),
       Object.freeze({
         id: 'onay',
-        name: 'Onay iste',
+        name: tr('Onay iste'),
         text: [
           '## Onay iste',
-          '- Dosya silmeden ya da üzerine yazmadan önce sor.',
-          '- git push, commit veya yayın yapmadan önce sor.',
-          '- Veritabanı ya da sistem ayarlarını değiştirmeden önce sor.',
-          '- Dış servislere veri göndermeden önce sor.',
-          '- Geri alınamayan her işlem için onay al.',
+          tr('- Dosya silmeden ya da üzerine yazmadan önce sor.'),
+          tr('- git push, commit veya yayın yapmadan önce sor.'),
+          tr('- Veritabanı ya da sistem ayarlarını değiştirmeden önce sor.'),
+          tr('- Dış servislere veri göndermeden önce sor.'),
+          tr('- Geri alınamayan her işlem için onay al.'),
         ].join('\n'),
       }),
     ]),
     notes: Object.freeze([
-      Object.freeze({ id: 'hedef', name: 'Bugünkü hedef', text: '## Bugünkü hedef\n- Hedef:\n- Kabul ölçütü:\n- Kapsam dışı:' }),
-      Object.freeze({ id: 'kararlar', name: 'Kararlar', text: '## Kararlar\n- Tarih – karar – neden:\n' }),
-      Object.freeze({ id: 'sorular', name: 'Açık sorular', text: '## Açık sorular\n- Soru:\n- Kime sorulacak:' }),
-      Object.freeze({ id: 'baglanti', name: 'Bağlantılar', text: '## Bağlantılar\n- İlgili dosya:\n- İlgili PR/issue:\n- Doküman:' }),
-      Object.freeze({ id: 'gunluk', name: 'Oturum günlüğü', text: '## Oturum günlüğü\n- Ne yapıldı:\n- Nerede kaldı:\n- Sıradaki adım:' }),
+      Object.freeze({ id: 'hedef', name: tr('Bugünkü hedef'), text: tr('## Bugünkü hedef\n- Hedef:\n- Kabul ölçütü:\n- Kapsam dışı:') }),
+      Object.freeze({ id: 'kararlar', name: tr('Kararlar'), text: tr('## Kararlar\n- Tarih – karar – neden:\n') }),
+      Object.freeze({ id: 'sorular', name: tr('Açık sorular'), text: tr('## Açık sorular\n- Soru:\n- Kime sorulacak:') }),
+      Object.freeze({ id: 'baglanti', name: tr('Bağlantılar'), text: tr('## Bağlantılar\n- İlgili dosya:\n- İlgili PR/issue:\n- Doküman:') }),
+      Object.freeze({ id: 'gunluk', name: tr('Oturum günlüğü'), text: tr('## Oturum günlüğü\n- Ne yapıldı:\n- Nerede kaldı:\n- Sıradaki adım:') }),
     ]),
     reminders: Object.freeze([
-      Object.freeze({ id: 'su', name: '5 saatte bir su ver', text: 'Su iç ve kısa bir mola ver.', kind: 'every', everyMin: 300, time: '', offsetMin: 0, deliver: 'show' }),
-      Object.freeze({ id: 'oturum', name: 'Oturum sonu notu yaz', text: 'Oturum sonu notunu yaz: ne yapıldı, sıradaki adım.', kind: 'once', everyMin: 0, time: '', offsetMin: 60, deliver: 'show' }),
-      Object.freeze({ id: 'commit', name: 'Commit hatırlat', text: 'Değişiklikleri commit etmeyi düşün.', kind: 'every', everyMin: 45, time: '', offsetMin: 0, deliver: 'show' }),
-      Object.freeze({ id: 'ara', name: 'Ara ver ve gerin', text: 'Ara ver, ekrandan uzaklaş, gerin.', kind: 'every', everyMin: 90, time: '', offsetMin: 0, deliver: 'show' }),
-      Object.freeze({ id: 'sabah', name: 'Sabah planı', text: 'Günün planını gözden geçir.', kind: 'daily', everyMin: 0, time: '09:00', offsetMin: 0, deliver: 'show' }),
+      Object.freeze({ id: 'su', name: tr('5 saatte bir su ver'), text: tr('Su iç ve kısa bir mola ver.'), kind: 'every', everyMin: 300, time: '', offsetMin: 0, deliver: 'show' }),
+      Object.freeze({ id: 'oturum', name: tr('Oturum sonu notu yaz'), text: tr('Oturum sonu notunu yaz: ne yapıldı, sıradaki adım.'), kind: 'once', everyMin: 0, time: '', offsetMin: 60, deliver: 'show' }),
+      Object.freeze({ id: 'commit', name: tr('Commit hatırlat'), text: tr('Değişiklikleri commit etmeyi düşün.'), kind: 'every', everyMin: 45, time: '', offsetMin: 0, deliver: 'show' }),
+      Object.freeze({ id: 'ara', name: tr('Ara ver ve gerin'), text: tr('Ara ver, ekrandan uzaklaş, gerin.'), kind: 'every', everyMin: 90, time: '', offsetMin: 0, deliver: 'show' }),
+      Object.freeze({ id: 'sabah', name: tr('Sabah planı'), text: tr('Günün planını gözden geçir.'), kind: 'daily', everyMin: 0, time: '09:00', offsetMin: 0, deliver: 'show' }),
     ]),
   });
 
@@ -261,26 +261,26 @@
     const beyinActive = !!(opts && opts.beyinActive);
     const text = typeof r.text === 'string' ? r.text.trim() : '';
     if (r.enabled !== true || !text) {
-      return { tokens: 0, perMessage: false, note: 'Kurallar kapalı; ek token yok.' };
+      return { tokens: 0, perMessage: false, note: tr('Kurallar kapalı; ek token yok.') };
     }
     const mode = effMode(r);
     const sm = ruleSendMode(r);
-    if (sm === 'off') return { tokens: 0, perMessage: false, note: 'Otomatik gönder kapalı: kural yalnızca kayıtlı kalır, mesaja eklenmez.' };
-    if (sm === 'ask') return { tokens: estimateTokens(wrapRules(text)), perMessage: false, note: 'Her mesajda sorulur; eklenirse yaklaşık ' + estimateTokens(wrapRules(text)) + ' token.' };
+    if (sm === 'off') return { tokens: 0, perMessage: false, note: tr('Otomatik gönder kapalı: kural yalnızca kayıtlı kalır, mesaja eklenmez.') };
+    if (sm === 'ask') return { tokens: estimateTokens(wrapRules(text)), perMessage: false, note: tr('Her mesajda sorulur; eklenirse yaklaşık ') + estimateTokens(wrapRules(text)) + tr(' token.') };
     if (mode === 'brain') {
       return {
         tokens: 0,
         perMessage: false,
         note: beyinActive
-          ? 'İkinci beyin özetinin parçası; ek token yok.'
-          : 'Bu mod için önce ikinci beyni bu panele bağlayın.',
+          ? tr('İkinci beyin özetinin parçası; ek token yok.')
+          : tr('Bu mod için önce ikinci beyni bu panele bağlayın.'),
       };
     }
     const tokens = estimateTokens(wrapRules(text));
     if (mode === 'first') {
-      return { tokens, perMessage: false, note: 'Yaklaşık ' + tokens + ' token, yalnız oturum başında.' };
+      return { tokens, perMessage: false, note: tr('Yaklaşık ') + tokens + tr(' token, yalnız oturum başında.') };
     }
-    return { tokens, perMessage: true, note: 'Yaklaşık ' + tokens + ' token, her mesajda.' };
+    return { tokens, perMessage: true, note: tr('Yaklaşık ') + tokens + tr(' token, her mesajda.') };
   }
 
   // Gönderilecek metni kurar: [kurallar] + [bekleyen hatırlatıcılar] + kullanıcının mesajı (aynen).
@@ -346,40 +346,40 @@
   function secretCheck(text) {
     const s = text === null || text === undefined ? '' : String(text);
     if (!s) return { ok: true };
-    if (/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(s)) return { ok: false, reason: 'Özel anahtar bloğu görünüyor.' };
-    if (/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/.test(s)) return { ok: false, reason: 'JWT görünüyor.' };
-    if (/\bsk-[A-Za-z0-9_-]{20,}/.test(s)) return { ok: false, reason: 'API anahtarı (sk-…) görünüyor.' };
-    if (/\bghp_[A-Za-z0-9]{36,}/.test(s)) return { ok: false, reason: 'GitHub token (ghp_…) görünüyor.' };
-    if (/\bAKIA[0-9A-Z]{16}\b/.test(s)) return { ok: false, reason: 'AWS erişim anahtarı görünüyor.' };
-    if (/\bBearer\s+[A-Za-z0-9._~+/=-]{16,}/i.test(s)) return { ok: false, reason: 'Bearer token görünüyor.' };
+    if (/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(s)) return { ok: false, reason: tr('Özel anahtar bloğu görünüyor.') };
+    if (/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/.test(s)) return { ok: false, reason: tr('JWT görünüyor.') };
+    if (/\bsk-[A-Za-z0-9_-]{20,}/.test(s)) return { ok: false, reason: tr('API anahtarı (sk-…) görünüyor.') };
+    if (/\bghp_[A-Za-z0-9]{36,}/.test(s)) return { ok: false, reason: tr('GitHub token (ghp_…) görünüyor.') };
+    if (/\bAKIA[0-9A-Z]{16}\b/.test(s)) return { ok: false, reason: tr('AWS erişim anahtarı görünüyor.') };
+    if (/\bBearer\s+[A-Za-z0-9._~+/=-]{16,}/i.test(s)) return { ok: false, reason: tr('Bearer token görünüyor.') };
     const kw = SECRET_KEYWORD.exec(s);
     if (kw) {
       const v = kw[1];
       // Yalnız düz kelime ("şifre: merhaba") değil; rakam, simge ya da uzunluk taşıyan değer sır sayılır.
       if (/\d/.test(v) || /[^A-Za-zçğıöşüÇĞİÖŞÜ]/.test(v) || v.length >= 12) {
-        return { ok: false, reason: 'Parola ya da anahtar benzeri bir değer görünüyor.' };
+        return { ok: false, reason: tr('Parola ya da anahtar benzeri bir değer görünüyor.') };
       }
     }
-    if (/\b[A-Fa-f0-9]{32,}\b/.test(s)) return { ok: false, reason: 'Uzun onaltılık dizi (olası anahtar) görünüyor.' };
+    if (/\b[A-Fa-f0-9]{32,}\b/.test(s)) return { ok: false, reason: tr('Uzun onaltılık dizi (olası anahtar) görünüyor.') };
     const b64 = s.match(/\b[A-Za-z0-9+/]{32,}={0,2}/g) || [];
     for (const c of b64) {
-      if (/\d/.test(c) && /[A-Za-z]/.test(c)) return { ok: false, reason: 'Uzun rastgele dizi (olası anahtar) görünüyor.' };
+      if (/\d/.test(c) && /[A-Za-z]/.test(c)) return { ok: false, reason: tr('Uzun rastgele dizi (olası anahtar) görünüyor.') };
     }
     const cards = s.match(/(?:\d[ -]?){12,18}\d/g) || [];
     for (const c of cards) {
       const d = c.replace(/\D/g, '');
-      if (d.length >= 13 && d.length <= 19 && luhn(d)) return { ok: false, reason: 'Kart numarası gibi görünüyor.' };
+      if (d.length >= 13 && d.length <= 19 && luhn(d)) return { ok: false, reason: tr('Kart numarası gibi görünüyor.') };
     }
     return { ok: true };
   }
 
   const COMMANDS = Object.freeze([
-    Object.freeze({ cmd: 'not', usage: '/not <metin>', desc: 'Notu ikinci beyne (Journal) yazar.' }),
-    Object.freeze({ cmd: 'kural', usage: '/kural <metin>', desc: 'Kuralı ikinci beyne (Kurallar) yazar.' }),
-    Object.freeze({ cmd: 'hatirla', usage: '/hatirla <zaman> <metin>', desc: 'Hatırlatıcı kurar. Zaman: 30dk, 2sa, 1g, 14:30, yarın 09:00.' }),
-    Object.freeze({ cmd: 'ara', usage: '/ara <kelime>', desc: 'Beyin notlarında arar.' }),
-    Object.freeze({ cmd: 'unut', usage: '/unut <numara>', desc: 'Hatırlatıcıyı (numara listedeki sıra) siler.' }),
-    Object.freeze({ cmd: 'yardim', usage: '/yardim', desc: 'Komut listesini gösterir.' }),
+    Object.freeze({ cmd: 'not', usage: tr('/not <metin>'), desc: tr('Notu ikinci beyne (Journal) yazar.') }),
+    Object.freeze({ cmd: 'kural', usage: tr('/kural <metin>'), desc: tr('Kuralı ikinci beyne (Kurallar) yazar.') }),
+    Object.freeze({ cmd: 'hatirla', usage: tr('/hatirla <zaman> <metin>'), desc: tr('Hatırlatıcı kurar. Zaman: 30dk, 2sa, 1g, 14:30, yarın 09:00.') }),
+    Object.freeze({ cmd: 'ara', usage: tr('/ara <kelime>'), desc: tr('Beyin notlarında arar.') }),
+    Object.freeze({ cmd: 'unut', usage: tr('/unut <numara>'), desc: tr('Hatırlatıcıyı (numara listedeki sıra) siler.') }),
+    Object.freeze({ cmd: 'yardim', usage: '/yardim', desc: tr('Komut listesini gösterir.') }),
   ]);
 
   // Türkçe karakterleri ASCII karşılığına indirir: /hatırla ile /hatirla aynı komut.
@@ -393,6 +393,9 @@
       .replace(/ç/g, 'c')
       .replace(/ğ/g, 'g');
   }
+
+  // İngilizce arayüzdeki komut adları.
+  const COMMAND_ALIASES = Object.freeze({ note: 'not', rule: 'kural', remind: 'hatirla', find: 'ara', forget: 'unut', help: 'yardim' });
 
   // '/komut arg...' -> {cmd, args, forward, raw}. Komut değilse null.
   function parseCommand(text) {
@@ -410,7 +413,8 @@
     if (!m) return null;
     const word = m[1];
     if (!/^[a-zçğıöşü]+$/i.test(word)) return null;
-    const key = cmdKey(word);
+    const typed = cmdKey(word);
+    const key = Object.hasOwn(COMMAND_ALIASES, typed) ? COMMAND_ALIASES[typed] : typed;
     const known = COMMANDS.some((c) => c.cmd === key);
     let cmd;
     if (known) {
@@ -427,26 +431,30 @@
   // Zaman ifadesi -> {ok, at, kind, time?, everyMin?} ya da {ok:false, reason}.
   function parseWhen(str, now) {
     const fail = (reason) => ({ ok: false, reason: reason || WHEN_HELP });
-    if (typeof str !== 'string' || !Number.isFinite(now)) return fail('Zaman bilgisi geçersiz.');
+    if (typeof str !== 'string' || !Number.isFinite(now)) return fail(tr('Zaman bilgisi geçersiz.'));
     const s = str
       .trim()
       .toLocaleLowerCase('tr')
       .replace(/ü/g, 'u')
       .replace(/ı/g, 'i')
-      .replace(/\s+/g, ' ');
+      .replace(/\s+/g, ' ')
+      .replace(/^(every day|daily) /, 'her gun ')
+      .replace(/^every /, 'her ')
+      .replace(/^tomorrow /, 'yarin ');
     if (!s) return fail();
-    const units = { dk: MINUTE, dakika: MINUTE, sa: 60 * MINUTE, saat: 60 * MINUTE, g: DAY, gun: DAY };
-    let m = /^(\d{1,6}) ?(dk|dakika|sa|saat|g|gun)$/.exec(s);
+    const unitMs = (u) => (/^(dk|dakika|m)/.test(u) ? MINUTE : /^(sa|h)/.test(u) ? 60 * MINUTE : DAY);
+    const UNIT = '(dk|dakika|m|min|minutes?|sa|saat|h|hours?|g|gun|d|days?)';
+    let m = new RegExp('^(\\d{1,6}) ?' + UNIT + '$').exec(s);
     if (m) {
       const n = +m[1];
-      const ms = n * units[m[2]];
-      if (n < 1 || ms > 365 * DAY) return fail('Süre 1 dakika ile 365 gün arasında olmalı.');
+      const ms = n * unitMs(m[2]);
+      if (n < 1 || ms > 365 * DAY) return fail(tr('Süre 1 dakika ile 365 gün arasında olmalı.'));
       return { ok: true, at: now + ms, kind: 'once' };
     }
-    m = /^her (\d{1,6}) ?(dk|dakika|sa|saat|g|gun)$/.exec(s);
+    m = new RegExp('^her (\\d{1,6}) ?' + UNIT + '$').exec(s);
     if (m) {
-      const everyMin = Math.round((+m[1] * units[m[2]]) / MINUTE);
-      if (everyMin < 1 || everyMin > 10080) return fail('Tekrar aralığı 1 dakika ile 7 gün arasında olmalı.');
+      const everyMin = Math.round((+m[1] * unitMs(m[2])) / MINUTE);
+      if (everyMin < 1 || everyMin > 10080) return fail(tr('Tekrar aralığı 1 dakika ile 7 gün arasında olmalı.'));
       return { ok: true, at: now + everyMin * MINUTE, kind: 'every', everyMin };
     }
     m = /^her gun (.+)$/.exec(s);
@@ -530,10 +538,10 @@
   function brainAppend(existingText, kind, text, dateStr) {
     const cur = typeof existingText === 'string' ? existingText : '';
     const target = brainTarget(kind);
-    if (!target) return { text: cur, action: 'none', note: 'Bilinmeyen not türü.' };
+    if (!target) return { text: cur, action: 'none', note: tr('Bilinmeyen not türü.') };
     const raw = text === null || text === undefined ? '' : String(text);
     const t = oneLine(raw);
-    if (!t) return { text: cur, action: 'none', note: 'Boş metin yazılmaz.' };
+    if (!t) return { text: cur, action: 'none', note: tr('Boş metin yazılmaz.') };
     const chk = secretCheck(raw);
     if (!chk.ok) return { text: cur, action: 'secret', note: chk.reason };
 
@@ -543,7 +551,7 @@
     if (kind === 'not') {
       let line = String(dateStr === null || dateStr === undefined ? '' : dateStr) + ' - ' + t;
       if (line.length > JOURNAL_LINE_MAX) line = line.slice(0, JOURNAL_LINE_MAX - 1) + '…';
-      return { text: prefix + line + eol, action: 'append', note: 'Journal.md sonuna eklendi.' };
+      return { text: prefix + line + eol, action: 'append', note: tr('Journal.md sonuna eklendi.') };
     }
 
     const next = prefix + '- ' + t + eol;
@@ -551,14 +559,14 @@
       return {
         text: cur,
         action: 'full',
-        note: 'Kurallar.md 1500 karakter sınırına ulaştı; eski maddeleri sadeleştirin.',
+        note: tr('Kurallar.md 1500 karakter sınırına ulaştı; eski maddeleri sadeleştirin.'),
       };
     }
-    return { text: next, action: 'append', note: 'Kurallar.md sonuna eklendi.' };
+    return { text: next, action: 'append', note: tr('Kurallar.md sonuna eklendi.') };
   }
 
   function panelMarkers(slot) {
-    if (SLOTS.indexOf(slot) < 0) throw new Error('bilinmeyen panel: ' + slot);
+    if (SLOTS.indexOf(slot) < 0) throw new Error(tr('bilinmeyen panel: ') + slot);
     return {
       begin: '<!-- dc-panel:kurallar:' + slot + ' basla -->',
       end: '<!-- dc-panel:kurallar:' + slot + ' bitti -->',

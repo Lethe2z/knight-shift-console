@@ -1,0 +1,120 @@
+'use strict';
+// Yeni sürüm denetimi ve kurulumu. Kaynak yalnızca bu deponun GitHub sürümleridir; indirilen zip'in SHA-256 özeti tutmazsa kurulmaz.
+// Kurulum: zip geçici klasöre açılır, program kapanınca update-swap.js dosyaları yerine koyar ve programı yeniden açar.
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn, execFile } = require('child_process');
+const { promisify } = require('util');
+
+const REPO = 'Lethe2z/knight-shift-console';
+const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
+const ASSET_NAME = 'Knight-Shift-Console-win-x64.zip';
+const ASSET_PREFIX = `https://github.com/${REPO}/releases/download/`;
+const EXE_NAME = 'Knight Shift.exe';
+const TEMP_PREFIX = 'knight-shift-update-';
+const CHECK_TIMEOUT_MS = 15000;
+const DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
+
+function parseVersion(v) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(v));
+  return m ? m.slice(1).map(Number) : null;
+}
+
+function isNewer(candidate, current) {
+  const a = parseVersion(candidate), b = parseVersion(current);
+  if (!a || !b) return false;
+  const i = a.findIndex((n, k) => n !== b[k]);
+  return i >= 0 && a[i] > b[i];
+}
+
+// GitHub yanıtı -> { version, url, sha256 } ya da null (paket eksikse ya da özeti yoksa).
+function parseRelease(release) {
+  const assets = release && Array.isArray(release.assets) ? release.assets : [];
+  const asset = assets.find((a) => a && a.name === ASSET_NAME);
+  const digest = asset && /^sha256:([0-9a-f]{64})$/.exec(asset.digest);
+  if (!digest || !parseVersion(release.tag_name) || !String(asset.browser_download_url).startsWith(ASSET_PREFIX)) return null;
+  return { version: release.tag_name.replace(/^v/, ''), url: asset.browser_download_url, sha256: digest[1] };
+}
+
+// Önceki güncellemeden kalan geçici klasörler (kurulum sırasında kendi node.exe'si çalıştığı için o an silinemez).
+function removeOldDownloads() {
+  for (const name of fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(TEMP_PREFIX))) {
+    try { fs.rmSync(path.join(os.tmpdir(), name), { recursive: true, force: true }); } catch (e) { /* hâlâ kullanımda */ }
+  }
+}
+
+// installDir: hafif sürümün klasörü; kaynaktan çalışırken null olur ve yalnızca sürüm sayfası açılır.
+function createUpdater({ fetch, currentVersion, installDir, openExternal, quit }) {
+  let release = null;
+  let installing = false;
+  if (installDir) removeOldDownloads();
+
+  async function check() {
+    const res = await fetch(LATEST_API, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const found = parseRelease(await res.json());
+    release = found && isNewer(found.version, currentVersion) ? found : null;
+    return release && { version: release.version };
+  }
+
+  async function download(dir) {
+    const res = await fetch(release.url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = Buffer.from(await res.arrayBuffer());
+    if (crypto.createHash('sha256').update(data).digest('hex') !== release.sha256) throw new Error('SHA-256');
+    const zip = path.join(dir, ASSET_NAME);
+    fs.writeFileSync(zip, data);
+    return zip;
+  }
+
+  async function extract(zip, dir) {
+    const out = path.join(dir, 'new');
+    fs.mkdirSync(out);
+    const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    await promisify(execFile)(tar, ['-xf', zip, '-C', out], { windowsHide: true });
+    const exe = fs.readdirSync(out).map((name) => path.join(out, name)).find((p) => fs.existsSync(path.join(p, EXE_NAME)));
+    if (!exe) throw new Error(EXE_NAME);
+    return exe;
+  }
+
+  async function install() {
+    if (!release || installing) return { ok: false };
+    if (!installDir) {
+      await openExternal(RELEASES_PAGE);
+      return { ok: true };
+    }
+    installing = true;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), TEMP_PREFIX));
+    try {
+      fs.accessSync(installDir, fs.constants.W_OK);
+      const source = await extract(await download(dir), dir);
+      startSwap(dir, source);
+      quit();
+      return { ok: true };
+    } catch (e) {
+      installing = false;
+      fs.rmSync(dir, { recursive: true, force: true });
+      return { ok: false, error: e.message };
+    }
+  }
+
+  function startSwap(dir, source) {
+    const script = path.join(dir, 'update-swap.js');
+    fs.copyFileSync(path.join(__dirname, 'update-swap.js'), script);
+    const args = [script, source, installDir, EXE_NAME, `${process.pid},${process.ppid}`];
+    spawn(path.join(source, 'node.exe'), args, { cwd: dir, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
+  }
+
+  return { check, install };
+}
+
+// Hafif sürüm paketinde node.exe, programın yanında durur.
+function findInstallDir() {
+  const dir = path.dirname(process.execPath);
+  return fs.existsSync(path.join(dir, EXE_NAME)) && fs.existsSync(path.join(dir, 'shell', 'start.js')) ? dir : null;
+}
+
+module.exports = { createUpdater, findInstallDir, parseRelease, isNewer, ASSET_NAME, ASSET_PREFIX };

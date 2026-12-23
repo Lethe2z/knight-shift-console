@@ -5,6 +5,7 @@
 // protokol dizgeleri bu dosyada kendi icinde kurulur. Ag, saat, zamanlayici ve rastgelelik disaridan
 // enjekte edilir; boylece testte sahte sunucuyla calisir.
 
+const { tr } = require('../../shared/i18n');
 const crypto = require('crypto');
 const { sign, fingerprint } = require('./chat-identity');
 const {
@@ -26,14 +27,14 @@ const MAX_USERS = 1000;
 const MAX_HISTORY = 50;
 const MAX_LOG = 200;                  // genel oda gecmisi (yalniz bellek, diske yazilmaz); ust sinir chat-store-utils PUBLIC_MAX ile ayni (200)
 const MAX_BANS = 200;                 // yonetici engel listesi: en cok 200 oge (sunucu da ayni siniri kullanir)
-const ERR_UNREACHABLE = 'Lobi erişilemiyor; adresi kontrol et ya da sonra tekrar dene';
+const ERR_UNREACHABLE = tr('Lobi erişilemiyor; adresi kontrol et ya da sonra tekrar dene');
 
 // Yeniden baglanmayi durduran sunucu nedenleri (kick/ban/replaced sonrasi yeniden baglanma YOK).
 const TERMINAL = Object.freeze({
-  banned: 'Bu anahtar Lobi tarafından engellendi',
-  kicked: 'Lobiden çıkarıldın',
-  replaced: 'Bu anahtar başka bir yerden bağlandı',
-  name: 'Bu ad şu an başka biri tarafından kullanılıyor',
+  banned: tr('Bu anahtar Lobi tarafından engellendi'),
+  kicked: tr('Lobiden çıkarıldın'),
+  replaced: tr('Bu anahtar başka bir yerden bağlandı'),
+  name: tr('Bu ad şu an başka biri tarafından kullanılıyor'),
 });
 
 const ROOM_RE = /^(https|wss):\/\/[a-z0-9.-]+(:\d{1,5})?$/;
@@ -54,33 +55,33 @@ function validRoom(s) {
 // wss:// kabul; https:// -> wss://; ws:// yalniz 127.0.0.1 / localhost (test icin). Yol: '' ya da /lobi/ws.
 function normalizeLobiUrl(input) {
   const fail = (error) => ({ ok: false, error });
-  if (typeof input !== 'string') return fail('Lobi adresi metin olmalı');
+  if (typeof input !== 'string') return fail(tr('Lobi adresi metin olmalı'));
   const raw = input.trim();
-  if (!raw) return fail('Lobi adresi boş');
-  if (raw.length > 300 || /\s/.test(raw)) return fail('Geçersiz adres');
+  if (!raw) return fail(tr('Lobi adresi boş'));
+  if (raw.length > 300 || /\s/.test(raw)) return fail(tr('Geçersiz adres'));
   let u;
   try {
     u = new URL(raw);
   } catch {
-    return fail('Geçersiz adres');
+    return fail(tr('Geçersiz adres'));
   }
   if (u.username || u.password || u.search || u.hash) {
-    return fail('Adreste kimlik bilgisi, sorgu ya da parça olamaz');
+    return fail(tr('Adreste kimlik bilgisi, sorgu ya da parça olamaz'));
   }
   const p = u.pathname.replace(/\/+$/, '');
-  if (p !== '' && p !== LOBI_PATH) return fail('Adreste yol olamaz (örnek: wss://ad.workers.dev)');
+  if (p !== '' && p !== LOBI_PATH) return fail(tr('Adreste yol olamaz (örnek: wss://ad.workers.dev)'));
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (!host) return fail('Sunucu adı yok');
+  if (!host) return fail(tr('Sunucu adı yok'));
   let scheme;
   if (u.protocol === 'wss:' || u.protocol === 'https:') {
     scheme = 'wss:';
   } else if (u.protocol === 'ws:') {
     if (host !== 'localhost' && host !== '127.0.0.1') {
-      return fail('ws:// yalnız yerel adres için; uzak sunucu için wss:// kullan');
+      return fail(tr('ws:// yalnız yerel adres için; uzak sunucu için wss:// kullan'));
     }
     scheme = 'ws:';
   } else {
-    return fail('Adres wss:// ile başlamalı');
+    return fail(tr('Adres wss:// ile başlamalı'));
   }
   return { ok: true, base: `${scheme}//${u.host}` };
 }
@@ -135,7 +136,7 @@ function createLobiClient(opts) {
   const o = opts || {};
   const id = o.identity;
   if (!id || !isPublicKey(id.publicKey) || !id.privateJwk || typeof id.privateJwk !== 'object') {
-    throw new TypeError('Lobi kimliği geçersiz');
+    throw new TypeError(tr('Lobi kimliği geçersiz'));
   }
   const fp = fingerprint(id.publicKey);
   const priv = id.privateJwk;
@@ -180,7 +181,7 @@ function createLobiClient(opts) {
 
   function safeSend(c, obj) {
     const s = JSON.stringify(obj);
-    if (Buffer.byteLength(s, 'utf8') > MAX_FRAME_OUT) return fail('Mesaj çok uzun');
+    if (Buffer.byteLength(s, 'utf8') > MAX_FRAME_OUT) return fail(tr('Mesaj çok uzun'));
     try {
       c.ws.send(s);
     } catch {
@@ -280,7 +281,7 @@ function createLobiClient(opts) {
     if (c.welcomed) return;
     const you = msg.you;
     if (!you || typeof you !== 'object' || you.fp !== fp) {
-      emit({ type: 'err', code: 'format', msg: 'Sunucu yanıtı geçersiz' });
+      emit({ type: 'err', code: 'format', msg: tr('Sunucu yanıtı geçersiz') });
       dropConn(c);
       return;
     }
@@ -304,8 +305,8 @@ function createLobiClient(opts) {
 
   // Engel listesi istegi (yalniz yonetici; sunucu da yetkiyi denetler). Imza yuku: 'banlist|-'.
   function requestBans(c) {
-    if (!wsOpen(c) || !c.welcomed) return fail('Lobiye bağlı değilsin');
-    if (!st.you || !st.you.admin) return fail('Bu işlem yalnız yönetici içindir');
+    if (!wsOpen(c) || !c.welcomed) return fail(tr('Lobiye bağlı değilsin'));
+    if (!st.you || !st.you.admin) return fail(tr('Bu işlem yalnız yönetici içindir'));
     const ts = now();
     const nonce = rng();
     const sig = sign(priv, `dc-lobi-v1|cmd|${fp}|${ts}|${nonce}|banlist|-`);
@@ -334,7 +335,7 @@ function createLobiClient(opts) {
 
   function onErr(c, msg) {
     const code = typeof msg.code === 'string' ? msg.code.slice(0, 20) : 'format';
-    const text = typeof msg.msg === 'string' ? msg.msg.slice(0, 200) : 'Sunucu hatası';
+    const text = typeof msg.msg === 'string' ? msg.msg.slice(0, 200) : tr('Sunucu hatası');
     emit({ type: 'err', code, msg: text });
     if (Object.prototype.hasOwnProperty.call(TERMINAL, code)) {
       c.terminal = TERMINAL[code];
@@ -427,14 +428,14 @@ function createLobiClient(opts) {
 
   // Bagli degilse baglanir. Gecersiz ayarda {ok:false,error} doner.
   function connect() {
-    if (down) return fail('Lobi kapatıldı');
+    if (down) return fail(tr('Lobi kapatıldı'));
     if (!cfg.url) {
-      setState('error', 'Lobi adresi girilmedi');
-      return fail('Lobi adresi girilmedi');
+      setState('error', tr('Lobi adresi girilmedi'));
+      return fail(tr('Lobi adresi girilmedi'));
     }
     if (!cfg.name) {
-      setState('error', 'Takma ad gerekli');
-      return fail('Takma ad gerekli');
+      setState('error', tr('Takma ad gerekli'));
+      return fail(tr('Takma ad gerekli'));
     }
     wantOn = true;
     if (conn) return { ok: true };
@@ -482,7 +483,7 @@ function createLobiClient(opts) {
 
   // Ayar: yalniz verilen alanlar degisir. Baglantida bir sey degisirse yeniden baglanir.
   function configure(p) {
-    if (!p || typeof p !== 'object') return fail('Geçersiz ayar');
+    if (!p || typeof p !== 'object') return fail(tr('Geçersiz ayar'));
     const next = { ...cfg };
     if ('url' in p) {
       if (p.url === '' || p.url === null) {
@@ -507,12 +508,12 @@ function createLobiClient(opts) {
         next.room = null;
       } else {
         const r = validRoom(p.room);
-        if (!r) return fail('Oda adresi yalnız https:// ya da wss:// olabilir');
+        if (!r) return fail(tr('Oda adresi yalnız https:// ya da wss:// olabilir'));
         next.room = r;
       }
     }
     if ('status' in p) {
-      if (!STATUSES.includes(p.status)) return fail('Geçersiz durum');
+      if (!STATUSES.includes(p.status)) return fail(tr('Geçersiz durum'));
       next.status = p.status;
     }
     const changed = next.url !== cfg.url || next.name !== cfg.name || next.room !== cfg.room || next.status !== cfg.status;
@@ -523,10 +524,10 @@ function createLobiClient(opts) {
 
   function sendChat(text) {
     const c = conn;
-    if (!wsOpen(c) || !c.welcomed) return fail('Genel odaya bağlı değilsin');
+    if (!wsOpen(c) || !c.welcomed) return fail(tr('Genel odaya bağlı değilsin'));
     const t = cleanText(text);
     if (!t.ok) {
-      return fail(t.error === 'long' ? `Mesaj en çok ${MAX_TEXT} karakter olabilir` : 'Mesaj boş olamaz');
+      return fail(t.error === 'long' ? tr`Mesaj en çok ${MAX_TEXT} karakter olabilir` : tr('Mesaj boş olamaz'));
     }
     const ts = now();
     const nonce = rng();
@@ -537,10 +538,10 @@ function createLobiClient(opts) {
   // Yonetici komutu (kick/ban/unban). Sunucu da denetler; burada yalniz on kontrol.
   function command(cmd, target) {
     const c = conn;
-    if (!wsOpen(c) || !c.welcomed) return fail('Lobiye bağlı değilsin');
-    if (!st.you || !st.you.admin) return fail('Bu işlem yalnız yönetici içindir');
-    if (!isFingerprint(target)) return fail('Geçersiz hedef');
-    if (target === fp) return fail('Kendine bu işlemi uygulayamazsın');
+    if (!wsOpen(c) || !c.welcomed) return fail(tr('Lobiye bağlı değilsin'));
+    if (!st.you || !st.you.admin) return fail(tr('Bu işlem yalnız yönetici içindir'));
+    if (!isFingerprint(target)) return fail(tr('Geçersiz hedef'));
+    if (target === fp) return fail(tr('Kendine bu işlemi uygulayamazsın'));
     const ts = now();
     const nonce = rng();
     const sig = sign(priv, `dc-lobi-v1|cmd|${fp}|${ts}|${nonce}|${cmd}|${target}`);
@@ -550,8 +551,8 @@ function createLobiClient(opts) {
   // Engel listesi istegi (yalniz yonetici). Hedef yok; sunucu yanit olarak banlist karesi gonderir.
   function banlist() {
     const c = conn;
-    if (!wsOpen(c) || !c.welcomed) return fail('Lobiye bağlı değilsin');
-    if (!st.you || !st.you.admin) return fail('Bu işlem yalnız yönetici içindir');
+    if (!wsOpen(c) || !c.welcomed) return fail(tr('Lobiye bağlı değilsin'));
+    if (!st.you || !st.you.admin) return fail(tr('Bu işlem yalnız yönetici içindir'));
     return requestBans(c);
   }
 

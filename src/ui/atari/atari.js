@@ -72,10 +72,10 @@
   }
 
   function statusText(r) {
-    if (!r || !r.ok) return 'Gönderilemedi';
-    if (r.sent) return 'Skor tabloda #' + r.rank;
-    if (r.reason === 'consent' || r.reason === 'offline' || r.reason === 'unconfigured') return 'Yerel rekor';
-    return 'Gönderilemedi';
+    if (!r || !r.ok) return tr('Gönderilemedi');
+    if (r.sent) return tr('Skor tabloda #') + r.rank;
+    if (r.reason === 'consent' || r.reason === 'offline' || r.reason === 'unconfigured') return tr('Yerel rekor');
+    return tr('Gönderilemedi');
   }
 
   // ---------- Ekran geçişleri ----------
@@ -232,7 +232,7 @@
     heldR = false;
     tapL = false;
     tapR = false;
-    showPause(by === 'blur' ? 'DURAKLADI - devam için bir tuşa bas' : 'DURAKLADI - devam için P tuşuna bas');
+    showPause(by === 'blur' ? tr('DURAKLADI - devam için bir tuşa bas') : tr('DURAKLADI - devam için P tuşuna bas'));
   }
 
   function resumeGame() {
@@ -268,15 +268,15 @@
     const dur = Math.max(5, Math.min(7200, Math.ceil(s.durSec)));
     const tk = token;
     overIsNew = false;
-    $('overScore').textContent = 'SKOR ' + fmt(score);
-    setStatus('Kaydediliyor...');
+    $('overScore').textContent = tr('SKOR ') + fmt(score);
+    setStatus(tr('Kaydediliyor...'));
     setView('over');
     finishScore(score, dur, tk);
   }
 
   async function finishScore(score, dur, tk) {
     if (!DATA) {
-      setStatus('Yerel rekor');
+      setStatus(tr('Yerel rekor'));
       return;
     }
     let rec = null;
@@ -284,8 +284,8 @@
     if (tk !== token) return;
     if (rec && rec.ok) {
       overIsNew = !!rec.isNewBest;
-      $('overScore').textContent = 'SKOR ' + fmt(score) + (overIsNew ? ' · YENİ REKOR' : '');
-      $('bestLine').textContent = 'En iyi skor: ' + fmt(rec.best);
+      $('overScore').textContent = tr('SKOR ') + fmt(score) + (overIsNew ? tr(' · YENİ REKOR') : '');
+      $('bestLine').textContent = tr('En iyi skor: ') + fmt(rec.best);
     }
     let info = null;
     try { info = await DATA.get(); } catch (e) { info = null; }
@@ -317,7 +317,7 @@
     if (!yes) {
       if (DATA) { try { await DATA.setConsent(false); } catch (e) { /* yalnız yerel kalır */ } }
       setView('over');
-      setStatus('Yerel rekor');
+      setStatus(tr('Yerel rekor'));
       return;
     }
     if (DATA && !$('nameBox').hidden) {
@@ -326,7 +326,7 @@
       try { nr = await DATA.setName(name); } catch (e) { nr = null; }
       if (!nr || !nr.ok) {
         pending = p;
-        $('consentErr').textContent = 'Ad 2-20 karakter olmalı: harf, rakam, _ . -';
+        $('consentErr').textContent = tr('Ad 2-20 karakter olmalı: harf, rakam, _ . -');
         return;
       }
     }
@@ -339,10 +339,10 @@
 
   async function sendScore(score, dur, tk) {
     if (!DATA) {
-      setStatus('Yerel rekor');
+      setStatus(tr('Yerel rekor'));
       return;
     }
-    setStatus('Gönderiliyor...');
+    setStatus(tr('Gönderiliyor...'));
     let r = null;
     try { r = await DATA.submit({ score: score, dur: dur }); } catch (e) { r = null; }
     if (tk !== token) return;
@@ -352,8 +352,8 @@
   // ---------- Skor tablosu ----------
   // Sunucu henüz yayında değil: ekran dürüst söyler, yerel en iyi skoru gösterir. Bekleme sınırlı: askıda kalmaz.
   const SCORES_WAIT_MS = 4000;
-  const OFFLINE_SRC = 'Çevrimiçi skor tablosu yakında.';
-  const OFFLINE_ME = 'Skorların bu cihazda kayıtlı.';
+  const OFFLINE_SRC = tr('Çevrimiçi skor tablosu yakında.');
+  const OFFLINE_ME = tr('Skorların bu cihazda kayıtlı.');
 
   // p en geç ms içinde yanıt vermezse (ya da hata verirse) null ile çözülür.
   function withDeadline(p, ms) {
@@ -370,7 +370,7 @@
       const g = await withDeadline(Promise.resolve().then(function () { return DATA.get(); }), SCORES_WAIT_MS);
       best = g && g.ok ? Number(g.best) || 0 : 0;
     }
-    const items = best > 0 ? [{ rank: 1, name: 'Sen', fp8: '', score: best, ts: null }] : [];
+    const items = best > 0 ? [{ rank: 1, name: tr('Sen'), fp8: '', score: best, ts: null }] : [];
     return { ok: true, source: 'local', items: items, me: items.length ? { rank: 1, score: best } : null };
   }
 
@@ -378,7 +378,7 @@
     backView = view === 'playing' ? 'title' : view;
     setView('scores');
     clearChildren($('scoreList'));
-    $('scoreSrc').textContent = 'Yükleniyor...';
+    $('scoreSrc').textContent = tr('Yükleniyor...');
     $('scoreMe').textContent = '';
     let r = null;
     if (DATA) r = await withDeadline(Promise.resolve().then(function () { return DATA.list(); }), SCORES_WAIT_MS);
@@ -391,21 +391,21 @@
     const list = $('scoreList');
     clearChildren(list);
     const remote = r.source === 'remote';
-    $('scoreSrc').textContent = remote ? 'Herkese açık skor tablosu (ilk 50)' : OFFLINE_SRC;
+    $('scoreSrc').textContent = remote ? tr('Herkese açık skor tablosu (ilk 50)') : OFFLINE_SRC;
     $('scoreMe').textContent = remote
-      ? (r.me ? 'Sen: #' + r.me.rank + ' · skor ' + fmt(r.me.score) : 'Sen: listede yok')
+      ? (r.me ? tr('Sen: #') + r.me.rank + tr(' · skor ') + fmt(r.me.score) : tr('Sen: listede yok'))
       : OFFLINE_ME;
     const items = r.items || [];
     if (!items.length) {
       const li = document.createElement('li');
-      li.appendChild(cell('col-name', 'Henüz skor yok'));
+      li.appendChild(cell('col-name', tr('Henüz skor yok')));
       list.appendChild(li);
     }
     for (const it of items) {
       const li = document.createElement('li');
       if (r.me && it.rank === r.me.rank) li.className = 'me';
       const d = new Date(it.ts);
-      const dateText = isNaN(d.getTime()) ? '' : d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+      const dateText = isNaN(d.getTime()) ? '' : d.toLocaleDateString(DCI18n.locale(), { day: '2-digit', month: '2-digit', year: '2-digit' });
       li.appendChild(cell('col-rank', '#' + it.rank));
       const nameCell = cell('col-name', String(it.name || ''));
       nameCell.title = String(it.name || '');   // dar sütunda kısalan ad üzerine gelince tam okunur
@@ -430,7 +430,7 @@
     }
     try {
       const r = await DATA.get();
-      $('bestLine').textContent = r && r.ok ? 'En iyi skor: ' + fmt(r.best) : '';
+      $('bestLine').textContent = r && r.ok ? tr('En iyi skor: ') + fmt(r.best) : '';
     } catch (e) {
       $('bestLine').textContent = '';
     }

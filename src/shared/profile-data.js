@@ -22,16 +22,16 @@
 
   // Tablo: ad, tür (komik | ciddi), seviye (POSE_LEVELS'ten) ve kısa açıklama.
   const POSE_TABLE = [
-    ['tavuk-bindirme', 'Tavuk Bindirme', 'funny', 'Tavuk şövalyenin kafasında oturur.'],
-    ['selfie', 'Tavuklu Selfie', 'funny', 'Şövalye kolunu uzatmış, tavuk yanında poz verir; minik flaş.'],
-    ['yumurta-saskinligi', 'Yumurta Şaşkınlığı', 'funny', 'Tavuk yumurta bırakmış, şövalyenin üstünde \'!\'.'],
-    ['dans-ikilisi', 'Dans İkilisi', 'funny', 'İkisi de zıplıyor; etrafta notalar.'],
-    ['tavuk-kalkani', 'Tavuk Kalkanı', 'funny', 'Şövalye tavuğun arkasına saklanmış, tavuk kabarık.'],
-    ['destansi-bakis', 'Destansı Bakış', 'serious', 'Kılıç yere dayalı, tavuk yanında kararlı; arkada rüzgârlı ışık.'],
-    ['kilic-selami', 'Kılıç Selamı', 'serious', 'Kılıç dik tutulmuş, tavuk başını eğip selam veriyor.'],
-    ['ejderha-golgesi', 'Ejderha Gölgesi', 'serious', 'Arkada büyük ejderha silueti ve alev kızılı gökyüzü.'],
-    ['tavuk-krali', 'Tavuk Kralı', 'serious', 'Şövalye diz çökmüş, tavuğun başında taç.'],
-    ['son-savas', 'Son Savaş', 'serious', 'Sırt sırta; kılıç yukarıda, yıldırım ve parlama.'],
+    ['tavuk-bindirme', tr('Tavuk Bindirme'), 'funny', tr('Tavuk şövalyenin kafasında oturur.')],
+    ['selfie', tr('Tavuklu Selfie'), 'funny', tr('Şövalye kolunu uzatmış, tavuk yanında poz verir; minik flaş.')],
+    ['yumurta-saskinligi', tr('Yumurta Şaşkınlığı'), 'funny', tr('Tavuk yumurta bırakmış, şövalyenin üstünde \'!\'.')],
+    ['dans-ikilisi', tr('Dans İkilisi'), 'funny', tr('İkisi de zıplıyor; etrafta notalar.')],
+    ['tavuk-kalkani', tr('Tavuk Kalkanı'), 'funny', tr('Şövalye tavuğun arkasına saklanmış, tavuk kabarık.')],
+    ['destansi-bakis', tr('Destansı Bakış'), 'serious', tr('Kılıç yere dayalı, tavuk yanında kararlı; arkada rüzgârlı ışık.')],
+    ['kilic-selami', tr('Kılıç Selamı'), 'serious', tr('Kılıç dik tutulmuş, tavuk başını eğip selam veriyor.')],
+    ['ejderha-golgesi', tr('Ejderha Gölgesi'), 'serious', tr('Arkada büyük ejderha silueti ve alev kızılı gökyüzü.')],
+    ['tavuk-krali', tr('Tavuk Kralı'), 'serious', tr('Şövalye diz çökmüş, tavuğun başında taç.')],
+    ['son-savas', tr('Son Savaş'), 'serious', tr('Sırt sırta; kılıç yukarıda, yıldırım ve parlama.')],
   ];
 
   const POSES = Object.freeze(POSE_TABLE.map(([id, name, kind, desc]) => Object.freeze({

@@ -2,6 +2,7 @@
 // Sohbet protokolu: saf dogrulama ve yardimcilar (ag/IO yok).
 // Sunucu (chat-server.js) bu modulu kullanir.
 
+const { tr } = require('../../shared/i18n');
 const crypto = require('crypto');
 const YT = require('../../shared/yt-utils');
 
@@ -57,17 +58,17 @@ function nameKey(name) {
 
 // Ad kurali: 2..20 karakter; Unicode harf/rakam, '_', '.', '-'. Bosluk/kontrol yok.
 function validateName(s) {
-  if (typeof s !== 'string') return { ok: false, error: 'Ad metin olmali' };
+  if (typeof s !== 'string') return { ok: false, error: tr('Ad metin olmali') };
   const name = s.normalize('NFC');
   const len = [...name].length;
   if (len < LIMITS.NAME_MIN || len > LIMITS.NAME_MAX) {
-    return { ok: false, error: `Ad ${LIMITS.NAME_MIN}-${LIMITS.NAME_MAX} karakter olmali` };
+    return { ok: false, error: tr`Ad ${LIMITS.NAME_MIN}-${LIMITS.NAME_MAX} karakter olmali` };
   }
   if (!/^[\p{L}\p{N}_.\-]+$/u.test(name)) {
-    return { ok: false, error: 'Adda yalniz harf, rakam, _ . - kullanilabilir' };
+    return { ok: false, error: tr('Adda yalniz harf, rakam, _ . - kullanilabilir') };
   }
   if (RESERVED_NAMES.includes(nameKey(name))) {
-    return { ok: false, error: 'Bu ad ayrilmis' };
+    return { ok: false, error: tr('Bu ad ayrilmis') };
   }
   return { ok: true, name };
 }
@@ -97,19 +98,19 @@ function parseFrame(raw, maxBytes = LIMITS.MAX_FRAME) {
     bytes = Buffer.byteLength(raw, 'utf8');
     text = raw;
   } else {
-    return { ok: false, code: 'format', error: 'Cerceve metin degil' };
+    return { ok: false, code: 'format', error: tr('Cerceve metin degil') };
   }
   if (bytes > maxBytes) {
-    return { ok: false, code: 'size', error: 'Cerceve cok buyuk' };
+    return { ok: false, code: 'size', error: tr('Cerceve cok buyuk') };
   }
   let obj;
   try {
     obj = JSON.parse(text);
   } catch {
-    return { ok: false, code: 'format', error: 'Gecersiz JSON' };
+    return { ok: false, code: 'format', error: tr('Gecersiz JSON') };
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj) || typeof obj.t !== 'string') {
-    return { ok: false, code: 'format', error: 'Cerceve nesnesinde "t" alani yok' };
+    return { ok: false, code: 'format', error: tr('Cerceve nesnesinde "t" alani yok') };
   }
   return { ok: true, msg: obj };
 }
@@ -193,23 +194,23 @@ function isPrivateHost(host) {
 // https://*.trycloudflare.com -> wss://; yol/sorgu/parca/kimlik bilgisi yok.
 function normalizeAddress(input) {
   const fail = (error) => ({ ok: false, error });
-  if (typeof input !== 'string') return fail('Adres metin olmali');
+  if (typeof input !== 'string') return fail(tr('Adres metin olmali'));
   const raw = input.trim();
-  if (!raw) return fail('Adres bos');
-  if (/\s/.test(raw)) return fail('Adreste bosluk olamaz');
+  if (!raw) return fail(tr('Adres bos'));
+  if (/\s/.test(raw)) return fail(tr('Adreste bosluk olamaz'));
 
   let u;
   try {
     u = new URL(raw);
   } catch {
-    return fail('Gecersiz adres');
+    return fail(tr('Gecersiz adres'));
   }
-  if (u.username || u.password) return fail('Adreste kimlik bilgisi olamaz');
+  if (u.username || u.password) return fail(tr('Adreste kimlik bilgisi olamaz'));
   if ((u.pathname && u.pathname !== '/') || u.search || u.hash) {
-    return fail('Adreste yol, sorgu ya da parca olamaz');
+    return fail(tr('Adreste yol, sorgu ya da parca olamaz'));
   }
   const bare = u.hostname.replace(/^\[|\]$/g, '');
-  if (!bare) return fail('Sunucu adi yok');
+  if (!bare) return fail(tr('Sunucu adi yok'));
 
   const isTunnel = /(^|\.)trycloudflare\.com$/i.test(bare);
   let scheme;
@@ -223,7 +224,7 @@ function normalizeAddress(input) {
   } else if (u.protocol === 'https:' && isTunnel) {
     scheme = 'wss:';
   } else {
-    return fail('Adres ws:// ya da wss:// ile baslamali');
+    return fail(tr('Adres ws:// ya da wss:// ile baslamali'));
   }
   return { ok: true, url: `${scheme}//${u.host}` };
 }
@@ -312,45 +313,45 @@ function hasOwnOnly(obj, allowed) {
 
 // sess: {cur,tot} tamsayilar, sinir icinde; baska alan yok.
 function cleanPstatSess(s) {
-  if (!s || typeof s !== 'object' || Array.isArray(s)) return fail('Oturum alani gecersiz');
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return fail(tr('Oturum alani gecersiz'));
   if (!hasOwnOnly(s, PSTAT_SESS_KEYS) || !PSTAT_SESS_KEYS.every((k) => Object.prototype.hasOwnProperty.call(s, k))) {
-    return fail('Oturum alani gecersiz');
+    return fail(tr('Oturum alani gecersiz'));
   }
-  if (!Number.isInteger(s.cur) || s.cur < 0 || s.cur > LIMITS.PSTAT_CUR_MAX) return fail('Oturum alani gecersiz');
-  if (!Number.isInteger(s.tot) || s.tot < 0 || s.tot > LIMITS.PSTAT_TOT_MAX) return fail('Oturum alani gecersiz');
+  if (!Number.isInteger(s.cur) || s.cur < 0 || s.cur > LIMITS.PSTAT_CUR_MAX) return fail(tr('Oturum alani gecersiz'));
+  if (!Number.isInteger(s.tot) || s.tot < 0 || s.tot > LIMITS.PSTAT_TOT_MAX) return fail(tr('Oturum alani gecersiz'));
   return { ok: true, sess: { cur: s.cur, tot: s.tot } };
 }
 
 // Parca adi: metin, kirpilmis 1..PSTAT_NAME_MAX karakter, kontrol karakteri ve yol/URL kalibi yok.
 function cleanPstatName(s) {
-  if (typeof s !== 'string') return fail('Parça adı metin olmalı');
+  if (typeof s !== 'string') return fail(tr('Parça adı metin olmalı'));
   const t = s.trim();
   const len = [...t].length;
-  if (len === 0 || len > LIMITS.PSTAT_NAME_MAX) return fail('Parça adı uzunluğu geçersiz');
-  if (CTRL_RE.test(t)) return fail('Parça adı kontrol karakteri içeremez');
-  if (PATH_LIKE_RES.some((re) => re.test(t))) return fail('Yerel yol ya da bağlantı paylaşılamaz');
+  if (len === 0 || len > LIMITS.PSTAT_NAME_MAX) return fail(tr('Parça adı uzunluğu geçersiz'));
+  if (CTRL_RE.test(t)) return fail(tr('Parça adı kontrol karakteri içeremez'));
+  if (PATH_LIKE_RES.some((re) => re.test(t))) return fail(tr('Yerel yol ya da bağlantı paylaşılamaz'));
   return { ok: true, name: t };
 }
 
 // np: YouTube video kimligi (11) ya da liste kimligi (yt-utils), ad, konum. En az biri id/list.
 function cleanPstatNp(n) {
-  if (!n || typeof n !== 'object' || Array.isArray(n)) return fail('Parça alanı gecersiz');
-  if (!hasOwnOnly(n, PSTAT_NP_KEYS)) return fail('Parça alanı gecersiz');
+  if (!n || typeof n !== 'object' || Array.isArray(n)) return fail(tr('Parça alanı gecersiz'));
+  if (!hasOwnOnly(n, PSTAT_NP_KEYS)) return fail(tr('Parça alanı gecersiz'));
   const out = {};
   if (n.id !== undefined) {
-    if (typeof n.id !== 'string' || !YT_ID_RE.test(n.id)) return fail('Parça kimliği geçersiz');
+    if (typeof n.id !== 'string' || !YT_ID_RE.test(n.id)) return fail(tr('Parça kimliği geçersiz'));
     out.id = n.id;
   }
   if (n.list !== undefined) {
-    if (!YT.isListId(n.list)) return fail('Liste kimliği geçersiz');
+    if (!YT.isListId(n.list)) return fail(tr('Liste kimliği geçersiz'));
     out.list = n.list;
   }
-  if (out.id === undefined && out.list === undefined) return fail('Parça kimliği yok');
+  if (out.id === undefined && out.list === undefined) return fail(tr('Parça kimliği yok'));
   const nm = cleanPstatName(n.name);
   if (!nm.ok) return nm;
   out.name = nm.name;
   if (n.pos !== undefined) {
-    if (!Number.isInteger(n.pos) || n.pos < 0 || n.pos > LIMITS.PSTAT_POS_MAX) return fail('Parça konumu geçersiz');
+    if (!Number.isInteger(n.pos) || n.pos < 0 || n.pos > LIMITS.PSTAT_POS_MAX) return fail(tr('Parça konumu geçersiz'));
     out.pos = n.pos;
   }
   return { ok: true, np: out };
@@ -370,18 +371,18 @@ function cleanPstatContent(msg) {
     if (!n.ok) return n;
     np = n.np;
   }
-  if (sess === null && np === null) return fail('Durum içeriği boş');
+  if (sess === null && np === null) return fail(tr('Durum içeriği boş'));
   return { ok: true, sess, np };
 }
 
 // Istemci -> sunucu cercevesi. Donus: {ok, to, ts, sig, sess, np} | {ok:false,error}
 function validatePstat(msg) {
-  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return fail('Durum çerçevesi gecersiz');
-  if (!hasOwnOnly(msg, PSTAT_TOP_KEYS)) return fail('Durum çerçevesinde fazla alan var');
-  if (Buffer.byteLength(JSON.stringify(msg), 'utf8') > LIMITS.MAX_FRAME) return fail('Durum çerçevesi çok büyük');
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return fail(tr('Durum çerçevesi gecersiz'));
+  if (!hasOwnOnly(msg, PSTAT_TOP_KEYS)) return fail(tr('Durum çerçevesinde fazla alan var'));
+  if (Buffer.byteLength(JSON.stringify(msg), 'utf8') > LIMITS.MAX_FRAME) return fail(tr('Durum çerçevesi çok büyük'));
   const nm = validateName(msg.to);
   if (!nm.ok) return fail(nm.error);
-  if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) return fail('Durum imzası ya da zamanı geçersiz');
+  if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) return fail(tr('Durum imzası ya da zamanı geçersiz'));
   const c = cleanPstatContent(msg);
   if (!c.ok) return c;
   return { ok: true, to: nm.name, ts: msg.ts, sig: msg.sig, sess: c.sess, np: c.np };
@@ -389,12 +390,12 @@ function validatePstat(msg) {
 
 // Sunucu -> alici cercevesi (sunucu from/fp/pub ekler). Donus: {ok, from, fp, pub, ts, sig, sess, np}
 function validatePstatIn(msg) {
-  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return fail('Durum çerçevesi gecersiz');
-  if (!hasOwnOnly(msg, PSTAT_IN_KEYS)) return fail('Durum çerçevesinde fazla alan var');
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return fail(tr('Durum çerçevesi gecersiz'));
+  if (!hasOwnOnly(msg, PSTAT_IN_KEYS)) return fail(tr('Durum çerçevesinde fazla alan var'));
   const nm = validateName(msg.from);
   if (!nm.ok) return fail(nm.error);
-  if (!isFingerprint(msg.fp) || !isPublicKey(msg.pub)) return fail('Kimlik geçersiz');
-  if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) return fail('Durum imzası ya da zamanı geçersiz');
+  if (!isFingerprint(msg.fp) || !isPublicKey(msg.pub)) return fail(tr('Kimlik geçersiz'));
+  if (!isTimestamp(msg.ts) || !isSignature(msg.sig)) return fail(tr('Durum imzası ya da zamanı geçersiz'));
   const c = cleanPstatContent(msg);
   if (!c.ok) return c;
   return { ok: true, from: nm.name, fp: msg.fp, pub: msg.pub, ts: msg.ts, sig: msg.sig, sess: c.sess, np: c.np };

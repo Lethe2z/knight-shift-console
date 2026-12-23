@@ -6,6 +6,7 @@
      kullanıcı onay penceresinde "İzin veriyorum" derse do(grantId) çalışır. İzin tek kullanımlık, içeriğe bağlı, 10 dk geçerli.
    - Komutlar daima argüman dizisidir (kabuk yok); zorla itme, dal silme, yapılandırma değiştirme yoktur.
    - Varsayılan depo görünürlüğü ÖZEL; herkese açık depo bu arayüzden açılmaz. */
+const { tr } = require('../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -78,16 +79,16 @@ function createGitMain(deps) {
   // Giriş: gerçek terminalde `gh auth login --web`. Uygulama çıktıyı okumaz.
   async function login() {
     const a = await exec('gh', ['--version'], {});
-    if (a.missing) return { ok: false, error: 'GitHub CLI (gh) yüklü değil.', instruction: G.agentInstruction({ git: false, gh: true }) };
+    if (a.missing) return { ok: false, error: tr('GitHub CLI (gh) yüklü değil.'), instruction: G.agentInstruction({ git: false, gh: true }) };
     const ok = terminal(['gh', 'auth', 'login', '--web', '--hostname', 'github.com'], '');
-    return ok ? { ok: true } : { ok: false, error: 'Terminal açılamadı. Kendi terminalinde şunu çalıştır: gh auth login --web' };
+    return ok ? { ok: true } : { ok: false, error: tr('Terminal açılamadı. Kendi terminalinde şunu çalıştır: gh auth login --web') };
   }
 
   // ---- okuma ----
   async function repos() {
     const r = await gh(['repo', 'list', '--json', 'name,owner,isPrivate,description,updatedAt', '--limit', '60']);
-    if (r.missing) return { ok: false, error: 'GitHub CLI (gh) yüklü değil.' };
-    if (r.code !== 0) return { ok: false, error: 'Depo listesi alınamadı. Önce giriş yapıldığından emin ol.' };
+    if (r.missing) return { ok: false, error: tr('GitHub CLI (gh) yüklü değil.') };
+    if (r.code !== 0) return { ok: false, error: tr('Depo listesi alınamadı. Önce giriş yapıldığından emin ol.') };
     const list = G.parseRepoList(r.stdout);
     const dirs = new Map(cfg.repos.map((x) => [x.owner + '/' + x.name, x.dir]));
     return { ok: true, repos: list.map((x) => Object.assign(x, { dir: dirs.get(x.owner + '/' + x.name) || '' })) };
@@ -99,28 +100,28 @@ function createGitMain(deps) {
     return r.code === 0 && /true/.test(r.stdout);
   }
   async function link(owner, name, d) {
-    if (!/^[A-Za-z0-9-]{1,39}$/.test(String(owner)) || !G.validRepoName(name)) return { ok: false, error: 'Geçersiz depo.' };
-    if (!(await isRepoDir(d))) return { ok: false, error: 'Bu klasör bir git deposu değil.' };
+    if (!/^[A-Za-z0-9-]{1,39}$/.test(String(owner)) || !G.validRepoName(name)) return { ok: false, error: tr('Geçersiz depo.') };
+    if (!(await isRepoDir(d))) return { ok: false, error: tr('Bu klasör bir git deposu değil.') };
     cfg.repos = cfg.repos.filter((x) => !(x.owner === owner && x.name === name)).concat([{ owner, name, dir: d }]).slice(-G.LIMITS.repos);
     saveCfg();
     return { ok: true };
   }
   async function repoStatus(d) {
-    if (!(await isRepoDir(d))) return { ok: false, error: 'Klasör bir git deposu değil.' };
+    if (!(await isRepoDir(d))) return { ok: false, error: tr('Klasör bir git deposu değil.') };
     const r = await git(G.argsStatus(), d);
-    if (r.code !== 0) return { ok: false, error: 'Durum okunamadı.' };
+    if (r.code !== 0) return { ok: false, error: tr('Durum okunamadı.') };
     return { ok: true, status: G.parseStatus(r.stdout) };
   }
   async function diff(d, file, staged) {
-    if (!(await isRepoDir(d))) return { ok: false, error: 'Klasör bir git deposu değil.' };
-    if (file && !G.safeRel(file)) return { ok: false, error: 'Geçersiz dosya yolu.' };
+    if (!(await isRepoDir(d))) return { ok: false, error: tr('Klasör bir git deposu değil.') };
+    if (file && !G.safeRel(file)) return { ok: false, error: tr('Geçersiz dosya yolu.') };
     const r = await git(G.argsDiff(file || '', staged === true), d);
-    if (r.code !== 0) return { ok: false, error: 'Diff okunamadı.' };
+    if (r.code !== 0) return { ok: false, error: tr('Diff okunamadı.') };
     const parsed = G.parseDiff(r.stdout);
     return { ok: true, diff: parsed, stat: G.diffStat(parsed) };
   }
   async function log(d) {
-    if (!(await isRepoDir(d))) return { ok: false, error: 'Klasör bir git deposu değil.' };
+    if (!(await isRepoDir(d))) return { ok: false, error: tr('Klasör bir git deposu değil.') };
     const r = await git(G.argsLog(), d);
     return r.code === 0 ? { ok: true, commits: G.parseLog(r.stdout) } : { ok: true, commits: [] }; // henüz commit yoksa boş
   }
@@ -139,39 +140,39 @@ function createGitMain(deps) {
     grants.delete(id); // tek kullanım
     return gr.kind === kind && gr.h === hashOf(payload) && gr.exp >= now();
   }
-  const NO = { ok: false, state: 'no-grant', error: 'İzin yok ya da süresi doldu; işlem yapılmadı.' };
+  const NO = { ok: false, state: 'no-grant', error: tr('İzin yok ya da süresi doldu; işlem yapılmadı.') };
 
   // ---- yazan işlemler: hazırla ----
   async function prepare(kind, p) {
     const q = p && typeof p === 'object' ? p : {};
     if (kind === 'commit') {
-      if (!(await isRepoDir(q.dir))) return { ok: false, error: 'Klasör bir git deposu değil.' };
+      if (!(await isRepoDir(q.dir))) return { ok: false, error: tr('Klasör bir git deposu değil.') };
       const a = G.argsCommit(q.files, q.message);
       if (a.error) return { ok: false, error: a.error };
       const payload = { dir: q.dir, files: q.files, message: G.validMessage(q.message).value };
       return { ok: true, grantId: newGrant('commit', payload), steps: G.commitSteps(q.dir, payload.files, payload.message) };
     }
     if (kind === 'push') {
-      if (!(await isRepoDir(q.dir))) return { ok: false, error: 'Klasör bir git deposu değil.' };
+      if (!(await isRepoDir(q.dir))) return { ok: false, error: tr('Klasör bir git deposu değil.') };
       const st = await repoStatus(q.dir);
       if (!st.ok) return st;
-      if (!st.status.branch) return { ok: false, error: 'Dal belirlenemedi.' };
+      if (!st.status.branch) return { ok: false, error: tr('Dal belirlenemedi.') };
       const payload = { dir: q.dir };
       const repoText = (cfg.repos.find((x) => x.dir === q.dir) || {}).name ? cfg.repos.find((x) => x.dir === q.dir).owner + '/' + cfg.repos.find((x) => x.dir === q.dir).name : '';
       return { ok: true, grantId: newGrant('push', payload), steps: G.pushSteps(q.dir, st.status.branch, repoText, st.status.ahead) };
     }
     if (kind === 'create') {
       const name = String(q.name || '').trim();
-      if (!G.validRepoName(name)) return { ok: false, error: 'Depo adı yalnız harf, rakam, nokta, tire ve alt çizgi içerebilir.' };
-      if (!G.safeDirText(q.parent)) return { ok: false, error: 'Geçersiz klasör.' };
-      try { if (!fsx.statSync(q.parent).isDirectory()) throw new Error('x'); } catch (e) { return { ok: false, error: 'Üst klasör bulunamadı.' }; }
+      if (!G.validRepoName(name)) return { ok: false, error: tr('Depo adı yalnız harf, rakam, nokta, tire ve alt çizgi içerebilir.') };
+      if (!G.safeDirText(q.parent)) return { ok: false, error: tr('Geçersiz klasör.') };
+      try { if (!fsx.statSync(q.parent).isDirectory()) throw new Error('x'); } catch (e) { return { ok: false, error: tr('Üst klasör bulunamadı.') }; }
       const target = path.join(q.parent, name);
-      if (fsx.existsSync(target)) return { ok: false, error: 'Bu adla bir klasör zaten var: ' + target };
+      if (fsx.existsSync(target)) return { ok: false, error: tr('Bu adla bir klasör zaten var: ') + target };
       const desc = String(q.desc || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, G.LIMITS.desc);
       const payload = { parent: q.parent, name, desc, readme: q.readme !== false };
       return { ok: true, grantId: newGrant('create', payload), steps: G.createSteps(q.parent, name, q.owner || '', payload.readme, desc) };
     }
-    return { ok: false, error: 'Bilinmeyen işlem.' };
+    return { ok: false, error: tr('Bilinmeyen işlem.') };
   }
 
   // ---- yazan işlemler: uygula (izin zorunlu) ----
@@ -182,7 +183,7 @@ function createGitMain(deps) {
     if (!takeGrant(grantId, 'commit', payload)) return NO;
     for (const args of a.steps) {
       const r = await git(args, q.dir);
-      if (r.code !== 0) return { ok: false, error: 'Commit yapılamadı: ' + (r.stderr.split('\n')[0] || 'bilinmeyen hata') };
+      if (r.code !== 0) return { ok: false, error: tr('Commit yapılamadı: ') + (r.stderr.split('\n')[0] || tr('bilinmeyen hata')) };
     }
     return { ok: true };
   }
@@ -191,37 +192,37 @@ function createGitMain(deps) {
     const st = await repoStatus(q.dir);
     if (!st.ok) return st;
     const r = await git(G.argsPush(st.status.upstream ? '' : st.status.branch), q.dir);
-    if (r.code !== 0) return { ok: false, error: 'Gönderilemedi: ' + (r.stderr.split('\n').filter(Boolean).pop() || 'bilinmeyen hata') };
+    if (r.code !== 0) return { ok: false, error: tr('Gönderilemedi: ') + (r.stderr.split('\n').filter(Boolean).pop() || tr('bilinmeyen hata')) };
     return { ok: true };
   }
   async function create(q, grantId) {
     const name = String(q.name || '').trim();
     const desc = String(q.desc || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, G.LIMITS.desc);
     const payload = { parent: q.parent, name, desc, readme: q.readme !== false };
-    if (!G.validRepoName(name) || !G.safeDirText(q.parent)) return { ok: false, error: 'Geçersiz ad ya da klasör.' };
+    if (!G.validRepoName(name) || !G.safeDirText(q.parent)) return { ok: false, error: tr('Geçersiz ad ya da klasör.') };
     if (!takeGrant(grantId, 'create', payload)) return NO;
     const target = path.join(q.parent, name);
-    if (fsx.existsSync(target)) return { ok: false, error: 'Bu adla bir klasör zaten var.' };
-    try { fsx.mkdirSync(target); } catch (e) { return { ok: false, error: 'Klasör oluşturulamadı.' }; }
+    if (fsx.existsSync(target)) return { ok: false, error: tr('Bu adla bir klasör zaten var.') };
+    try { fsx.mkdirSync(target); } catch (e) { return { ok: false, error: tr('Klasör oluşturulamadı.') }; }
     let r = await git(['init', '-b', 'main'], target);
-    if (r.code !== 0) return { ok: false, error: 'git init başarısız.' };
+    if (r.code !== 0) return { ok: false, error: tr('git init başarısız.') };
     if (payload.readme) {
-      try { fsx.writeFileSync(path.join(target, 'README.md'), '# ' + name + '\n' + (desc ? '\n' + desc + '\n' : '')); } catch (e) { return { ok: false, error: 'README yazılamadı.' }; }
-      for (const args of [['add', '--', 'README.md'], ['commit', '-m', 'İlk commit']]) {
+      try { fsx.writeFileSync(path.join(target, 'README.md'), '# ' + name + '\n' + (desc ? '\n' + desc + '\n' : '')); } catch (e) { return { ok: false, error: tr('README yazılamadı.') }; }
+      for (const args of [['add', '--', 'README.md'], ['commit', '-m', tr('İlk commit')]]) {
         r = await git(args, target);
-        if (r.code !== 0) return { ok: false, error: 'İlk commit yapılamadı: ' + (r.stderr.split('\n')[0] || '') + ' (git kullanıcı adı/e-postası tanımlı mı?)' };
+        if (r.code !== 0) return { ok: false, error: tr('İlk commit yapılamadı: ') + (r.stderr.split('\n')[0] || '') + tr(' (git kullanıcı adı/e-postası tanımlı mı?)') };
       }
     }
     const ca = G.argsCreateRepo('', name, desc, target);
     if (ca.error) return { ok: false, error: ca.error };
     r = await gh(ca.args, target);
-    if (r.code !== 0) return { ok: false, error: 'GitHub\'da depo açılamadı: ' + (r.stderr.split('\n').filter(Boolean).pop() || 'giriş yapılı mı?'), dir: target };
+    if (r.code !== 0) return { ok: false, error: tr('GitHub\'da depo açılamadı: ') + (r.stderr.split('\n').filter(Boolean).pop() || tr('giriş yapılı mı?')), dir: target };
     const a = await exec('gh', ['auth', 'status', '--hostname', 'github.com'], {});
     const user = G.parseGhAuth(a.stdout + '\n' + a.stderr, a.code, !a.missing).user;
     let warn = '';
     if (payload.readme) {
       const pr = await git(G.argsPush('main'), target);
-      if (pr.code !== 0) warn = 'Depo açıldı ama ilk commit gönderilemedi; Git sekmesinden "GitHub\'a gönder" ile tekrar dene.';
+      if (pr.code !== 0) warn = tr('Depo açıldı ama ilk commit gönderilemedi; Git sekmesinden "GitHub\'a gönder" ile tekrar dene.');
     }
     if (user) { cfg.repos = cfg.repos.filter((x) => !(x.owner === user && x.name === name)).concat([{ owner: user, name, dir: target }]); saveCfg(); }
     return { ok: true, dir: target, owner: user, name, desc, warn };
@@ -231,17 +232,17 @@ function createGitMain(deps) {
     if (kind === 'commit') return commit(p, grantId);
     if (kind === 'push') return push(p, grantId);
     if (kind === 'create') return create(p, grantId);
-    return { ok: false, error: 'Bilinmeyen işlem.' };
+    return { ok: false, error: tr('Bilinmeyen işlem.') };
   }
 
   // ---- Git konsolu ----
   function setConsole(on) { cfg.console = on === true; saveCfg(); return { ok: true, console: cfg.console }; }
   async function openConsole(d) {
-    if (!cfg.console) return { ok: false, error: 'Git konsolu kapalı. Önce kutuyu işaretle.' };
+    if (!cfg.console) return { ok: false, error: tr('Git konsolu kapalı. Önce kutuyu işaretle.') };
     const v = await exec('git', ['--version'], {});
-    if (v.missing || v.code !== 0) return { ok: false, error: 'Git yüklü değil.', instruction: G.agentInstruction({ git: true, gh: cache.gh === false }) };
-    if (!(await isRepoDir(d))) return { ok: false, error: 'Klasör bir git deposu değil.' };
-    return terminal([], d) ? { ok: true } : { ok: false, error: 'Terminal açılamadı.' };
+    if (v.missing || v.code !== 0) return { ok: false, error: tr('Git yüklü değil.'), instruction: G.agentInstruction({ git: true, gh: cache.gh === false }) };
+    if (!(await isRepoDir(d))) return { ok: false, error: tr('Klasör bir git deposu değil.') };
+    return terminal([], d) ? { ok: true } : { ok: false, error: tr('Terminal açılamadı.') };
   }
 
   return { status, login, repos, link, repoStatus, diff, log, prepare, doWrite, setConsole, openConsole, _cfg: () => cfg };

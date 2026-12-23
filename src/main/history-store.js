@@ -1,6 +1,7 @@
 'use strict';
 // Oturum geçmişi depolaması (yalnızca ana süreç, node). Dizin parametre olarak gelir (testlerde geçici klasör).
 // Dosyalar: history-YYYYMM.jsonl (her satır bir kayıt). Hatalar çağırana fırlatılır; yol ya da ayrıntı döndürülmez.
+const { tr } = require('../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const HU = require('./history-utils');
@@ -80,7 +81,7 @@ function prune(dir, maxBytes = HU.MAX_TOTAL_BYTES) {
 // Kaydı dosyaya ekler (yalnızca doğrulanmış biçim), sonra budar.
 function appendRecord(dir, rec) {
   const clean = HU.normalizeRecord(rec);
-  if (!clean) throw new Error('Geçersiz kayıt');
+  if (!clean) throw new Error(tr('Geçersiz kayıt'));
   fs.mkdirSync(dir, { recursive: true });
   fs.appendFileSync(fileFor(dir, clean.id), JSON.stringify(clean) + '\n', 'utf8');
   prune(dir);

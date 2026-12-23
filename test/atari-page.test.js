@@ -45,7 +45,7 @@ test('html: olay işleyici özniteliği yok (onclick vb.)', () => {
 
 test('html: script ve stil dosyaları var olan yerel dosyalar', () => {
   const srcs = [...HTML.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1]);
-  assert.deepEqual(srcs, ['atari-game-utils.js', 'atari-art.js', 'atari.js']);
+  assert.deepEqual(srcs, ['../../shared/i18n-en.js', '../../shared/i18n.js', 'atari-game-utils.js', 'atari-art.js', 'atari.js']);
   for (const s of srcs) assert.ok(fs.existsSync(path.join(ROOT, 'src/ui/atari', s)), `${s} yok`);
   const css = /<link rel="stylesheet" href="([^"]+)"/.exec(HTML);
   assert.ok(css && fs.existsSync(path.join(ROOT, 'src/ui/atari', css[1])), 'stil dosyası yok');
@@ -381,7 +381,7 @@ test('css: menü çerçevesi piksel katmanlı (border-image, clip-path, box-shad
 });
 
 test('js: tarih tr-TR gün/ay/yıl iki hane; kaydırma adımı bir satır (24px)', () => {
-  assert.ok(JS.includes("toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: '2-digit' })"));
+  assert.ok(JS.includes("toLocaleDateString(DCI18n.locale(), { day: '2-digit', month: '2-digit', year: '2-digit' })"));
   assert.match(JS, /scrollList\(k === 'ArrowUp' \? -24 : 24\)/);
 });
 

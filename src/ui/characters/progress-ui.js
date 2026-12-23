@@ -25,11 +25,11 @@
   }
   const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
   const WHO = [
-    { id: 'knight', name: 'Şövalye', list: 'knightSkins' },
-    { id: 'chicken', name: 'Tavuk', list: 'chickenSkins' },
+    { id: 'knight', name: tr('Şövalye'), list: 'knightSkins' },
+    { id: 'chicken', name: tr('Tavuk'), list: 'chickenSkins' },
   ];
   const skinList = (who) => (window.DCSkins && window.DCSkins[who]) || [];
-  const mood = (s) => (s >= 70 ? 'tok' : s >= 30 ? 'iyi' : s >= 10 ? 'aç' : 'çok aç');
+  const mood = (s) => (s >= 70 ? 'tok' : s >= 30 ? 'iyi' : s >= 10 ? tr('aç') : tr('çok aç'));
 
   function toast(text, bad) {
     let t = document.getElementById('progToast');
@@ -46,13 +46,13 @@
     const st = data.state;
     if (window.Mascots && window.Mascots.setSkins) window.Mascots.setSkins(st.skin);
     const b = document.getElementById('charBtnLv');
-    if (b) b.textContent = 'Sv ' + st.level;
+    if (b) b.textContent = tr('Sv ') + st.level;
   }
 
   function freshText(f) {
     const p = [];
     const sk = (f.knightSkins || []).length + (f.chickenSkins || []).length;
-    if (sk) p.push(sk + ' yeni skin');
+    if (sk) p.push(sk + tr(' yeni skin'));
     return p.join(', ');
   }
 
@@ -61,8 +61,8 @@
     const prevLevel = data ? data.state.level : p.state.level;
     data = p;
     applyEverywhere();
-    if (!silent && p.state.level > prevLevel) toast('Seviye ' + p.state.level + '!' + (p.fresh ? ' ' + freshText(p.fresh) + ' açıldı.' : ''));
-    else if (!silent && p.fresh) toast(freshText(p.fresh) + ' açıldı!');
+    if (!silent && p.state.level > prevLevel) toast(tr('Seviye ') + p.state.level + '!' + (p.fresh ? ' ' + freshText(p.fresh) + tr(' açıldı.') : ''));
+    else if (!silent && p.fresh) toast(freshText(p.fresh) + tr(' açıldı!'));
     if (modal && !modal.hidden) render();
   }
 
@@ -75,11 +75,11 @@
   function feed(who, confirmed) {
     API.feed(who, confirmed).then((r) => {
       if (!r || !r.ok) {
-        if (r && r.reason === 'no_food') toast('Yemek kalmadı. Çalıştıkça yemek kazanırsın.', true);
+        if (r && r.reason === 'no_food') toast(tr('Yemek kalmadı. Çalıştıkça yemek kazanırsın.'), true);
         return;
       }
-      if (r.vomited) toast('Kustu! -' + r.xpLost + ' XP', true);
-      else toast('Afiyet olsun! +' + r.xpGained + ' XP');
+      if (r.vomited) toast(tr('Kustu! -') + r.xpLost + ' XP', true);
+      else toast(tr('Afiyet olsun! +') + r.xpGained + ' XP');
     });
   }
 
@@ -90,19 +90,19 @@
     const stage = h('div', { class: 'prog-stage' });
     previews.push({ host: stage, who: w.id, id: st.skin[w.id] });
     const actions = [h('button', {
-      class: 'btn sm', type: 'button', text: full ? 'Tok' : 'Besle (' + st.food + ')', disabled: full || st.food < 1,
+      class: 'btn sm', type: 'button', text: full ? tr('Tok') : tr('Besle (') + st.food + ')', disabled: full || st.food < 1,
       on: { click: () => feed(w.id, false) },
     })];
     if (full && st.food >= 1) {
       actions.push(h('button', {
-        class: 'btn sm prog-risk', type: 'button', text: 'Yine de yedir (kusar, -25 XP)',
-        on: { click: () => { if (window.confirm('Karakter doyduğu için kusacak ve XP kaybedeceksin. Yine de yedirilsin mi?')) feed(w.id, true); } },
+        class: 'btn sm prog-risk', type: 'button', text: tr('Yine de yedir (kusar, -25 XP)'),
+        on: { click: () => { if (window.confirm(tr('Karakter doyduğu için kusacak ve XP kaybedeceksin. Yine de yedirilsin mi?'))) feed(w.id, true); } },
       }));
     }
     return h('div', { class: 'prog-card' }, [
       stage,
       h('div', { class: 'prog-name', text: w.name + ' · ' + mood(sat) }),
-      h('div', { class: 'prog-sat-row' }, [h('span', { text: 'Tokluk' }), bar(sat / 100, sat < 30 ? 'low' : '')]),
+      h('div', { class: 'prog-sat-row' }, [h('span', { text: tr('Tokluk') }), bar(sat / 100, sat < 30 ? 'low' : '')]),
       h('div', { class: 'prog-actions' }, actions),
     ]);
   }
@@ -110,13 +110,13 @@
   function skinGrid(w) {
     const st = data.state;
     const owned = new Set(st.unlocked[w.list] || ['klasik']);
-    const grid = h('div', { class: 'prog-skins', role: 'listbox', 'aria-label': w.name + ' görünümleri' });
+    const grid = h('div', { class: 'prog-skins', role: 'listbox', 'aria-label': w.name + tr(' görünümleri') });
     for (const s of skinList(w.id)) {
       const open = owned.has(s.id);
       const cell = h('button', {
         type: 'button', class: 'prog-skin' + (st.skin[w.id] === s.id ? ' sel' : '') + (open ? '' : ' locked'),
-        title: open ? s.name + ' — ' + s.desc : '🔒 Seviye ' + s.level + ' (' + s.name + ')',
-        'aria-label': open ? s.name : 'Kilitli, seviye ' + s.level,
+        title: open ? s.name + ' — ' + s.desc : tr('🔒 Seviye ') + s.level + ' (' + s.name + ')',
+        'aria-label': open ? s.name : tr('Kilitli, seviye ') + s.level,
         on: { click: () => { if (open) API.setSkin(w.id, s.id); } },
       }, [h('span', { class: 'prog-skin-lv', text: open ? s.name : '🔒 ' + s.level })]);
       const holder = h('span', { class: 'prog-skin-art' });
@@ -124,7 +124,7 @@
       previews.push({ host: holder, who: w.id, id: s.id, locked: !open, small: true });
       grid.appendChild(cell);
     }
-    return h('div', { class: 'prog-skin-sec' }, [h('h4', { class: 'prog-h', text: w.name + ' görünümleri' }), grid]);
+    return h('div', { class: 'prog-skin-sec' }, [h('h4', { class: 'prog-h', text: w.name + tr(' görünümleri') }), grid]);
   }
 
   function render() {
@@ -135,11 +135,11 @@
     const st = data.state, inf = data.info;
     const maxed = inf.nextXp == null;
     body.appendChild(h('div', { class: 'prog-level' }, [
-      h('div', { class: 'prog-lv-num', text: 'Seviye ' + st.level }),
+      h('div', { class: 'prog-lv-num', text: tr('Seviye ') + st.level }),
       bar(inf.pct),
-      h('div', { class: 'prog-xp-text', text: maxed ? 'En üst seviye' : inf.into + ' / ' + inf.need + ' XP' }),
+      h('div', { class: 'prog-xp-text', text: maxed ? tr('En üst seviye') : inf.into + ' / ' + inf.need + ' XP' }),
     ]));
-    body.appendChild(h('p', { class: 'prog-hint', text: 'XP: geçirdiğin süre, harcanan token ve yemek yedirmek. Aç karakter az XP getirir; doyunca yedirirsen kusar ve XP kaybedersin. Açılanlar kalıcıdır.' }));
+    body.appendChild(h('p', { class: 'prog-hint', text: tr('XP: geçirdiğin süre, harcanan token ve yemek yedirmek. Aç karakter az XP getirir; doyunca yedirirsen kusar ve XP kaybedersin. Açılanlar kalıcıdır.') }));
     body.appendChild(h('div', { class: 'prog-cards' }, WHO.map(charCard)));
     for (const w of WHO) body.appendChild(skinGrid(w));
     for (const p of previews) {
@@ -157,8 +157,8 @@
   async function open() {
     if (!modal) {
       const head = h('div', { class: 'settings-head' }, [
-        h('h2', { class: 'settings-title', id: 'charTitle', text: 'Karakterler' }),
-        h('button', { class: 'btn sm', type: 'button', 'aria-label': 'Kapat', text: '✕', on: { click: close } }),
+        h('h2', { class: 'settings-title', id: 'charTitle', text: tr('Karakterler') }),
+        h('button', { class: 'btn sm', type: 'button', 'aria-label': tr('Kapat'), text: '✕', on: { click: close } }),
       ]);
       modal = h('div', { id: 'charModal', class: 'settings-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'charTitle', hidden: true },
         [h('div', { class: 'settings-panel prog-panel' }, [head, h('div', { class: 'settings-body' })])]);
@@ -176,8 +176,8 @@
   function mountButton() {
     const anchor = document.getElementById('settingsBtn');
     if (!anchor || document.getElementById('charBtn')) return;
-    const b = h('button', { id: 'charBtn', class: 'btn sm', type: 'button', title: 'Karakterler, XP ve yemek', 'aria-label': 'Karakterler', 'aria-haspopup': 'dialog', on: { click: open } },
-      [h('span', { text: '🐔 ' }), h('span', { class: 'lbl', text: 'Karakter ' }), h('span', { id: 'charBtnLv', class: 'prog-lv', text: 'Sv 1' })]);
+    const b = h('button', { id: 'charBtn', class: 'btn sm', type: 'button', title: tr('Karakterler, XP ve yemek'), 'aria-label': tr('Karakterler'), 'aria-haspopup': 'dialog', on: { click: open } },
+      [h('span', { text: '🐔 ' }), h('span', { class: 'lbl', text: tr('Karakter ') }), h('span', { id: 'charBtnLv', class: 'prog-lv', text: tr('Sv 1') })]);
     anchor.parentNode.insertBefore(b, anchor);
   }
 
@@ -192,21 +192,21 @@
     }
     clear(resetHost);
     const text = n.yedekAdi
-      ? "XP birden 0'a düştü. Eski kayıt saklandı. Geri yükle?"
-      : "XP birden 0'a düştü. Eski kayıt saklanamadı.";
+      ? tr("XP birden 0'a düştü. Eski kayıt saklandı. Geri yükle?")
+      : tr("XP birden 0'a düştü. Eski kayıt saklanamadı.");
     const kids = [h('span', { class: 'prog-reset-text', text })];
     if (n.yedekAdi) {
       kids.push(h('button', {
-        class: 'btn sm', type: 'button', text: 'Geri yükle',
+        class: 'btn sm', type: 'button', text: tr('Geri yükle'),
         on: { click: () => {
           API.restoreBackup().then((r) => {
-            if (r && r.ok) { hideXpReset(); toast('Eski XP geri yüklendi.'); return; }
-            toast('Geri yüklenemedi' + (r && r.reason ? ' (' + r.reason + ')' : '') + '.', true);
+            if (r && r.ok) { hideXpReset(); toast(tr('Eski XP geri yüklendi.')); return; }
+            toast(tr('Geri yüklenemedi') + (r && r.reason ? ' (' + r.reason + ')' : '') + '.', true);
           });
         } },
       }));
     }
-    kids.push(h('button', { class: 'btn sm', type: 'button', 'aria-label': 'Kapat', text: '✕', on: { click: hideXpReset } }));
+    kids.push(h('button', { class: 'btn sm', type: 'button', 'aria-label': tr('Kapat'), text: '✕', on: { click: hideXpReset } }));
     for (const k of kids) resetHost.appendChild(k);
   }
 

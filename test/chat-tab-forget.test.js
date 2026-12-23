@@ -69,8 +69,8 @@ test('onay penceresi: role=dialog, aria-modal, varsayılan odak "Vazgeç", "Sil"
   const build = bodyOf(src, 'buildForget');
   assert.match(build, /setAttribute\('role', 'dialog'\)/);
   assert.match(build, /setAttribute\('aria-modal', 'true'\)/);
-  assert.match(build, /btn\('Sil', 'danger', onForgetOk\)/);
-  assert.match(build, /btn\('Vazgeç', 'ghost'/);
+  assert.match(build, /btn\(tr\('Sil'\), 'danger', onForgetOk\)/);
+  assert.match(build, /btn\(tr\('Vazgeç'\), 'ghost'/);
   assert.match(bodyOf(src, 'openForget'), /refs\.fgCancel\.focus\(\)/);
 });
 

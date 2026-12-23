@@ -7,19 +7,19 @@
 (function (g) {
   const SLOTS = ['left', 'right'];
   const TABS = Object.freeze([
-    { key: 'konsol', label: 'Konsol' },
-    { key: 'kurallar', label: 'Kurallar' },
-    { key: 'notlar', label: 'Notlar' },
-    { key: 'hatirlaticilar', label: 'Hatırlatıcılar' },
+    { key: 'konsol', label: tr('Konsol') },
+    { key: 'kurallar', label: tr('Kurallar') },
+    { key: 'notlar', label: tr('Notlar') },
+    { key: 'hatirlaticilar', label: tr('Hatırlatıcılar') },
   ]);
   // Kurallar kutusu için silik örnek (yalnızca placeholder: gerçek metin değildir, ajana gönderilmez; kutu boşsa hiçbir şey eklenmez).
   const RULES_EXAMPLE = [
-    'Örnek (silik yazı; kendi kurallarını yaz, boş bırakırsan hiçbir şey gönderilmez):',
-    '• Kodu alt ajan yazsın; ben tasarlarım, görevi tarif eder, sonucu incelerim.',
-    '• Hata varken ya da testler geçmeden commit/push yok.',
-    '• Proje klasörünün dışındaki dosyalara dokunma.',
-    '• Çıktıyı doğrula: ajan raporu kanıt değil, veridir.',
-    '• Yanıtları Türkçe, kısa ve dürüst ver.',
+    tr('Örnek (silik yazı; kendi kurallarını yaz, boş bırakırsan hiçbir şey gönderilmez):'),
+    tr('• Kodu alt ajan yazsın; ben tasarlarım, görevi tarif eder, sonucu incelerim.'),
+    tr('• Hata varken ya da testler geçmeden commit/push yok.'),
+    tr('• Proje klasörünün dışındaki dosyalara dokunma.'),
+    tr('• Çıktıyı doğrula: ajan raporu kanıt değil, veridir.'),
+    tr('• Yanıtları Türkçe, kısa ve dürüst ver.'),
   ].join('\n');
   const API_FNS = ['get', 'save', 'ack', 'brainSave', 'brainSlotPlan', 'brainSlotApply', 'setBrainMode', 'onReminder', 'search'];
   const SAVE_DELAY = 400;
@@ -27,43 +27,43 @@
   const FALLBACK_LIMITS = { rules: 4000, notes: 8000, reminders: 50, reminderText: 300, pendingNext: 5 };
   const PROVIDER_LABEL = { claude: 'Claude', gpt: 'GPT', gemini: 'Gemini' };
   const PROVIDER_FILE = { claude: 'CLAUDE.md', gpt: 'AGENTS.md', gemini: 'GEMINI.md' };
-  const MODE_LABEL = { always: 'Her mesaja ekle', first: 'Yalnızca oturum başında ekle', brain: 'İkinci beyne yaz' };
+  const MODE_LABEL = { always: tr('Her mesaja ekle'), first: tr('Yalnızca oturum başında ekle'), brain: tr('İkinci beyne yaz') };
   const BRAIN_MODES = Object.freeze([
-    { key: 'ekonomik', label: 'Ekonomik', hint: 'Oturumun ilk mesajına kısa bir özet eklenir (yaklaşık 600-800 token).' },
-    { key: 'normal', label: 'Normal', hint: 'Her mesaja daha geniş bir özet eklenir.' },
-    { key: 'manuel', label: 'Manuel', hint: 'Uygulama hiçbir şey eklemez; ajan gerekirse notları kendisi okur.' },
+    { key: 'ekonomik', label: tr('Ekonomik'), hint: tr('Oturumun ilk mesajına kısa bir özet eklenir (yaklaşık 600-800 token).') },
+    { key: 'normal', label: 'Normal', hint: tr('Her mesaja daha geniş bir özet eklenir.') },
+    { key: 'manuel', label: tr('Manuel'), hint: tr('Uygulama hiçbir şey eklemez; ajan gerekirse notları kendisi okur.') },
   ]);
   const DELIVER_OPTS = Object.freeze([
-    { key: 'show', label: 'Yalnızca bana göster' },
-    { key: 'next', label: 'Sonraki mesajıma ekle (kısa metin)' },
-    { key: 'now', label: 'Ajana hemen mesaj olarak gönder (token harcar!)' },
+    { key: 'show', label: tr('Yalnızca bana göster') },
+    { key: 'next', label: tr('Sonraki mesajıma ekle (kısa metin)') },
+    { key: 'now', label: tr('Ajana hemen mesaj olarak gönder (token harcar!)') },
   ]);
   const KIND_OPTS = Object.freeze([
-    { key: 'once', label: 'Bir kerelik' },
-    { key: 'every', label: 'Tekrarlı' },
-    { key: 'daily', label: 'Her gün' },
+    { key: 'once', label: tr('Bir kerelik') },
+    { key: 'every', label: tr('Tekrarlı') },
+    { key: 'daily', label: tr('Her gün') },
   ]);
-  const RULE_WARN = 'İkinci beyin bu panel için açık; kurallar özetle de gider, çift eklenebilir. "İkinci beyne yaz" modunu seç.';
+  const RULE_WARN = tr('İkinci beyin bu panel için açık; kurallar özetle de gider, çift eklenebilir. "İkinci beyne yaz" modunu seç.');
 
   // ---------- Saf yardımcılar (DOM yok) ----------
 
   // Dakikayı okunur birime çevirir: 300 -> '5 sa', 45 -> '45 dk', 1440 -> '1 g'.
   function fmtMinutes(n) {
     if (n % 1440 === 0) return (n / 1440) + ' g';
-    if (n % 60 === 0) return (n / 60) + ' sa';
-    return n + ' dk';
+    if (n % 60 === 0) return (n / 60) + tr(' sa');
+    return n + tr(' dk');
   }
 
   function repeatLabel(rem) {
     if (!rem) return '';
-    if (rem.kind === 'every') return 'her ' + fmtMinutes(rem.everyMin || 0);
-    if (rem.kind === 'daily') return 'her gün ' + (rem.time || '');
-    return 'bir kez';
+    if (rem.kind === 'every') return tr('her ') + fmtMinutes(rem.everyMin || 0);
+    if (rem.kind === 'daily') return tr('her gün ') + (rem.time || '');
+    return tr('bir kez');
   }
 
   // Panel durumu metni 'boşta' ise panel boş (mesaj gönderilebilir) demektir.
   function statusIdle(text) {
-    return String(text == null ? '' : text).trim() === 'boşta';
+    return String(text == null ? '' : text).trim() === tr('boşta');
   }
 
   // Sekme klavye gezintisi: yeni indeks ya da -1 (işlem yok).
@@ -122,19 +122,19 @@
   // Formdan hatırlatıcı üretir. parse(str) -> parseWhen sonucu (now kapalı).
   function reminderFromForm(f, now, parse, id) {
     const text = String((f && f.text) || '').trim();
-    if (!text) return { ok: false, reason: 'Metin boş olamaz.' };
+    if (!text) return { ok: false, reason: tr('Metin boş olamaz.') };
     let w;
     if (f.kind === 'every') {
       const n = Math.round(Number(f.everyMin));
-      if (!(n >= 1 && n <= 10080)) return { ok: false, reason: 'Tekrar aralığı 1 ile 10080 dakika arasında olmalı.' };
+      if (!(n >= 1 && n <= 10080)) return { ok: false, reason: tr('Tekrar aralığı 1 ile 10080 dakika arasında olmalı.') };
       w = { kind: 'every', everyMin: n, at: now + n * 60000, time: '' };
     } else if (f.kind === 'daily') {
-      const r = parse('her gun ' + String(f.time || ''));
-      if (!r || !r.ok || r.kind !== 'daily') return { ok: false, reason: 'Saat HH:MM biçiminde olmalı.' };
+      const r = parse(tr('her gun ') + String(f.time || ''));
+      if (!r || !r.ok || r.kind !== 'daily') return { ok: false, reason: tr('Saat HH:MM biçiminde olmalı.') };
       w = normalizeWhen(r, now);
     } else {
       const r = parse(String(f.when || '').trim());
-      if (!r || !r.ok || r.kind !== 'once') return { ok: false, reason: 'Ne zaman? Örn. 30dk, 2sa, 1g, 14:30.' };
+      if (!r || !r.ok || r.kind !== 'once') return { ok: false, reason: tr('Ne zaman? Örn. 30dk, 2sa, 1g, 14:30.') };
       w = normalizeWhen(r, now);
     }
     const deliver = DELIVER_OPTS.some((o) => o.key === f.deliver) ? f.deliver : 'show';
@@ -143,9 +143,9 @@
 
   // Kural maliyeti satırı. cost = DCPanel.describeRulesCost(...) çıktısı.
   function costText(cost) {
-    if (!cost || !cost.tokens) return (cost && cost.note) || 'Ek token maliyeti yok.';
-    const where = cost.perMessage ? 'her mesajda' : 'yalnızca oturum başında';
-    return 'Yaklaşık ' + cost.tokens + ' token, ' + where + '.' + (cost.note ? ' ' + cost.note : '');
+    if (!cost || !cost.tokens) return (cost && cost.note) || tr('Ek token maliyeti yok.');
+    const where = cost.perMessage ? tr('her mesajda') : tr('yalnızca oturum başında');
+    return tr('Yaklaşık ') + cost.tokens + tr(' token, ') + where + '.' + (cost.note ? ' ' + cost.note : '');
   }
 
   // Kurallar ikinci beyinle çakışıyorsa uyarı metni, yoksa ''.
@@ -208,13 +208,13 @@
     if (!ms) return '-';
     const d = new Date(ms);
     if (isNaN(d.getTime())) return '-';
-    try { return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d.toISOString(); }
+    try { return d.toLocaleString(DCI18n.locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d.toISOString(); }
   }
 
   function deliverShort(d) {
-    if (d === 'now') return 'ajana hemen';
-    if (d === 'next') return 'sonraki mesaja';
-    return 'bana göster';
+    if (d === 'now') return tr('ajana hemen');
+    if (d === 'next') return tr('sonraki mesaja');
+    return tr('bana göster');
   }
 
   function slotData(slot) {
@@ -256,10 +256,10 @@
     else if (part === 'notes') value = sd.notes;
     else if (part === 'reminders') value = sd.reminders;
     else value = !!sd.brainMark;
-    setSaveMsg(view, 'Kaydediliyor…');
+    setSaveMsg(view, tr('Kaydediliyor…'));
     return Promise.resolve()
       .then(() => panelApi().save(view.slot, part, value))
-      .then(() => { setSaveMsg(view, 'Kaydedildi'); return true; }, () => { setSaveMsg(view, 'Kaydedilemedi', true); return false; });
+      .then(() => { setSaveMsg(view, tr('Kaydedildi')); return true; }, () => { setSaveMsg(view, tr('Kaydedilemedi'), true); return false; });
   }
 
   function queueSave(view, part) {
@@ -279,15 +279,15 @@
 
   async function brainSaveSafe(slot, kind, text) {
     const sc = P().secretCheck(text);
-    if (!sc.ok) return { ok: false, reason: sc.reason || 'Sır gibi görünen bir metin; kaydedilmedi.' };
+    if (!sc.ok) return { ok: false, reason: sc.reason || tr('Sır gibi görünen bir metin; kaydedilmedi.') };
     const api = panelApi();
-    if (!api) return { ok: false, reason: 'İkinci beyin köprüsü yok.' };
+    if (!api) return { ok: false, reason: tr('İkinci beyin köprüsü yok.') };
     try {
       const r = await api.brainSave({ slot, kind, text });
       if (r && r.ok) return { ok: true, note: r.note || '' };
-      return { ok: false, reason: (r && (r.reason || r.note)) || 'Kaydedilemedi.' };
+      return { ok: false, reason: (r && (r.reason || r.note)) || tr('Kaydedilemedi.') };
     } catch (err) {
-      return { ok: false, reason: 'Hata: ' + (err && err.message ? err.message : err) };
+      return { ok: false, reason: tr('Hata: ') + (err && err.message ? err.message : err) };
     }
   }
 
@@ -364,7 +364,7 @@
         },
       },
     });
-    sel.appendChild(h('option', { value: '', text: 'Şablondan başlat…' }));
+    sel.appendChild(h('option', { value: '', text: tr('Şablondan başlat…') }));
     list.forEach((t, i) => sel.appendChild(h('option', { value: String(i), text: t.name })));
     return sel;
   }
@@ -376,7 +376,7 @@
     const r = slotData(view.slot).rules;
     const ready = brainInfo(view.slot).ready;
     const cost = P().describeRulesCost(r, { beyinActive: ready });
-    u.cost.textContent = costText(cost) + ' (' + String(r.text || '').length + '/' + limits().rules + ' karakter)';
+    u.cost.textContent = costText(cost) + ' (' + String(r.text || '').length + '/' + limits().rules + tr(' karakter)');
     const w = ruleWarnText(r, ready);
     u.warn.textContent = w;
     u.warn.hidden = !w;
@@ -387,7 +387,7 @@
     if (view.presets && view.presets.dispose) view.presets.dispose();
     const LIM = limits().rules;
     const list = (P().TEMPLATES && P().TEMPLATES.rules) || [];
-    const ta = h('textarea', { class: 'pt-text', rows: 9, maxlength: LIM, 'aria-label': 'Kurallar metni', placeholder: RULES_EXAMPLE });
+    const ta = h('textarea', { class: 'pt-text', rows: 9, maxlength: LIM, 'aria-label': tr('Kurallar metni'), placeholder: RULES_EXAMPLE });
     ta.value = slotData(slot).rules.text || '';
     const cost = h('p', { class: 'pt-cost', 'aria-live': 'polite' });
     const warn = h('p', { class: 'pt-rule-warn', role: 'status', hidden: true });
@@ -403,7 +403,7 @@
         },
       },
     });
-    const tpl = templateSelect('Kural şablonu', list, (t) => {
+    const tpl = templateSelect(tr('Kural şablonu'), list, (t) => {
       const cur = ta.value;
       ta.value = cur.trim() ? cur.replace(/\s+$/, '') + '\n\n' + t.text : t.text;
       ta.value = ta.value.slice(0, LIM);
@@ -418,7 +418,7 @@
       updateRuleHints(view);
     });
     const modeName = 'pt-' + slot + '-mode';
-    const modeBox = h('div', { class: 'pt-modes', role: 'radiogroup', 'aria-label': 'Kural modu' });
+    const modeBox = h('div', { class: 'pt-modes', role: 'radiogroup', 'aria-label': tr('Kural modu') });
     for (const m of ['always', 'first', 'brain']) {
       modeBox.appendChild(h('label', { class: 'pt-radio' }, [
         h('input', {
@@ -439,9 +439,9 @@
     }
     const autoBox = h('input', { type: 'checkbox', class: 'pt-auto', checked: slotData(slot).rules.auto !== false, on: { change: () => { slotData(slot).rules.auto = autoBox.checked; queueSave(view, 'rules'); updateRuleHints(view); } } });
     const askBox = h('input', { type: 'checkbox', class: 'pt-ask', checked: slotData(slot).rules.ask === true, on: { change: () => { slotData(slot).rules.ask = askBox.checked; queueSave(view, 'rules'); updateRuleHints(view); } } });
-    const sendBox = h('div', { class: 'pt-modes', role: 'group', 'aria-label': 'Kural gönderim kipi' }, [
-      h('label', { class: 'pt-switch' }, [autoBox, h('span', { text: 'Otomatik gönder (kapalıysa kural yalnızca kayıtlı kalır, mesaja eklenmez)' })]),
-      h('label', { class: 'pt-switch' }, [askBox, h('span', { text: 'Her seferinde sor (işaretliyse otomatik kipten önce gelir)' })]),
+    const sendBox = h('div', { class: 'pt-modes', role: 'group', 'aria-label': tr('Kural gönderim kipi') }, [
+      h('label', { class: 'pt-switch' }, [autoBox, h('span', { text: tr('Otomatik gönder (kapalıysa kural yalnızca kayıtlı kalır, mesaja eklenmez)') })]),
+      h('label', { class: 'pt-switch' }, [askBox, h('span', { text: tr('Her seferinde sor (işaretliyse otomatik kipten önce gelir)') })]),
     ]);
     view.ui = { ta, cost, warn, autoBox, askBox };
     // Kayıtlı kurallar (rule-presets-ui.js): uygulamak yalnızca bu kutuyu doldurur, hiçbir şey göndermez.
@@ -455,9 +455,9 @@
     }) : null;
     view.pane.appendChild(h('div', { class: 'pt-sec' }, [
       view.presets ? view.presets.el : null,
-      h('div', { class: 'pt-row' }, [tpl, h('label', { class: 'pt-switch' }, [enabled, h('span', { text: 'Bu ajanda kurallar etkin' })])]),
+      h('div', { class: 'pt-row' }, [tpl, h('label', { class: 'pt-switch' }, [enabled, h('span', { text: tr('Bu ajanda kurallar etkin') })])]),
       ta,
-      h('p', { class: 'pt-h', text: 'Ne zaman eklensin?' }),
+      h('p', { class: 'pt-h', text: tr('Ne zaman eklensin?') }),
       modeBox,
       sendBox,
       cost,
@@ -471,30 +471,30 @@
     const slot = view.slot;
     const LIM = limits().notes;
     const list = (P().TEMPLATES && P().TEMPLATES.notes) || [];
-    const ta = h('textarea', { class: 'pt-text', rows: 10, maxlength: LIM, 'aria-label': 'Notlar metni', placeholder: 'Notlarını yaz…' });
+    const ta = h('textarea', { class: 'pt-text', rows: 10, maxlength: LIM, 'aria-label': tr('Notlar metni'), placeholder: tr('Notlarını yaz…') });
     ta.value = slotData(slot).notes.text || '';
     const res = h('p', { class: 'pt-dlg-res', role: 'status' });
-    const sendBtn = h('button', { type: 'button', class: 'btn primary sm', text: 'İkinci beyne gönder' });
+    const sendBtn = h('button', { type: 'button', class: 'btn primary sm', text: tr('İkinci beyne gönder') });
     sendBtn.addEventListener('click', async () => {
       const s = ta.selectionStart;
       const e = ta.selectionEnd;
       const text = (s !== e ? ta.value.slice(s, e) : ta.value).trim();
       if (!text) {
-        res.textContent = 'Gönderilecek metin yok.';
+        res.textContent = tr('Gönderilecek metin yok.');
         res.classList.add('bad');
         return;
       }
       sendBtn.disabled = true;
       const r = await brainSaveSafe(slot, 'not', text);
       sendBtn.disabled = false;
-      res.textContent = r.ok ? 'İkinci beyne kaydedildi.' : 'Kaydedilmedi: ' + r.reason;
+      res.textContent = r.ok ? tr('İkinci beyne kaydedildi.') : tr('Kaydedilmedi: ') + r.reason;
       res.classList.toggle('bad', !r.ok);
     });
     ta.addEventListener('input', () => {
       slotData(slot).notes.text = ta.value.slice(0, LIM);
       queueSave(view, 'notes');
     });
-    const tpl = templateSelect('Not şablonu', list, (t) => {
+    const tpl = templateSelect(tr('Not şablonu'), list, (t) => {
       const cur = ta.value;
       ta.value = (cur.trim() ? cur.replace(/\s+$/, '') + '\n\n' : '') + t.text;
       ta.value = ta.value.slice(0, LIM);
@@ -504,7 +504,7 @@
     view.pane.appendChild(h('div', { class: 'pt-sec' }, [
       tpl,
       ta,
-      h('p', { class: 'pt-cost', text: 'Seçili metin varsa yalnızca o gönderilir, yoksa tümü.' }),
+      h('p', { class: 'pt-cost', text: tr('Seçili metin varsa yalnızca o gönderilir, yoksa tümü.') }),
       h('div', { class: 'pt-row' }, [sendBtn]),
       res,
     ]));
@@ -512,9 +512,9 @@
 
   // ---------- Hatırlatıcılar sekmesi ----------
   function deliverNote(d) {
-    if (d === 'now') return 'Ajana hemen gönderildi/gönderilecek';
-    if (d === 'next') return 'Sonraki mesajına eklenecek';
-    return 'Yalnızca gösterildi';
+    if (d === 'now') return tr('Ajana hemen gönderildi/gönderilecek');
+    if (d === 'next') return tr('Sonraki mesajına eklenecek');
+    return tr('Yalnızca gösterildi');
   }
 
   function renderDue(view) {
@@ -523,14 +523,14 @@
     clearChildren(box);
     if (!view.cards.length) { box.hidden = true; return; }
     box.hidden = false;
-    box.appendChild(h('p', { class: 'pt-h', text: 'Vadesi gelenler (' + view.cards.length + ')' }));
+    box.appendChild(h('p', { class: 'pt-h', text: tr('Vadesi gelenler (') + view.cards.length + ')' }));
     for (const c of view.cards) {
-      box.appendChild(h('div', { class: 'pt-card' + (c.missed ? ' missed' : ''), role: 'group', 'aria-label': 'Hatırlatıcı' }, [
+      box.appendChild(h('div', { class: 'pt-card' + (c.missed ? ' missed' : ''), role: 'group', 'aria-label': tr('Hatırlatıcı') }, [
         h('div', { class: 'pt-card-text', text: c.text }),
-        h('div', { class: 'pt-card-meta', text: (c.missed ? 'Kaçırıldı · ' : '') + deliverNote(c.deliver) }),
+        h('div', { class: 'pt-card-meta', text: (c.missed ? tr('Kaçırıldı · ') : '') + deliverNote(c.deliver) }),
         h('div', { class: 'pt-card-actions' }, [
-          h('button', { type: 'button', class: 'btn sm primary', text: 'Tamam', on: { click: () => ackCard(view, c.id, 'done') } }),
-          h('button', { type: 'button', class: 'btn sm ghost', text: 'Ertele 10 dk', on: { click: () => ackCard(view, c.id, 'snooze') } }),
+          h('button', { type: 'button', class: 'btn sm primary', text: tr('Tamam'), on: { click: () => ackCard(view, c.id, 'done') } }),
+          h('button', { type: 'button', class: 'btn sm ghost', text: tr('Ertele 10 dk'), on: { click: () => ackCard(view, c.id, 'snooze') } }),
         ]),
       ]));
     }
@@ -543,14 +543,14 @@
     try {
       await panelApi().ack(view.slot, id, action);
     } catch (e) {
-      setSaveMsg(view, 'Onay gönderilemedi', true);
+      setSaveMsg(view, tr('Onay gönderilemedi'), true);
     }
   }
 
   function nextLabel(r) {
     if (!r.enabled) return 'durdu';
-    if (r.kind === 'once' && !r.at) return 'tamamlandı';
-    return 'sonraki: ' + fmtTime(r.at);
+    if (r.kind === 'once' && !r.at) return tr('tamamlandı');
+    return tr('sonraki: ') + fmtTime(r.at);
   }
 
   function renderRemList(view) {
@@ -559,7 +559,7 @@
     clearChildren(ul);
     const list = slotData(view.slot).reminders || [];
     if (!list.length) {
-      ul.appendChild(h('li', { class: 'pt-empty', text: 'Henüz hatırlatıcı yok.' }));
+      ul.appendChild(h('li', { class: 'pt-empty', text: tr('Henüz hatırlatıcı yok.') }));
       return;
     }
     for (const r of list) {
@@ -567,7 +567,7 @@
         type: 'button',
         class: 'btn sm ghost',
         'aria-pressed': r.enabled ? 'true' : 'false',
-        text: r.enabled ? 'Açık' : 'Kapalı',
+        text: r.enabled ? tr('Açık') : tr('Kapalı'),
         on: {
           click: () => {
             r.enabled = !r.enabled;
@@ -579,8 +579,8 @@
       const del = h('button', {
         type: 'button',
         class: 'btn sm ghost',
-        text: 'Sil',
-        'aria-label': 'Hatırlatıcıyı sil: ' + r.text,
+        text: tr('Sil'),
+        'aria-label': tr('Hatırlatıcıyı sil: ') + r.text,
         on: {
           click: () => {
             const arr = slotData(view.slot).reminders;
@@ -600,11 +600,11 @@
   }
 
   function buildReminders(view) {
-    const dueBox = h('div', { class: 'pt-due', role: 'region', 'aria-label': 'Vadesi gelen hatırlatıcılar' });
-    const listBox = h('ul', { class: 'pt-rem-list', 'aria-label': 'Hatırlatıcı listesi' });
+    const dueBox = h('div', { class: 'pt-due', role: 'region', 'aria-label': tr('Vadesi gelen hatırlatıcılar') });
+    const listBox = h('ul', { class: 'pt-rem-list', 'aria-label': tr('Hatırlatıcı listesi') });
     view.ui = { dueBox, listBox };
     view.pane.appendChild(dueBox);
-    view.pane.appendChild(h('p', { class: 'pt-h', text: 'Hatırlatıcılar' }));
+    view.pane.appendChild(h('p', { class: 'pt-h', text: tr('Hatırlatıcılar') }));
     view.pane.appendChild(listBox);
     renderDue(view);
     renderRemList(view);
@@ -614,14 +614,14 @@
   function buildReminderForm(view) {
     const slot = view.slot;
     const tplList = (P().TEMPLATES && P().TEMPLATES.reminders) || [];
-    const text = h('input', { type: 'text', class: 'pt-in', maxlength: 300, 'aria-label': 'Hatırlatıcı metni', placeholder: 'Ne hatırlatılsın?' });
-    const kind = h('select', { class: 'pt-in', 'aria-label': 'Hatırlatıcı türü' }, KIND_OPTS.map((k) => h('option', { value: k.key, text: k.label })));
-    const when = h('input', { type: 'text', class: 'pt-in', maxlength: 40, 'aria-label': 'Ne zaman', placeholder: '30dk, 2sa, 1g, 14:30, yarın 09:00' });
-    const every = h('input', { type: 'number', class: 'pt-in', min: '1', max: '10080', step: '1', value: '60', 'aria-label': 'Kaç dakikada bir' });
-    const daily = h('input', { type: 'time', class: 'pt-in', value: '09:00', 'aria-label': 'Saat' });
-    const whenRow = h('label', { class: 'pt-field' }, [h('span', { text: 'Ne zaman' }), when]);
-    const everyRow = h('label', { class: 'pt-field' }, [h('span', { text: 'Kaç dakikada bir (1-10080)' }), every]);
-    const dailyRow = h('label', { class: 'pt-field' }, [h('span', { text: 'Her gün saat' }), daily]);
+    const text = h('input', { type: 'text', class: 'pt-in', maxlength: 300, 'aria-label': tr('Hatırlatıcı metni'), placeholder: tr('Ne hatırlatılsın?') });
+    const kind = h('select', { class: 'pt-in', 'aria-label': tr('Hatırlatıcı türü') }, KIND_OPTS.map((k) => h('option', { value: k.key, text: k.label })));
+    const when = h('input', { type: 'text', class: 'pt-in', maxlength: 40, 'aria-label': tr('Ne zaman'), placeholder: tr('30dk, 2sa, 1g, 14:30, yarın 09:00') });
+    const every = h('input', { type: 'number', class: 'pt-in', min: '1', max: '10080', step: '1', value: '60', 'aria-label': tr('Kaç dakikada bir') });
+    const daily = h('input', { type: 'time', class: 'pt-in', value: '09:00', 'aria-label': tr('Saat') });
+    const whenRow = h('label', { class: 'pt-field' }, [h('span', { text: tr('Ne zaman') }), when]);
+    const everyRow = h('label', { class: 'pt-field' }, [h('span', { text: tr('Kaç dakikada bir (1-10080)') }), every]);
+    const dailyRow = h('label', { class: 'pt-field' }, [h('span', { text: tr('Her gün saat') }), daily]);
     const syncRows = () => {
       whenRow.hidden = kind.value !== 'once';
       everyRow.hidden = kind.value !== 'every';
@@ -630,14 +630,14 @@
     kind.addEventListener('change', syncRows);
     const deliverName = 'pt-' + slot + '-deliver';
     const deliverRadios = [];
-    const deliverBox = h('div', { class: 'pt-modes', role: 'radiogroup', 'aria-label': 'İletim şekli' });
+    const deliverBox = h('div', { class: 'pt-modes', role: 'radiogroup', 'aria-label': tr('İletim şekli') });
     for (const o of DELIVER_OPTS) {
       const inp = h('input', { type: 'radio', name: deliverName, value: o.key, checked: o.key === 'show' });
       deliverRadios.push(inp);
       deliverBox.appendChild(h('label', { class: 'pt-radio' }, [inp, h('span', { text: o.label })]));
     }
     const setDeliver = (v) => { for (const r of deliverRadios) r.checked = r.value === v; };
-    const tpl = templateSelect('Hatırlatıcı şablonu', tplList, (t) => {
+    const tpl = templateSelect(tr('Hatırlatıcı şablonu'), tplList, (t) => {
       text.value = t.text;
       kind.value = t.kind;
       if (t.kind === 'every') every.value = String(t.everyMin || 60);
@@ -647,7 +647,7 @@
       syncRows();
     });
     const err = h('p', { class: 'pt-form-err', role: 'alert', hidden: true });
-    const addBtn = h('button', { type: 'button', class: 'btn primary sm', text: 'Hatırlatıcı ekle' });
+    const addBtn = h('button', { type: 'button', class: 'btn primary sm', text: tr('Hatırlatıcı ekle') });
     addBtn.addEventListener('click', () => {
       const now = Date.now();
       const deliver = (deliverRadios.find((r) => r.checked) || { value: 'show' }).value;
@@ -657,7 +657,7 @@
       if (!res.ok) { err.textContent = res.reason; err.hidden = false; return; }
       const arr = slotData(slot).reminders;
       if (arr.length >= limits().reminders) {
-        err.textContent = 'En fazla ' + limits().reminders + ' hatırlatıcı kurabilirsin.';
+        err.textContent = tr('En fazla ') + limits().reminders + tr(' hatırlatıcı kurabilirsin.');
         err.hidden = false;
         return;
       }
@@ -669,14 +669,14 @@
     });
     syncRows();
     return h('div', { class: 'pt-form' }, [
-      h('p', { class: 'pt-h', text: 'Yeni hatırlatıcı' }),
+      h('p', { class: 'pt-h', text: tr('Yeni hatırlatıcı') }),
       tpl,
-      h('label', { class: 'pt-field' }, [h('span', { text: 'Metin' }), text]),
-      h('label', { class: 'pt-field' }, [h('span', { text: 'Tür' }), kind]),
+      h('label', { class: 'pt-field' }, [h('span', { text: tr('Metin') }), text]),
+      h('label', { class: 'pt-field' }, [h('span', { text: tr('Tür') }), kind]),
       whenRow,
       everyRow,
       dailyRow,
-      h('p', { class: 'pt-field', text: 'İletim' }),
+      h('p', { class: 'pt-field', text: tr('İletim') }),
       deliverBox,
       err,
       h('div', { class: 'pt-row' }, [addBtn]),
@@ -689,8 +689,8 @@
     view.markBox.checked = !!slotData(view.slot).brainMark;
     view.markBox.disabled = !bi.usable;
     view.markHint.textContent = bi.usable
-      ? 'Gönderdiğin mesaj ikinci beyne (Journal) de yazılır.'
-      : 'Kullanılamıyor: ' + (bi.reason || 'ikinci beyin hazır değil.');
+      ? tr('Gönderdiğin mesaj ikinci beyne (Journal) de yazılır.')
+      : tr('Kullanılamıyor: ') + (bi.reason || tr('ikinci beyin hazır değil.'));
   }
 
   function showMarkWarn(view, text) {
@@ -714,7 +714,7 @@
     const r = await brainSaveSafe(view.slot, 'not', view.input.value.trim());
     view.markBusy = false;
     if (!r.ok) {
-      showMarkWarn(view, 'İkinci beyne yazılamadı, mesaj gönderilmedi: ' + r.reason);
+      showMarkWarn(view, tr('İkinci beyne yazılamadı, mesaj gönderilmedi: ') + r.reason);
       return;
     }
     showMarkWarn(view, '');
@@ -730,7 +730,7 @@
   function helpLines() {
     const cmds = (P() && P().COMMANDS) || [];
     return cmds.map((c) => c.usage + ' — ' + c.desc)
-      .concat(['Komut sonuna " +" eklersen metin ajana da gider (/yardim hariç).']);
+      .concat([tr('Komut sonuna " +" eklersen metin ajana da gider (/yardim hariç).')]);
   }
 
   // Yerel komutu çalıştırır. Metin ajana gidecekse (+) sonucu sonra gönderir.
@@ -743,63 +743,63 @@
     try {
       if (name === 'not' || name === 'kural') {
         if (!args) {
-          lines.push('Kullanım: /' + name + ' <metin>');
+          lines.push(tr('Kullanım: /') + name + tr(' <metin>'));
         } else {
           const r = await brainSaveSafe(view.slot, name, args);
-          lines.push(r.ok ? (name === 'not' ? 'İkinci beyne not yazıldı.' : 'Kural ikinci beyne yazıldı.') : 'Yazılamadı: ' + r.reason);
+          lines.push(r.ok ? (name === 'not' ? tr('İkinci beyne not yazıldı.') : tr('Kural ikinci beyne yazıldı.')) : tr('Yazılamadı: ') + r.reason);
           forward = args;
         }
       } else if (name === 'hatirla') {
         const sp = splitWhen(args, (s) => P().parseWhen(s, now));
         const arr = slotData(view.slot).reminders;
         if (!sp) {
-          lines.push('Zaman anlaşılamadı. Örnek: /hatirla 30dk su iç');
+          lines.push(tr('Zaman anlaşılamadı. Örnek: /hatirla 30dk su iç'));
         } else if (!sp.rest.trim()) {
-          lines.push('Hatırlatıcı metni eksik.');
+          lines.push(tr('Hatırlatıcı metni eksik.'));
         } else if (arr.length >= limits().reminders) {
-          lines.push('En fazla ' + limits().reminders + ' hatırlatıcı kurabilirsin.');
+          lines.push(tr('En fazla ') + limits().reminders + tr(' hatırlatıcı kurabilirsin.'));
         } else {
           const rest = sp.rest.trim();
           const rem = makeReminder(normalizeWhen(sp.parsed, now), rest, 'show', now, newId());
           arr.push(rem);
           persist(view, 'reminders');
           renderRemList(view);
-          lines.push('Hatırlatıcı kuruldu: ' + rem.text + ' (' + repeatLabel(rem) + ')');
+          lines.push(tr('Hatırlatıcı kuruldu: ') + rem.text + ' (' + repeatLabel(rem) + ')');
           forward = rest;
         }
       } else if (name === 'ara') {
         if (!args) {
-          lines.push('Kullanım: /ara <kelime>');
+          lines.push(tr('Kullanım: /ara <kelime>'));
         } else {
           const res = await panelApi().search(view.slot, args);
           const found = formatSearchLines(res, 5);
-          lines.push(...(found.length ? found : ['Sonuç yok.']));
+          lines.push(...(found.length ? found : [tr('Sonuç yok.')]));
           forward = args;
         }
       } else if (name === 'unut') {
         const arr = slotData(view.slot).reminders;
         const n = parseInt(args, 10);
         if (!arr.length) {
-          lines.push('Silinecek hatırlatıcı yok.');
+          lines.push(tr('Silinecek hatırlatıcı yok.'));
         } else if (!(n >= 1 && n <= arr.length)) {
-          lines.push('Geçersiz numara. 1 ile ' + arr.length + ' arasında yaz.');
+          lines.push(tr('Geçersiz numara. 1 ile ') + arr.length + tr(' arasında yaz.'));
         } else {
           const gone = arr.splice(n - 1, 1)[0];
           persist(view, 'reminders');
           renderRemList(view);
-          lines.push('Silindi: ' + gone.text);
+          lines.push(tr('Silindi: ') + gone.text);
         }
       } else if (name === 'yardim') {
         lines.push(...helpLines());
       } else {
-        lines.push('Bilinmeyen komut. /yardim yaz.');
+        lines.push(tr('Bilinmeyen komut. /yardim yaz.'));
       }
     } catch (err) {
-      lines.push('Komut çalıştırılamadı: ' + (err && err.message ? err.message : err));
+      lines.push(tr('Komut çalıştırılamadı: ') + (err && err.message ? err.message : err));
     }
     if (forward && cmd.forward) {
       if (!P().secretCheck(forward).ok) {
-        lines.push('Sır gibi göründüğü için ajana gönderilmedi.');
+        lines.push(tr('Sır gibi göründüğü için ajana gönderilmedi.'));
         showCmdOut(view, lines);
         return;
       }
@@ -821,14 +821,14 @@
     const prevFocus = g.document.activeElement;
     const close = (ans) => { back.remove(); g.document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); done(ans); };
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(''); } };
-    const first = h('button', { type: 'button', class: 'btn sm primary', text: 'Ekle ve gönder', on: { click: () => close('add') } });
-    back.appendChild(h('div', { class: 'rp-askbox', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': 'Kural mesaja eklensin mi?' }, [
-      h('p', { class: 'pt-h', text: 'Bu kural mesaja eklensin mi?' }),
+    const first = h('button', { type: 'button', class: 'btn sm primary', text: tr('Ekle ve gönder'), on: { click: () => close('add') } });
+    back.appendChild(h('div', { class: 'rp-askbox', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': tr('Kural mesaja eklensin mi?') }, [
+      h('p', { class: 'pt-h', text: tr('Bu kural mesaja eklensin mi?') }),
       h('pre', { class: 'rp-prev', text: String(slotData(view.slot).rules.text || '').slice(0, 600) }),
       h('div', { class: 'rp-row' }, [
         first,
-        h('button', { type: 'button', class: 'btn sm', text: 'Eklemeden gönder', on: { click: () => close('skip') } }),
-        h('button', { type: 'button', class: 'btn sm ghost', text: 'İptal', on: { click: () => close('') } }),
+        h('button', { type: 'button', class: 'btn sm', text: tr('Eklemeden gönder'), on: { click: () => close('skip') } }),
+        h('button', { type: 'button', class: 'btn sm ghost', text: tr('İptal'), on: { click: () => close('') } }),
       ]),
     ]));
     back.addEventListener('pointerdown', (e) => { if (e.target === back) close(''); });
@@ -936,16 +936,16 @@
     const bi = brainInfo(view.slot);
     const prov = view.host.dataset.provider || bi.provider || 'claude';
     const items = [
-      { label: 'İkinci beyin ayarları (' + (PROVIDER_LABEL[prov] || prov) + ')', run: () => openBrainDialog(view, null) },
+      { label: tr('İkinci beyin ayarları (') + (PROVIDER_LABEL[prov] || prov) + ')', run: () => openBrainDialog(view, null) },
       bi.ready
-        ? { label: 'İkinci beyinden ayır', run: () => openBrainDialog(view, 'disconnect') }
-        : { label: 'İkinci beyne bağla', run: () => openBrainDialog(view, 'connect') },
+        ? { label: tr('İkinci beyinden ayır'), run: () => openBrainDialog(view, 'disconnect') }
+        : { label: tr('İkinci beyne bağla'), run: () => openBrainDialog(view, 'connect') },
       ...((g.DCSessionTabs && g.DCSessionTabs.saverItems) ? g.DCSessionTabs.saverItems(view.slot, '') : []),
-      { label: 'Kurallar sekmesi', run: () => selectTab(view, 'kurallar', false) },
-      { label: 'Notlar sekmesi', run: () => selectTab(view, 'notlar', false) },
-      { label: 'Hatırlatıcılar sekmesi', run: () => selectTab(view, 'hatirlaticilar', false) },
+      { label: tr('Kurallar sekmesi'), run: () => selectTab(view, 'kurallar', false) },
+      { label: tr('Notlar sekmesi'), run: () => selectTab(view, 'notlar', false) },
+      { label: tr('Hatırlatıcılar sekmesi'), run: () => selectTab(view, 'hatirlaticilar', false) },
     ];
-    const menu = h('div', { class: 'pt-menu', role: 'menu', 'aria-label': 'Panel menüsü' });
+    const menu = h('div', { class: 'pt-menu', role: 'menu', 'aria-label': tr('Panel menüsü') });
     const btns = items.map((it) => {
       const b = h('button', {
         type: 'button',
@@ -1023,20 +1023,20 @@
     const titleId = 'pt-dlg-title-' + slot;
     const statusText = () => {
       const bi = brainInfo(slot);
-      let t = 'Durum: ' + (bi.ready ? 'bağlı' : 'bağlı değil') + ' · Dosya: ' + file;
-      if (typeof bi.present === 'boolean') t += bi.present ? ' (mevcut)' : ' (henüz yok)';
+      let t = tr('Durum: ') + (bi.ready ? tr('bağlı') : tr('bağlı değil')) + tr(' · Dosya: ') + file;
+      if (typeof bi.present === 'boolean') t += bi.present ? tr(' (mevcut)') : tr(' (henüz yok)');
       return t;
     };
     const st = h('p', { class: 'pt-dlg-status', text: statusText() });
-    const cwdLine = h('p', { class: 'pt-dlg-note', text: 'Çalışma klasörü: ' + (bi0.cwd || '(varsayılan)') });
+    const cwdLine = h('p', { class: 'pt-dlg-note', text: tr('Çalışma klasörü: ') + (bi0.cwd || tr('(varsayılan)')) });
     const note = h('p', {
       class: 'pt-dlg-note',
-      text: 'Bağlayınca ' + file + ' dosyasına işaretli bir blok eklenir. Ayırınca yalnızca bu işaretli blok silinir; dosyanın geri kalanına dokunulmaz.',
+      text: tr('Bağlayınca ') + file + tr(' dosyasına işaretli bir blok eklenir. Ayırınca yalnızca bu işaretli blok silinir; dosyanın geri kalanına dokunulmaz.'),
     });
     const res = h('p', { class: 'pt-dlg-res', role: 'status' });
     const setResult = (text, bad) => { res.textContent = text; res.classList.toggle('bad', !!bad); };
 
-    const modeBox = h('div', { class: 'pt-modes', role: 'radiogroup', 'aria-label': 'Özet modu' });
+    const modeBox = h('div', { class: 'pt-modes', role: 'radiogroup', 'aria-label': tr('Özet modu') });
     const curMode = (slotData(slot).brain || {}).mode;
     for (const m of BRAIN_MODES) {
       modeBox.appendChild(h('label', { class: 'pt-radio', title: m.hint }, [
@@ -1050,9 +1050,9 @@
               try {
                 await api.setBrainMode(slot, m.key);
                 slotData(slot).brain = Object.assign({}, slotData(slot).brain, { mode: m.key });
-                setResult('Özet modu: ' + m.label + '. ' + m.hint);
+                setResult(tr('Özet modu: ') + m.label + '. ' + m.hint);
               } catch (err) {
-                setResult('Mod kaydedilemedi.', true);
+                setResult(tr('Mod kaydedilemedi.'), true);
               }
             },
           },
@@ -1064,9 +1064,9 @@
     const planArea = h('div', { class: 'pt-plan', hidden: true });
     const planList = h('ul', { class: 'pt-plan-files' });
     const planPre = h('pre', { class: 'pt-plan-pre' });
-    const confirmBtn = h('button', { type: 'button', class: 'btn primary sm', text: 'Onayla ve uygula' });
-    const cancelBtn = h('button', { type: 'button', class: 'btn ghost sm', text: 'Vazgeç' });
-    planArea.appendChild(h('p', { class: 'pt-h', text: 'Değişecek dosyalar ve önizleme' }));
+    const confirmBtn = h('button', { type: 'button', class: 'btn primary sm', text: tr('Onayla ve uygula') });
+    const cancelBtn = h('button', { type: 'button', class: 'btn ghost sm', text: tr('Vazgeç') });
+    planArea.appendChild(h('p', { class: 'pt-h', text: tr('Değişecek dosyalar ve önizleme') }));
     planArea.appendChild(planList);
     planArea.appendChild(planPre);
     planArea.appendChild(h('div', { class: 'pt-dlg-actions' }, [confirmBtn, cancelBtn]));
@@ -1074,11 +1074,11 @@
     const hidePlan = () => { pending = ''; planArea.hidden = true; };
 
     const planFor = async (action) => {
-      setResult('Plan hazırlanıyor…');
+      setResult(tr('Plan hazırlanıyor…'));
       try {
         const plan = await api.brainSlotPlan(slot, action);
         if (!plan || plan.ok === false) {
-          setResult('Plan çıkarılamadı: ' + ((plan && plan.reason) || 'bilinmeyen hata'), true);
+          setResult(tr('Plan çıkarılamadı: ') + ((plan && plan.reason) || tr('bilinmeyen hata')), true);
           return;
         }
         pending = action;
@@ -1088,13 +1088,13 @@
           const a = f && typeof f === 'object' && f.action ? ' (' + f.action + ')' : '';
           planList.appendChild(h('li', { text: p + a }));
         }
-        planPre.textContent = String(plan.preview || '(önizleme yok)');
-        confirmBtn.textContent = action === 'connect' ? 'Onayla ve bağla' : 'Onayla ve ayır';
+        planPre.textContent = String(plan.preview || tr('(önizleme yok)'));
+        confirmBtn.textContent = action === 'connect' ? tr('Onayla ve bağla') : tr('Onayla ve ayır');
         planArea.hidden = false;
-        setResult('Önizlemeyi kontrol et; onaylarsan uygulanır.');
+        setResult(tr('Önizlemeyi kontrol et; onaylarsan uygulanır.'));
         confirmBtn.focus();
       } catch (err) {
-        setResult('Plan hatası: ' + (err && err.message ? err.message : err), true);
+        setResult(tr('Plan hatası: ') + (err && err.message ? err.message : err), true);
       }
     };
 
@@ -1104,28 +1104,28 @@
       confirmBtn.disabled = true;
       try {
         const r = await api.brainSlotApply(slot, action);
-        if (r && r.ok === false) setResult('Uygulanamadı: ' + (r.reason || 'bilinmeyen hata'), true);
-        else setResult((r && (r.message || r.note)) || 'Tamamlandı.');
+        if (r && r.ok === false) setResult(tr('Uygulanamadı: ') + (r.reason || tr('bilinmeyen hata')), true);
+        else setResult((r && (r.message || r.note)) || tr('Tamamlandı.'));
         hidePlan();
         await refreshShared();
         st.textContent = statusText();
       } catch (err) {
-        setResult('Uygulanamadı: ' + (err && err.message ? err.message : err), true);
+        setResult(tr('Uygulanamadı: ') + (err && err.message ? err.message : err), true);
       } finally {
         confirmBtn.disabled = false;
       }
     });
     cancelBtn.addEventListener('click', () => { hidePlan(); setResult(''); });
 
-    const bindBtn = h('button', { type: 'button', class: 'btn primary sm', text: 'Bağla', disabled: bi0.ready, on: { click: () => planFor('connect') } });
-    const unbindBtn = h('button', { type: 'button', class: 'btn ghost sm', text: 'Ayır', disabled: !bi0.ready, on: { click: () => planFor('disconnect') } });
+    const bindBtn = h('button', { type: 'button', class: 'btn primary sm', text: tr('Bağla'), disabled: bi0.ready, on: { click: () => planFor('connect') } });
+    const unbindBtn = h('button', { type: 'button', class: 'btn ghost sm', text: tr('Ayır'), disabled: !bi0.ready, on: { click: () => planFor('disconnect') } });
     const allBtn = h('button', {
       type: 'button',
       class: 'pt-link',
-      text: 'Tüm ikinci beyin ayarları…',
+      text: tr('Tüm ikinci beyin ayarları…'),
       on: { click: () => { closeBrainDialog(); openGlobalSettings(); } },
     });
-    const closeBtn = h('button', { type: 'button', class: 'btn sm', text: 'Kapat', on: { click: () => closeBrainDialog() } });
+    const closeBtn = h('button', { type: 'button', class: 'btn sm', text: tr('Kapat'), on: { click: () => closeBrainDialog() } });
 
     const el = h('div', {
       class: 'pt-dialog-back',
@@ -1138,11 +1138,11 @@
       },
     }, []);
     const dialogEl = h('div', { class: 'pt-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId }, [
-      h('h2', { class: 'pt-dlg-title', id: titleId, text: 'İkinci beyin ayarları (' + (PROVIDER_LABEL[prov] || prov) + ')' }),
+      h('h2', { class: 'pt-dlg-title', id: titleId, text: tr('İkinci beyin ayarları (') + (PROVIDER_LABEL[prov] || prov) + ')' }),
       st,
       cwdLine,
       note,
-      h('p', { class: 'pt-h', text: 'Özet modu' }),
+      h('p', { class: 'pt-h', text: tr('Özet modu') }),
       modeBox,
       h('div', { class: 'pt-dlg-actions' }, [bindBtn, unbindBtn]),
       planArea,
@@ -1174,7 +1174,7 @@
       internal: false, markBusy: false, ui: {},
     };
 
-    const bar = h('div', { class: 'pt-bar', role: 'tablist', 'aria-label': (slot === 'left' ? 'Sol' : 'Sağ') + ' panel sekmeleri' });
+    const bar = h('div', { class: 'pt-bar', role: 'tablist', 'aria-label': (slot === 'left' ? tr('Sol') : tr('Sağ')) + tr(' panel sekmeleri') });
     for (const t of TABS) {
       const badge = h('span', { class: 'pt-badge', hidden: true, text: '0' });
       if (t.key === 'hatirlaticilar') view.badge = badge;
@@ -1208,7 +1208,7 @@
     view.markHint = h('span', { class: 'pt-mark-hint' });
     view.markWarn = h('div', { class: 'pt-mark-warn', role: 'alert', hidden: true });
     const markWrap = h('div', { class: 'pt-mark' }, [
-      h('label', { class: 'pt-mark-label' }, [view.markBox, h('span', {}, [h('span', { class: 'ico-e', text: '🧠' }), ' Harici beyne kaydet'])]),
+      h('label', { class: 'pt-mark-label' }, [view.markBox, h('span', {}, [h('span', { class: 'ico-e', text: '🧠' }), tr(' Harici beyne kaydet')])]),
       view.markHint,
       view.markWarn,
     ]);

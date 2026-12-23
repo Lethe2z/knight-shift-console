@@ -232,7 +232,7 @@
   function comboLabel(windows) {
     const w = clampInt(windows, 0, 1e6, 0);
     const days = Math.round((w * R.WINDOW_MS) / (24 * 3600 * 1000) * 10) / 10;
-    return { windows: w, days, text: w + ' pencere (~' + days + ' gün)' };
+    return { windows: w, days, text: w + tr(' pencere (~') + days + tr(' gün)') };
   }
   // Ortalama günlük tokene göre önerilen tür sınıfı
   function suggestHabit(avgDailyTokens) {

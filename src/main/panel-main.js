@@ -2,6 +2,7 @@
 /* Panel sekmeleri (kurallar, notlar, hatırlatıcılar) ve panel bazlı İkinci Beyin: ana süreç yöneticisi.
    Veri userData\panel-data.json (sürümlü). Saf mantık panel-utils.js'te; burada zamanlayıcı, kalıcılık, dosya yazımı var.
    Dosya yazımı yalnızca .dc-beyin/ altına ve kural dosyalarının işaretli bloklarına yapılır. */
+const { tr } = require('../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const JS = require('./json-store');
@@ -20,7 +21,7 @@ function createPanelMain(deps) {
   const ctxCache = { left: { cwd: '', provider: 'claude' }, right: { cwd: '', provider: 'gemini' } };
 
   const save = () => {
-    try { JS.writeJsonAtomic(file, data); } catch (e) { console.error('[panel] yazılamadı:', e && e.message); }
+    try { JS.writeJsonAtomic(file, data); } catch (e) { console.error(tr('[panel] yazılamadı:'), e && e.message); }
   };
   const okSlot = (s) => SLOTS.includes(s);
   const okProv = (p) => Object.prototype.hasOwnProperty.call(BU.PROVIDER_FILES, p);
@@ -41,7 +42,7 @@ function createPanelMain(deps) {
     }
     const g = deps.beyinCfg();
     if (g.enabled && g.dir) return { dir: g.dir, mode: g.mode, via: 'global' };
-    return { error: 'İkinci beyin kapalı. Ayarlar > İkinci Beyin ile aç ya da bu panele bağla.' };
+    return { error: tr('İkinci beyin kapalı. Ayarlar > İkinci Beyin ile aç ya da bu panele bağla.') };
   }
   function brainInfo(slot) {
     const b = brainDirFor(slot);
@@ -53,7 +54,7 @@ function createPanelMain(deps) {
     }
     return {
       cwd: ctxCache[slot].cwd, provider: prov, file: f, ready: !!b.dir && installed,
-      reason: b.error || (installed ? '' : 'Beyin klasörü (.dc-beyin) henüz kurulmamış. Ayarlar > İkinci Beyin > Kur.'),
+      reason: b.error || (installed ? '' : tr('Beyin klasörü (.dc-beyin) henüz kurulmamış. Ayarlar > İkinci Beyin > Kur.')),
       via: b.via || '', connected: data.slots[slot].brain.connected, mode: data.slots[slot].brain.mode,
     };
   }
@@ -87,7 +88,7 @@ function createPanelMain(deps) {
       const pend = sl.pendingNext.concat(rem.text.slice(0, 300)).slice(-5);
       data = PU.sanitize({ v: data.v, slots: Object.assign({}, data.slots, { [slot]: Object.assign({}, sl, { pendingNext: pend }) }) });
     }
-    try { notify('Hatırlatıcı', rem.text); } catch (e) { /* bildirim yoksa panelde kart yine görünür */ }
+    try { notify(tr('Hatırlatıcı'), rem.text); } catch (e) { /* bildirim yoksa panelde kart yine görünür */ }
     send('panel:reminder', { slot, reminder: { id: rem.id, text: rem.text, deliver: rem.deliver }, missed: !!missed });
   }
   function runDue(now, startup) {
@@ -120,7 +121,7 @@ function createPanelMain(deps) {
 
   // ---- Beyne yazma / arama ----
   function brainSave(slot, kind, text, ctx) {
-    if (!okSlot(slot)) return { ok: false, error: 'Geçersiz panel' };
+    if (!okSlot(slot)) return { ok: false, error: tr('Geçersiz panel') };
     setCtx(slot, ctx);
     const k = kind === 'kural' ? 'kural' : 'not';
     const b = brainDirFor(slot);
@@ -129,19 +130,19 @@ function createPanelMain(deps) {
     if (!info.ready) return { ok: false, error: info.reason };
     const tgt = PU.brainTarget(k);
     const abs = path.join(b.dir, BU.BEYIN_DIR, tgt.file);
-    if (!deps.isInside(b.dir, BU.BEYIN_DIR + '/' + tgt.file)) return { ok: false, error: 'Geçersiz yol' };
+    if (!deps.isInside(b.dir, BU.BEYIN_DIR + '/' + tgt.file)) return { ok: false, error: tr('Geçersiz yol') };
     const cur = deps.readIfExists(abs, NOTE_MAX);
-    if (cur.conflict) return { ok: false, error: 'Not dosyası okunamadı ya da çok büyük.' };
+    if (cur.conflict) return { ok: false, error: tr('Not dosyası okunamadı ya da çok büyük.') };
     const d = new Date();
     const ds = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const r = PU.brainAppend(cur.text === null || cur.text === undefined ? '' : cur.text, k, String(text || ''), ds);
-    if (r.action === 'secret') return { ok: false, secret: true, error: r.note || 'Gizli veri gibi görünüyor; yazılmadı.' };
-    if (r.action === 'full') return { ok: false, error: r.note || 'Dosya dolu; önce özetle.' };
+    if (r.action === 'secret') return { ok: false, secret: true, error: r.note || tr('Gizli veri gibi görünüyor; yazılmadı.') };
+    if (r.action === 'full') return { ok: false, error: r.note || tr('Dosya dolu; önce özetle.') };
     try {
       fs.mkdirSync(path.dirname(abs), { recursive: true });
       fs.writeFileSync(abs, r.text, 'utf8');
     } catch (e) {
-      return { ok: false, error: 'Yazılamadı' };
+      return { ok: false, error: tr('Yazılamadı') };
     }
     return { ok: true, file: tgt.file };
   }
@@ -159,7 +160,7 @@ function createPanelMain(deps) {
 
   // ---- Panel bazlı bağla / ayır ----
   function slotPlan(slot, action, ctx) {
-    if (!okSlot(slot)) return { ok: false, error: 'Geçersiz panel' };
+    if (!okSlot(slot)) return { ok: false, error: tr('Geçersiz panel') };
     setCtx(slot, ctx);
     const r = deps.resolveBeyinDir(ctxCache[slot].cwd);
     if (r.error) return { ok: false, error: r.error };
@@ -167,10 +168,10 @@ function createPanelMain(deps) {
     const f = BU.PROVIDER_FILES[prov];
     if (action === 'detach') {
       const cur = deps.readIfExists(path.join(r.dir, f), NOTE_MAX);
-      if (cur.conflict) return { ok: false, error: f + ' okunamadı.' };
-      if (cur.text === null || cur.text === undefined) return { ok: true, dir: r.dir, items: [{ path: f, action: 'none', preview: 'Dosya yok; yapılacak bir şey yok.' }] };
+      if (cur.conflict) return { ok: false, error: f + tr(' okunamadı.') };
+      if (cur.text === null || cur.text === undefined) return { ok: true, dir: r.dir, items: [{ path: f, action: 'none', preview: tr('Dosya yok; yapılacak bir şey yok.') }] };
       const rm = PU.removeBeyinBlock(cur.text);
-      const note = rm.action === 'remove' ? 'Yalnız Knight Shift beyin bloğu silinir; geri kalan metin aynı kalır.' : rm.action === 'conflict' ? 'İşaretler eksik ya da çakışıyor; dokunulmaz.' : 'Bizim bloğumuz bulunmuyor.';
+      const note = rm.action === 'remove' ? tr('Yalnız Knight Shift beyin bloğu silinir; geri kalan metin aynı kalır.') : rm.action === 'conflict' ? tr('İşaretler eksik ya da çakışıyor; dokunulmaz.') : tr('Bizim bloğumuz bulunmuyor.');
       return { ok: true, dir: r.dir, items: [{ path: f, action: rm.action, preview: note }] };
     }
     const items = deps.computeBeyinPlan(r.dir)
@@ -189,7 +190,7 @@ function createPanelMain(deps) {
         if (cur.text !== null && cur.text !== undefined && !cur.conflict) {
           const rm = PU.removeBeyinBlock(cur.text);
           if (rm.action === 'remove') fs.writeFileSync(abs, rm.text, 'utf8');
-          else if (rm.action === 'conflict') return { ok: false, error: 'İşaretler çakışıyor; dosyaya dokunulmadı.' };
+          else if (rm.action === 'conflict') return { ok: false, error: tr('İşaretler çakışıyor; dosyaya dokunulmadı.') };
         }
         data = PU.sanitize(JSON.parse(JSON.stringify(Object.assign({}, data, { slots: Object.assign({}, data.slots, { [slot]: Object.assign({}, data.slots[slot], { brain: Object.assign({}, data.slots[slot].brain, { connected: false }) }) }) }))));
       } else {
@@ -212,7 +213,7 @@ function createPanelMain(deps) {
       save();
       return { ok: true, connected: false };
     } catch (e) {
-      return { ok: false, error: 'Yazılamadı: ' + String(e && e.code ? e.code : 'hata') };
+      return { ok: false, error: tr('Yazılamadı: ') + String(e && e.code ? e.code : 'hata') };
     }
   }
   function setBrainMode(slot, mode) {
@@ -253,7 +254,7 @@ function createPanelMain(deps) {
       }
       return r.text;
     } catch (e) {
-      console.error('[panel] compose hatası:', e && e.message);
+      console.error(tr('[panel] compose hatası:'), e && e.message);
       return message;
     }
   }
@@ -281,7 +282,7 @@ function createPanelMain(deps) {
   const presetsGet = () => RP.sanitize(JS.readJson(presetFile, null));
   function presetsSave(raw) {
     const clean = RP.sanitize(raw);
-    try { JS.writeJsonAtomic(presetFile, clean); return { ok: true, state: clean }; } catch (e) { console.error('[kural-sablonlari] yazılamadı:', e && e.message); return { ok: false }; }
+    try { JS.writeJsonAtomic(presetFile, clean); return { ok: true, state: clean }; } catch (e) { console.error(tr('[kural-sablonlari] yazılamadı:'), e && e.message); return { ok: false }; }
   }
 
   return {

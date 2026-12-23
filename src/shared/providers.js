@@ -4,15 +4,15 @@
 // Modeller ve eforlar [değer, etiket] çiftleridir; değer '' = Varsayılan.
 (function (g) {
   const SLOTS = ['left', 'right'];
-  const SLOT_LABEL = { left: 'sol', right: 'sağ' };
+  const SLOT_LABEL = { left: tr('sol'), right: tr('sağ') };
   // Yuva boşken sağlayıcı ilk kez seçilmemişse kullanılan başlangıç değerleri (eski iki panel düzeninin karşılığı).
   const DEFAULT_PROVIDER = { left: 'claude', right: 'gemini' };
   // Eski panel kimliklerinden (claude/gemini) yuvaya ve sağlayıcıya geçiş.
   const LEGACY_PANEL = { claude: 'left', gemini: 'right' };
 
-  const EFFORT_ALL = [['low', 'Düşük'], ['medium', 'Orta'], ['high', 'Yüksek'], ['xhigh', 'Çok yüksek'], ['max', 'Maks']];
-  const CLAUDE_MODELS = [['', 'Varsayılan'], ['sonnet', 'Sonnet'], ['opus', 'Opus'], ['haiku', 'Haiku']];
-  const GEMINI_MODELS = [['', 'Varsayılan'], ['neon', 'Neon'], ['carbon', 'Carbon'], ['helium', 'Helium'], ['hydrogen', 'Hydrogen'], ['__custom__', 'Özel…']];
+  const EFFORT_ALL = [['low', tr('Düşük')], ['medium', tr('Orta')], ['high', tr('Yüksek')], ['xhigh', tr('Çok yüksek')], ['max', tr('Maks')]];
+  const CLAUDE_MODELS = [['', tr('Varsayılan')], ['sonnet', 'Sonnet'], ['opus', 'Opus'], ['haiku', 'Haiku']];
+  const GEMINI_MODELS = [['', tr('Varsayılan')], ['neon', 'Neon'], ['carbon', 'Carbon'], ['helium', 'Helium'], ['hydrogen', 'Hydrogen'], ['__custom__', tr('Özel…')]];
   const GPT_IDS = [
     'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6-astra',
     'gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol',
@@ -20,7 +20,7 @@
     'gpt-6-luna', 'gpt-5.6-luna',
     'gpt-5.5',
   ];
-  const GPT_MODELS = [['', 'Varsayılan'], ...GPT_IDS.map((m) => [m, m])];
+  const GPT_MODELS = [['', tr('Varsayılan')], ...GPT_IDS.map((m) => [m, m])];
 
   // Efor kümeleri (değer listesi). Gemini (agy) 'max' kabul etmez.
   const GEMINI_EFFORT_IDS = ['low', 'medium', 'high', 'xhigh'];
@@ -93,7 +93,7 @@
   function normalizeChoice(provider, model, effort) {
     if (provider === 'gpt') {
       const m = model === undefined || model === null ? '' : model;
-      if (!isValidModel('gpt', m)) return { error: 'Geçersiz GPT modeli: ' + String(m) };
+      if (!isValidModel('gpt', m)) return { error: tr('Geçersiz GPT modeli: ') + String(m) };
       return { model: m, effort: effortsFor('gpt', m).includes(effort) ? effort : '' };
     }
     return { model, effort };

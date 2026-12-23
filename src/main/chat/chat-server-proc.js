@@ -4,6 +4,7 @@
 // Surec -> {type:'ready', port, password} | {type:'error', text} | {type:'stats', clients}
 // Yalniz 'ws', 'crypto' ve kendi modullerini kullanir (fs, child_process yok).
 
+const { tr } = require('../../shared/i18n');
 const { createChatServer } = require('./chat-server');
 const { generatePassword } = require('./chat-protocol');
 
@@ -42,7 +43,7 @@ async function handleStart(msg) {
     send({ type: 'ready', port, password: PASSWORD });
   } catch {
     server = null;
-    send({ type: 'error', text: 'Sohbet sunucusu baslatilamadi' });
+    send({ type: 'error', text: tr('Sohbet sunucusu baslatilamadi') });
   } finally {
     starting = false;
   }

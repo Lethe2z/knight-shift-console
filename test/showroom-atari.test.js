@@ -126,8 +126,8 @@ test('i) vitrin-ui: atariHit keşfedilebilir (etiket+title+imleç); yalnız düz
   assert.ok(m, 'atariHit bulunur');
   const body = m[1];
   assert.match(body, /DCVitrinAtari/);
-  assert.match(body, /aria-label': 'Atari oyunu: oynamak için tıkla'/);
-  assert.match(body, /title: 'Atari: oynamak için tıkla'/);
+  assert.match(body, /aria-label': tr\('Atari oyunu: oynamak için tıkla'\)/);
+  assert.match(body, /title: tr\('Atari: oynamak için tıkla'\)/);
   assert.match(body, /cursor = edit \? 'default' : 'pointer'/);
   assert.match(body, /if \(edit\) return;/, 'düzenleme modunda oyun açılmaz');
   assert.match(body, /window\.dc && window\.dc\.atari/);

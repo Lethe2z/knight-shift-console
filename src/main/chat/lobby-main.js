@@ -3,6 +3,7 @@
 // ve lobi-client'i baglar. Arayuz (preload -> window.dc.lobi) bu API'yi kullanir.
 // Ag, dosya ve kimlik disaridan enjekte edilebilir (test icin).
 
+const { tr } = require('../../shared/i18n');
 const fs = require('fs');
 const path = require('path');
 const { readJson, writeJsonAtomic } = require('../json-store');
@@ -12,6 +13,8 @@ const { isPublicKey, validateName } = require('./chat-protocol');
 
 const CONFIG_FILE = 'lobi-config.json';
 const IDENTITY_FILE = 'chat-identity.json';
+// Herkesin ortak genel odası (lobby-server/). Boşken Lobi ancak elle adres yazılınca çalışır.
+const DEFAULT_URL = '';
 
 // Ayar dosyasini sinar. Varsayilan KAPALI (visible false, shareRoom false).
 function sanitizeConfig(raw) {
@@ -61,16 +64,16 @@ function defaultIdentityLoader(dir, store) {
       store.write(file, { publicKey: gen.publicKey, privateJwk: gen.privateJwk });
     }
     const id = parseIdentity(store.read(file, null));
-    if (!id) return { ok: false, error: 'Kimlik dosyası bozuk; Lobi kullanılamıyor' };
+    if (!id) return { ok: false, error: tr('Kimlik dosyası bozuk; Lobi kullanılamıyor') };
     return id;
   } catch {
-    return { ok: false, error: 'Kimlik dosyası okunamadı' };
+    return { ok: false, error: tr('Kimlik dosyası okunamadı') };
   }
 }
 
 function createLobiMain(opts) {
   const o = opts || {};
-  if (!o.dir || typeof o.dir !== 'string') throw new TypeError('Lobi veri klasörü gerekli');
+  if (!o.dir || typeof o.dir !== 'string') throw new TypeError(tr('Lobi veri klasörü gerekli'));
   const emit = typeof o.emit === 'function' ? o.emit : () => {};
   const store = o.store || { read: readJson, write: writeJsonAtomic };
   const roomAddress = typeof o.roomAddress === 'function' ? o.roomAddress : async () => null;
@@ -83,6 +86,7 @@ function createLobiMain(opts) {
       return false;
     }
   }
+  const defaultUrl = typeof o.defaultUrl === 'string' ? o.defaultUrl : DEFAULT_URL;
   const configPath = path.join(o.dir, CONFIG_FILE);
 
   let cfg = sanitizeConfig(store.read(configPath, null));
@@ -105,7 +109,7 @@ function createLobiMain(opts) {
       roomProvider: async () => (cfg.shareRoom ? validRoom(await roomAddress()) : null),
     });
   }
-  const idError = identity && !identity.ok ? identity.error : 'Kimlik yok';
+  const idError = identity && !identity.ok ? identity.error : tr('Kimlik yok');
 
   function fail(error) {
     return { ok: false, error };
@@ -118,7 +122,7 @@ function createLobiMain(opts) {
   // Ayarin gerektirdigi baglanti durumunu uygular.
   function applyConfig() {
     if (!client) return;
-    client.configure({ url: cfg.url, name: cfg.name });
+    client.configure({ url: cfg.url || defaultUrl, name: cfg.name });
     if (cfg.visible && allowConnect()) client.connect();
     else client.disconnect();
   }
@@ -135,7 +139,7 @@ function createLobiMain(opts) {
   function get() {
     const s = client ? client.state() : { state: 'off', error: idError, users: [], history: [], bans: [], you: null };
     return {
-      config: { ...cfg },
+      config: { ...cfg, url: cfg.url || defaultUrl },
       state: s.state,
       error: s.error,
       users: s.users,
@@ -151,7 +155,7 @@ function createLobiMain(opts) {
 
   // Ayar kismi guncellenir: url, name, visible, shareRoom. Gecersiz alan tum degisikligi reddeder.
   function setConfig(partial) {
-    if (!partial || typeof partial !== 'object') return fail('Geçersiz ayar');
+    if (!partial || typeof partial !== 'object') return fail(tr('Geçersiz ayar'));
     const next = { ...cfg };
     if ('url' in partial) {
       if (partial.url === '' || partial.url === null) {
@@ -159,7 +163,7 @@ function createLobiMain(opts) {
       } else {
         const r = normalizeLobiUrl(partial.url);
         if (!r.ok) return fail(r.error);
-        next.url = r.base;
+        next.url = r.base === defaultUrl ? '' : r.base; // varsayılan adres değişirse kullanıcı da onu izler
       }
     }
     if ('name' in partial) {
@@ -172,11 +176,11 @@ function createLobiMain(opts) {
       }
     }
     if ('visible' in partial) {
-      if (typeof partial.visible !== 'boolean') return fail('visible true/false olmalı');
+      if (typeof partial.visible !== 'boolean') return fail(tr('visible true/false olmalı'));
       next.visible = partial.visible;
     }
     if ('shareRoom' in partial) {
-      if (typeof partial.shareRoom !== 'boolean') return fail('shareRoom true/false olmalı');
+      if (typeof partial.shareRoom !== 'boolean') return fail(tr('shareRoom true/false olmalı'));
       next.shareRoom = partial.shareRoom;
     }
     if (!client) return fail(idError);

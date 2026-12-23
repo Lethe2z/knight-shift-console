@@ -311,7 +311,7 @@ test('arayüz: oda seçici yalnız textContent/createElement ile kurulur (innerH
   assert.ok(a > 0 && b > a, 'oda seçici bölümü bulunamadı');
   const seg = ui.slice(a, b);
   assert.doesNotMatch(seg, /innerHTML/);
-  assert.match(ui, /role: 'radiogroup', 'aria-label': 'Vitrin odası'/);
+  assert.match(ui, /role: 'radiogroup', 'aria-label': tr\('Vitrin odası'\)/);
   assert.match(seg, /setAttribute\('aria-checked'/);
   assert.match(seg, /if \(e\.key === 'ArrowRight'/);
 });

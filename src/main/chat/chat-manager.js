@@ -7,6 +7,7 @@
 // Ozel anahtar (privateJwk) yalniz chat-identity.json'da ve imzalama aninda bellekte bulunur;
 // state'e ya da olaylara ASLA girmez.
 
+const { tr } = require('../../shared/i18n');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -72,17 +73,17 @@ const PSTAT_INTERVAL = 60 * 1000;         // ms; oturum suresi icin periyodik du
 const PSTAT_DEDUP = 5000;                 // ms; ayni icerik ayni arkadasa bu sure icinde tekrar gitmez
 const FRIEND_STATUS_TTL = 3 * 60 * 1000;  // ms; yenilenmeyen arkadas durumu silinir
 const PRESENCE_VALUES = Object.freeze(['friends', 'hidden', 'offline']);
-const OFFLINE_TEXT = 'Çevrimdışısın: Ayarlar > Sohbet’ten durumunu değiştir';
+const OFFLINE_TEXT = tr('Çevrimdışısın: Ayarlar > Sohbet’ten durumunu değiştir');
 
 // Kapanis kodu -> Turkce metin (sunucu kodlari: chat-server.js CLOSE)
 const CLOSE_TEXT = Object.freeze({
-  1013: 'Sunucu geçici olarak kilitli, sonra tekrar dene',
-  4001: 'Doğrulama zaman aşımına uğradı',
-  4003: 'Şifre yanlış',
-  4008: 'Bağlantı ihlal nedeniyle kapatıldı',
-  4009: 'Bu ad kullanımda ya da geçersiz',
-  4013: 'Sunucu dolu',
-  4029: 'Çok fazla yanlış deneme, bir süre engellendin',
+  1013: tr('Sunucu geçici olarak kilitli, sonra tekrar dene'),
+  4001: tr('Doğrulama zaman aşımına uğradı'),
+  4003: tr('Şifre yanlış'),
+  4008: tr('Bağlantı ihlal nedeniyle kapatıldı'),
+  4009: tr('Bu ad kullanımda ya da geçersiz'),
+  4013: tr('Sunucu dolu'),
+  4029: tr('Çok fazla yanlış deneme, bir süre engellendin'),
 });
 
 function fail(error) {
@@ -154,19 +155,19 @@ function defaultFindOnPath(name) {
 
 // Tunel yolu: mutlak, dosya, ad cloudflared*.exe. Donus: {ok,path,size,mtimeMs} | {ok:false,error}
 function validateTunnelPath(p) {
-  if (typeof p !== 'string') return fail('Yol metin olmalı');
+  if (typeof p !== 'string') return fail(tr('Yol metin olmalı'));
   const s = p.trim();
-  if (!s || s.length > 1000 || /[\u0000-\u001F]/.test(s)) return fail('Geçersiz yol');
-  if (!path.isAbsolute(s)) return fail('Yol mutlak olmalı');
+  if (!s || s.length > 1000 || /[\u0000-\u001F]/.test(s)) return fail(tr('Geçersiz yol'));
+  if (!path.isAbsolute(s)) return fail(tr('Yol mutlak olmalı'));
   const norm = path.normalize(s);
-  if (!isTunnelBinaryName(path.basename(norm))) return fail('Dosya adı cloudflared*.exe olmalı');
+  if (!isTunnelBinaryName(path.basename(norm))) return fail(tr('Dosya adı cloudflared*.exe olmalı'));
   let st;
   try {
     st = fs.statSync(norm);
   } catch {
-    return fail('Dosya bulunamadı');
+    return fail(tr('Dosya bulunamadı'));
   }
-  if (!st.isFile()) return fail('Dosya bulunamadı');
+  if (!st.isFile()) return fail(tr('Dosya bulunamadı'));
   return { ok: true, path: norm, size: st.size, mtimeMs: st.mtimeMs };
 }
 
@@ -219,7 +220,7 @@ function parseIdentity(raw) {
 
 // Kimlik: yoksa bir kez uret ve yaz; varsa oku. Bozuksa YENIDEN URETILMEZ, hata doner.
 function loadIdentity(dataDir) {
-  if (!dataDir) return { ok: false, error: 'Kimlik için veri klasörü yok' };
+  if (!dataDir) return { ok: false, error: tr('Kimlik için veri klasörü yok') };
   try {
     const file = path.join(dataDir, IDENTITY_FILE);
     if (!fs.existsSync(file)) {
@@ -227,10 +228,10 @@ function loadIdentity(dataDir) {
       writeJsonAtomic(file, { publicKey: gen.publicKey, privateJwk: gen.privateJwk });
     }
     const id = parseIdentity(readJson(file, null));
-    if (!id) return { ok: false, error: 'Kimlik dosyası bozuk; sohbete girilemiyor' };
+    if (!id) return { ok: false, error: tr('Kimlik dosyası bozuk; sohbete girilemiyor') };
     return id;
   } catch {
-    return { ok: false, error: 'Kimlik dosyası okunamadı' };
+    return { ok: false, error: tr('Kimlik dosyası okunamadı') };
   }
 }
 
@@ -271,17 +272,17 @@ function sanitizeBlocked(arr) {
 // Arkadaslik dosyasi: yoksa bos; bozuksa hata (uzerine yazilmaz).
 function loadFriendsDoc(dataDir) {
   const empty = { friends: [], blocked: [] };
-  if (!dataDir) return { ok: false, error: 'Arkadaş listesi için veri klasörü yok', ...empty };
+  if (!dataDir) return { ok: false, error: tr('Arkadaş listesi için veri klasörü yok'), ...empty };
   try {
     const file = path.join(dataDir, FRIENDS_FILE);
     if (!fs.existsSync(file)) return { ok: true, ...empty };
     const raw = readJson(file, undefined);
     if (!raw || typeof raw !== 'object') {
-      return { ok: false, error: 'Arkadaş listesi dosyası bozuk; düzeltilene kadar değişiklik yapılamaz', ...empty };
+      return { ok: false, error: tr('Arkadaş listesi dosyası bozuk; düzeltilene kadar değişiklik yapılamaz'), ...empty };
     }
     return { ok: true, friends: sanitizeFriends(raw.friends), blocked: sanitizeBlocked(raw.blocked) };
   } catch {
-    return { ok: false, error: 'Arkadaş listesi okunamadı', ...empty };
+    return { ok: false, error: tr('Arkadaş listesi okunamadı'), ...empty };
   }
 }
 
@@ -508,7 +509,7 @@ function createChatManager(opts = {}) {
       if (msg.type === 'ready' && Number.isInteger(msg.port) && typeof msg.password === 'string') {
         serverWaiter.done(null, msg);
       } else if (msg.type === 'error') {
-        serverWaiter.done(new Error(clipText(msg.text || '', ERR_TEXT_MAX) || 'Sohbet sunucusu başlatılamadı'));
+        serverWaiter.done(new Error(clipText(msg.text || '', ERR_TEXT_MAX) || tr('Sohbet sunucusu başlatılamadı')));
       }
       return;
     }
@@ -531,7 +532,7 @@ function createChatManager(opts = {}) {
 
   function waitForReady(child) {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => done(new Error('Sohbet sunucusu 10 sn içinde hazır olmadı')), SERVER_READY_TIMEOUT);
+      const timer = setTimeout(() => done(new Error(tr('Sohbet sunucusu 10 sn içinde hazır olmadı'))), SERVER_READY_TIMEOUT);
       function done(err, msg) {
         clearTimeout(timer);
         if (serverWaiter && serverWaiter.child === child) serverWaiter = null;
@@ -545,7 +546,7 @@ function createChatManager(opts = {}) {
   async function serverStart(args) {
     try {
       if (presenceNow() === 'offline') return fail(OFFLINE_TEXT);
-      if (serverChild || st.server.starting || st.server.running) return fail('Sunucu zaten çalışıyor');
+      if (serverChild || st.server.starting || st.server.running) return fail(tr('Sunucu zaten çalışıyor'));
       const lan = !!args && args.lan === true;
       serverPassword = null;
       setServer({ starting: true, running: false, lan, port: null, localUrl: null, lanUrls: [], clients: 0, error: null });
@@ -557,14 +558,14 @@ function createChatManager(opts = {}) {
         child = null;
       }
       if (!child) {
-        resetServer('Sohbet sunucusu başlatılamadı');
-        return fail('Sohbet sunucusu başlatılamadı');
+        resetServer(tr('Sohbet sunucusu başlatılamadı'));
+        return fail(tr('Sohbet sunucusu başlatılamadı'));
       }
       serverChild = child;
       if (child.stderr && typeof child.stderr.resume === 'function') child.stderr.resume();
       child.on('message', (msg) => onChildMessage(child, msg));
-      child.on('exit', () => onChildGone(child, 'Sohbet sunucusu beklenmedik şekilde kapandı'));
-      child.on('error', () => onChildGone(child, 'Sohbet sunucusu çalıştırılamadı'));
+      child.on('exit', () => onChildGone(child, tr('Sohbet sunucusu beklenmedik şekilde kapandı')));
+      child.on('error', () => onChildGone(child, tr('Sohbet sunucusu çalıştırılamadı')));
 
       const ready = waitForReady(child);
       try {
@@ -577,7 +578,7 @@ function createChatManager(opts = {}) {
       try {
         msg = await ready;
       } catch (e) {
-        const text = (e && e.message) || 'Sohbet sunucusu başlatılamadı';
+        const text = (e && e.message) || tr('Sohbet sunucusu başlatılamadı');
         if (serverChild === child) {
           serverChild = null;
           killQuiet(child);
@@ -600,7 +601,7 @@ function createChatManager(opts = {}) {
       });
       return { ok: true, port, localUrl: `ws://127.0.0.1:${port}`, lanUrls };
     } catch {
-      return fail('Sohbet sunucusu başlatılamadı');
+      return fail(tr('Sohbet sunucusu başlatılamadı'));
     }
   }
 
@@ -611,14 +612,14 @@ function createChatManager(opts = {}) {
       if (serverWaiter) {
         const w = serverWaiter;
         serverWaiter = null;
-        w.done(new Error('Sunucu durduruldu'));
+        w.done(new Error(tr('Sunucu durduruldu')));
       }
       stopTunnelQuiet();
       if (child) killQuiet(child);
       resetServer(null);
       return { ok: true };
     } catch {
-      return fail('Sunucu durdurulamadı');
+      return fail(tr('Sunucu durdurulamadı'));
     }
   }
 
@@ -698,34 +699,34 @@ function createChatManager(opts = {}) {
       const trusted = await tunnelTrusted(bin);
       return { ok: true, found: true, path: bin.path, size: bin.size, sha256, trusted };
     } catch {
-      return fail('Tünel dosyası okunamadı');
+      return fail(tr('Tünel dosyası okunamadı'));
     }
   }
 
   async function tunnelSetPath(p) {
     try {
-      if (tunnelProc) return fail('Tünel çalışırken yol değiştirilemez');
+      if (tunnelProc) return fail(tr('Tünel çalışırken yol değiştirilemez'));
       const v = validateTunnelPath(p);
       if (!v.ok) return v;
-      if (!dataDir) return fail('Yol kaydedilemedi');
+      if (!dataDir) return fail(tr('Yol kaydedilemedi'));
       writeJsonAtomic(path.join(dataDir, SAVED_TUNNEL_FILE), { path: v.path });
       refreshTunnelIdle();
       emitState();
       return await tunnelInfo();
     } catch {
-      return fail('Yol kaydedilemedi');
+      return fail(tr('Yol kaydedilemedi'));
     }
   }
 
   // Resmi kurulum bilgisi + mevcut tunel durumu.
   async function tunnelInstallInfo() {
     try {
-      if (!installer) return fail('Kurulum kullanılamıyor');
+      if (!installer) return fail(tr('Kurulum kullanılamıyor'));
       const inf = await installer.info();
       const tunnel = await tunnelInfo();
       return { ok: true, ...inf, tunnel };
     } catch {
-      return fail('Kurulum bilgisi alınamadı');
+      return fail(tr('Kurulum bilgisi alınamadı'));
     }
   }
 
@@ -733,13 +734,13 @@ function createChatManager(opts = {}) {
   async function tunnelInstall(args) {
     try {
       const a = args && typeof args === 'object' ? args : {};
-      if (a.confirm !== true) return fail('Kurulum onayı gerekli');
-      if (!installer) return fail('Kurulum kullanılamıyor');
-      if (installAbort) return fail('Kurulum zaten sürüyor');
+      if (a.confirm !== true) return fail(tr('Kurulum onayı gerekli'));
+      if (!installer) return fail(tr('Kurulum kullanılamıyor'));
+      if (installAbort) return fail(tr('Kurulum zaten sürüyor'));
       const inf = await installer.info();
-      if (!inf || !inf.supported) return fail((inf && inf.reason) || 'Bu sistemde desteklenmiyor');
-      if (a.version !== inf.version) return fail('Sürüm uyuşmuyor');
-      if (installAbort) return fail('Kurulum zaten sürüyor');
+      if (!inf || !inf.supported) return fail((inf && inf.reason) || tr('Bu sistemde desteklenmiyor'));
+      if (a.version !== inf.version) return fail(tr('Sürüm uyuşmuyor'));
+      if (installAbort) return fail(tr('Kurulum zaten sürüyor'));
 
       const ac = new AbortController();
       installAbort = ac;
@@ -757,25 +758,25 @@ function createChatManager(opts = {}) {
           },
         });
       } catch {
-        res = { ok: false, error: 'Kurulum başarısız' };
+        res = { ok: false, error: tr('Kurulum başarısız') };
       }
       if (installAbort === ac) installAbort = null;
       if (!res || res.ok !== true) {
-        const text = clipText((res && res.error) || 'Kurulum başarısız', ERR_TEXT_MAX);
+        const text = clipText((res && res.error) || tr('Kurulum başarısız'), ERR_TEXT_MAX);
         setInstall({ phase: 'error', error: text });
         return fail(text);
       }
 
       const v = validateTunnelPath(installer.destFile);
       if (!v.ok || !dataDir) {
-        setInstall({ phase: 'error', error: 'Kurulan dosya kaydedilemedi' });
-        return fail('Kurulan dosya kaydedilemedi');
+        setInstall({ phase: 'error', error: tr('Kurulan dosya kaydedilemedi') });
+        return fail(tr('Kurulan dosya kaydedilemedi'));
       }
       try {
         writeJsonAtomic(path.join(dataDir, SAVED_TUNNEL_FILE), { path: v.path });
       } catch {
-        setInstall({ phase: 'error', error: 'Kurulan dosya kaydedilemedi' });
-        return fail('Kurulan dosya kaydedilemedi');
+        setInstall({ phase: 'error', error: tr('Kurulan dosya kaydedilemedi') });
+        return fail(tr('Kurulan dosya kaydedilemedi'));
       }
       trustCache = null;
       hashCache = null;
@@ -784,8 +785,8 @@ function createChatManager(opts = {}) {
       return { ok: true, path: v.path, version: inf.version };
     } catch {
       installAbort = null;
-      setInstall({ phase: 'error', error: 'Kurulum başarısız' });
-      return fail('Kurulum başarısız');
+      setInstall({ phase: 'error', error: tr('Kurulum başarısız') });
+      return fail(tr('Kurulum başarısız'));
     }
   }
 
@@ -827,17 +828,17 @@ function createChatManager(opts = {}) {
     try {
       if (presenceNow() === 'offline') return fail(OFFLINE_TEXT);
       const a = args && typeof args === 'object' ? args : {};
-      if (!st.server.running) return fail('Önce sohbet sunucusunu başlat');
-      if (tunnelProc) return fail('Tünel zaten çalışıyor');
+      if (!st.server.running) return fail(tr('Önce sohbet sunucusunu başlat'));
+      if (tunnelProc) return fail(tr('Tünel zaten çalışıyor'));
       const bin = findTunnelBinary();
-      if (!bin) return fail('cloudflared bulunamadı; önce dosyasını seç');
+      if (!bin) return fail(tr('cloudflared bulunamadı; önce dosyasını seç'));
       const trusted = await tunnelTrusted(bin);
       if (!trusted && a.confirmUntrusted !== true) {
-        return fail('Tünel dosyası resmi sürümle eşleşmiyor; kullanmak için onay gerekli');
+        return fail(tr('Tünel dosyası resmi sürümle eşleşmiyor; kullanmak için onay gerekli'));
       }
       // await sirasinda durum degismis olabilir
-      if (!st.server.running) return fail('Önce sohbet sunucusunu başlat');
-      if (tunnelProc) return fail('Tünel zaten çalışıyor');
+      if (!st.server.running) return fail(tr('Önce sohbet sunucusunu başlat'));
+      if (tunnelProc) return fail(tr('Tünel zaten çalışıyor'));
       const port = st.server.port;
       let child;
       try {
@@ -847,23 +848,23 @@ function createChatManager(opts = {}) {
           { shell: false, windowsHide: true, env: tunnelEnv() }
         );
       } catch {
-        return fail('Tünel başlatılamadı');
+        return fail(tr('Tünel başlatılamadı'));
       }
-      if (!child) return fail('Tünel başlatılamadı');
+      if (!child) return fail(tr('Tünel başlatılamadı'));
 
       tunnelProc = child;
       tunnelTail = '';
       setTunnel({ path: bin.path, status: 'starting', url: null, error: null });
-      tunnelTimer = setTimeout(() => failTunnel(child, 'Tünel 30 sn içinde adres vermedi'), TUNNEL_URL_TIMEOUT);
+      tunnelTimer = setTimeout(() => failTunnel(child, tr('Tünel 30 sn içinde adres vermedi')), TUNNEL_URL_TIMEOUT);
 
       const onData = (chunk) => onTunnelData(child, chunk);
       if (child.stdout) child.stdout.on('data', onData);
       if (child.stderr) child.stderr.on('data', onData);
-      child.on('error', () => onTunnelGone(child, 'Tünel çalıştırılamadı'));
-      child.on('exit', () => onTunnelGone(child, 'Tünel beklenmedik şekilde kapandı'));
+      child.on('error', () => onTunnelGone(child, tr('Tünel çalıştırılamadı')));
+      child.on('exit', () => onTunnelGone(child, tr('Tünel beklenmedik şekilde kapandı')));
       return { ok: true };
     } catch {
-      return fail('Tünel başlatılamadı');
+      return fail(tr('Tünel başlatılamadı'));
     }
   }
 
@@ -885,7 +886,7 @@ function createChatManager(opts = {}) {
       emitState();
       return { ok: true };
     } catch {
-      return fail('Tünel durdurulamadı');
+      return fail(tr('Tünel durdurulamadı'));
     }
   }
 
@@ -921,19 +922,19 @@ function createChatManager(opts = {}) {
   function sendFrame(obj) {
     const c = client;
     if (!c || !c.welcomed || c.closed || !c.ws || c.ws.readyState !== WS_OPEN) {
-      return fail('Sohbete bağlı değilsin');
+      return fail(tr('Sohbete bağlı değilsin'));
     }
     let body;
     try {
       body = JSON.stringify(Object.assign({}, obj, { k: c.key }));
     } catch {
-      return fail('Gönderilemedi');
+      return fail(tr('Gönderilemedi'));
     }
-    if (Buffer.byteLength(body, 'utf8') > LIMITS.MAX_FRAME) return fail('Mesaj çok uzun');
+    if (Buffer.byteLength(body, 'utf8') > LIMITS.MAX_FRAME) return fail(tr('Mesaj çok uzun'));
     try {
       c.ws.send(body);
     } catch {
-      return fail('Gönderilemedi');
+      return fail(tr('Gönderilemedi'));
     }
     return { ok: true };
   }
@@ -947,8 +948,8 @@ function createChatManager(opts = {}) {
     const c = cleanText(raw);
     if (c.ok) return c;
     if (c.error === 'long') return fail(`Mesaj en fazla ${LIMITS.MAX_TEXT} karakter olabilir`);
-    if (c.error === 'type') return fail('Mesaj metin olmalı');
-    return fail('Mesaj boş olamaz');
+    if (c.error === 'type') return fail(tr('Mesaj metin olmalı'));
+    return fail(tr('Mesaj boş olamaz'));
   }
 
   function addUser(name) {
@@ -1011,7 +1012,7 @@ function createChatManager(opts = {}) {
       return;
     }
     if (typeof m.nonce !== 'string' || !NONCE_RE.test(m.nonce)) {
-      dropClient(c, 'Sunucu yanıtı geçersiz');
+      dropClient(c, tr('Sunucu yanıtı geçersiz'));
       return;
     }
     c.authSent = true;
@@ -1019,7 +1020,7 @@ function createChatManager(opts = {}) {
       const sig = sign(identity.privateJwk, authMessage(m.nonce, c.name));
       c.ws.send(JSON.stringify({ t: 'auth', name: c.name, password: c.password, pub: identity.publicKey, sig }));
     } catch {
-      dropClient(c, 'Doğrulama gönderilemedi');
+      dropClient(c, tr('Doğrulama gönderilemedi'));
     }
     c.password = null;
   }
@@ -1027,11 +1028,11 @@ function createChatManager(opts = {}) {
   function handleWelcome(c, m) {
     const nm = validateName(m.name);
     if (!nm.ok || typeof m.key !== 'string' || m.key.length < 16 || m.key.length > 64) {
-      dropClient(c, 'Sunucu yanıtı geçersiz');
+      dropClient(c, tr('Sunucu yanıtı geçersiz'));
       return;
     }
     if (!identity.ok || m.fp !== identity.fp || nm.name !== c.name) {
-      dropClient(c, 'Kimlik eşleşmedi');
+      dropClient(c, tr('Kimlik eşleşmedi'));
       return;
     }
     c.key = m.key;
@@ -1196,13 +1197,13 @@ function createChatManager(opts = {}) {
       if (!identity.ok) return fail(identity.error);
       const nm = validateName(name);
       if (!nm.ok) return fail(nm.error);
-      if (!canSend()) return fail('Sohbete bağlı değilsin');
+      if (!canSend()) return fail(tr('Sohbete bağlı değilsin'));
       const peer = findPeerByName(nm.name);
-      if (!peer) return fail('Bu kişi çevrimiçi değil');
-      if (!peer.fp) return fail('Bu kullanıcı kimlik doğrulaması yapmamış');
-      if (peer.fp === identity.fp) return fail('Kendi vitrinini Vitrin sekmesinde görürsün');
+      if (!peer) return fail(tr('Bu kişi çevrimiçi değil'));
+      if (!peer.fp) return fail(tr('Bu kullanıcı kimlik doğrulaması yapmamış'));
+      if (peer.fp === identity.fp) return fail(tr('Kendi vitrinini Vitrin sekmesinde görürsün'));
       const t = Date.now();
-      if (t - (vitrinLast.get(peer.fp) || 0) < VITRIN_GAP) return fail('Biraz bekle');
+      if (t - (vitrinLast.get(peer.fp) || 0) < VITRIN_GAP) return fail(tr('Biraz bekle'));
       vitrinLast.set(peer.fp, t);
       const old = vitrinPending.get(peer.fp);
       if (old) clearTimeout(old.timer);
@@ -1220,7 +1221,7 @@ function createChatManager(opts = {}) {
       vitrinPending.set(fp, { name: peer.name, ts: t, timer });
       return { ok: true };
     } catch {
-      return fail('Vitrin istenemedi');
+      return fail(tr('Vitrin istenemedi'));
     }
   }
 
@@ -1309,7 +1310,7 @@ function createChatManager(opts = {}) {
       return v.ok ? { ok: true } : fail(v.error);
     } catch {
       nowPlaying = null;
-      return fail('Parça bilgisi güncellenemedi');
+      return fail(tr('Parça bilgisi güncellenemedi'));
     }
   }
 
@@ -1321,10 +1322,10 @@ function createChatManager(opts = {}) {
       await leave();
       await tunnelStop();
       await serverStop();
-      if (wasOpen) emitEv({ type: 'sys', text: 'Çevrimdışı oldun: sohbet bağlantıları kapatıldı' });
+      if (wasOpen) emitEv({ type: 'sys', text: tr('Çevrimdışı oldun: sohbet bağlantıları kapatıldı') });
       return { ok: true, closed: wasOpen };
     } catch {
-      return fail('Çevrimdışı olunamadı');
+      return fail(tr('Çevrimdışı olunamadı'));
     }
   }
 
@@ -1334,22 +1335,22 @@ function createChatManager(opts = {}) {
   async function radioPublish(input) {
     try {
       if (!identity.ok) return fail(identity.error);
-      if (!canSend()) return fail('Sohbete bağlı değilsin');
-      if (!st.client.owner || st.client.owner !== identity.fp) return fail('Radyoyu yalnız oda sahibi yayınlar');
+      if (!canSend()) return fail(tr('Sohbete bağlı değilsin'));
+      if (!st.client.owner || st.client.owner !== identity.fp) return fail(tr('Radyoyu yalnız oda sahibi yayınlar'));
       const i = input && typeof input === 'object' ? input : {};
       const on = i.on === true;
       if (!on && !radioPublishing) return { ok: true };
       const v = RU.validateRadio(on
         ? { on: true, vid: i.vid, pos: i.pos, playing: i.playing === true, seq: radioSeq + 1 }
         : { on: false, seq: radioSeq + 1 });
-      if (!v.ok) return fail('Radyo komutu geçersiz');
+      if (!v.ok) return fail(tr('Radyo komutu geçersiz'));
       radioSeq += 1;
       radioPublishing = on;
       const ts = Date.now();
       const sig = sign(identity.privateJwk, radioMessage(identity.fp, ts, v.radio));
       return sendFrame({ t: 'radio', ts, sig, ...v.radio });
     } catch {
-      return fail('Radyo komutu gönderilemedi');
+      return fail(tr('Radyo komutu gönderilemedi'));
     }
   }
 
@@ -1440,7 +1441,7 @@ function createChatManager(opts = {}) {
     teardown(c);
     if (client === c) client = null;
     const welcomed = c.welcomed;
-    const text = c.reason || CLOSE_TEXT[code] || (welcomed ? 'Bağlantı koptu' : 'Bağlantı kurulamadı');
+    const text = c.reason || CLOSE_TEXT[code] || (welcomed ? tr('Bağlantı koptu') : tr('Bağlantı kurulamadı'));
     setClient(clientOff(text));
     c.finish(fail(text));
     if (welcomed) emitEv({ type: 'sys', text });
@@ -1487,17 +1488,17 @@ function createChatManager(opts = {}) {
       } catch {
         c.closed = true;
         client = null;
-        setClient(clientOff('Bağlantı kurulamadı'));
-        c.finish(fail('Bağlantı kurulamadı'));
+        setClient(clientOff(tr('Bağlantı kurulamadı')));
+        c.finish(fail(tr('Bağlantı kurulamadı')));
         return;
       }
       c.ws = ws;
-      c.timer = setTimeout(() => dropClient(c, 'Bağlantı zaman aşımına uğradı'), CONNECT_TIMEOUT);
+      c.timer = setTimeout(() => dropClient(c, tr('Bağlantı zaman aşımına uğradı')), CONNECT_TIMEOUT);
 
       // Dogrulama, sunucunun 'hello' nonce'u geldikten sonra gonderilir (bkz. handleHello).
       ws.on('message', (data, isBinary) => onClientMessage(c, data, isBinary));
       ws.on('error', () => {
-        if (!c.welcomed && !c.reason) c.reason = 'Bağlantı kurulamadı';
+        if (!c.welcomed && !c.reason) c.reason = tr('Bağlantı kurulamadı');
       });
       ws.on('close', (code) => onClientClose(c, code));
     });
@@ -1506,7 +1507,7 @@ function createChatManager(opts = {}) {
   async function join(args) {
     try {
       if (presenceNow() === 'offline') return fail(OFFLINE_TEXT);
-      if (client) return fail('Zaten bir sohbete bağlısın');
+      if (client) return fail(tr('Zaten bir sohbete bağlısın'));
       if (!identity.ok) return fail(identity.error);
       const a = args && typeof args === 'object' ? args : {};
       const addr = normalizeAddress(a.address);
@@ -1514,11 +1515,11 @@ function createChatManager(opts = {}) {
       const nm = validateName(a.name);
       if (!nm.ok) return fail(nm.error);
       if (typeof a.password !== 'string' || a.password.length === 0 || a.password.length > 200) {
-        return fail('Şifre gerekli');
+        return fail(tr('Şifre gerekli'));
       }
       return await openClient(addr.url, nm.name, a.password);
     } catch {
-      return fail('Bağlanılamadı');
+      return fail(tr('Bağlanılamadı'));
     }
   }
 
@@ -1535,11 +1536,11 @@ function createChatManager(opts = {}) {
       } catch {
         /* zaten kapali */
       }
-      c.finish(fail('Bağlantı iptal edildi'));
+      c.finish(fail(tr('Bağlantı iptal edildi')));
       setClient(clientOff(null));
       return { ok: true };
     } catch {
-      return fail('Ayrılamadı');
+      return fail(tr('Ayrılamadı'));
     }
   }
 
@@ -1549,7 +1550,7 @@ function createChatManager(opts = {}) {
       if (!t.ok) return t;
       return sendFrame({ t: 'msg', text: t.text });
     } catch {
-      return fail('Gönderilemedi');
+      return fail(tr('Gönderilemedi'));
     }
   }
 
@@ -1561,7 +1562,7 @@ function createChatManager(opts = {}) {
       if (!t.ok) return t;
       return sendFrame({ t: 'pm', to: nm.name, text: t.text });
     } catch {
-      return fail('Gönderilemedi');
+      return fail(tr('Gönderilemedi'));
     }
   }
 
@@ -1571,7 +1572,7 @@ function createChatManager(opts = {}) {
       if (!nm.ok) return fail(nm.error);
       return sendFrame({ t: 'nudge', to: nm.name });
     } catch {
-      return fail('Gönderilemedi');
+      return fail(tr('Gönderilemedi'));
     }
   }
 
@@ -1579,10 +1580,10 @@ function createChatManager(opts = {}) {
     try {
       const nm = validateName(name);
       if (!nm.ok) return fail(nm.error);
-      if (typeof on !== 'boolean') return fail('Geçersiz istek');
+      if (typeof on !== 'boolean') return fail(tr('Geçersiz istek'));
       return sendFrame({ t: 'mute', name: nm.name, on });
     } catch {
-      return fail('Gönderilemedi');
+      return fail(tr('Gönderilemedi'));
     }
   }
 
@@ -1591,11 +1592,11 @@ function createChatManager(opts = {}) {
   // Kalici arkadaslik/engel listelerini yazar; basarida bellekteki listeleri degistirir.
   function saveFriends(friends, blocked) {
     if (friendsErr) return fail(friendsErr);
-    if (!dataDir) return fail('Arkadaş listesi için veri klasörü yok');
+    if (!dataDir) return fail(tr('Arkadaş listesi için veri klasörü yok'));
     try {
       writeJsonAtomic(path.join(dataDir, FRIENDS_FILE), { friends, blocked });
     } catch {
-      return fail('Arkadaş listesi kaydedilemedi');
+      return fail(tr('Arkadaş listesi kaydedilemedi'));
     }
     st.friends = friends;
     st.blocked = blocked;
@@ -1624,13 +1625,13 @@ function createChatManager(opts = {}) {
       if (!identity.ok) return fail(identity.error);
       const nm = validateName(name);
       if (!nm.ok) return fail(nm.error);
-      if (!canSend()) return fail('Sohbete bağlı değilsin');
+      if (!canSend()) return fail(tr('Sohbete bağlı değilsin'));
       const peer = findPeerByName(nm.name);
-      if (!peer) return fail('Bu kişi çevrimiçi değil');
-      if (!peer.fp) return fail('Bu kullanıcı kimlik doğrulaması yapmamış');
-      if (peer.fp === identity.fp) return fail('Kendine arkadaşlık isteği gönderemezsin');
-      if (friendFpIs(peer.fp)) return fail('Zaten arkadaşsınız');
-      if (st.blocked.some((b) => b.fp === peer.fp)) return fail('Bu kişi engelli');
+      if (!peer) return fail(tr('Bu kişi çevrimiçi değil'));
+      if (!peer.fp) return fail(tr('Bu kullanıcı kimlik doğrulaması yapmamış'));
+      if (peer.fp === identity.fp) return fail(tr('Kendine arkadaşlık isteği gönderemezsin'));
+      if (friendFpIs(peer.fp)) return fail(tr('Zaten arkadaşsınız'));
+      if (st.blocked.some((b) => b.fp === peer.fp)) return fail(tr('Bu kişi engelli'));
       const ts = Date.now();
       const sig = sign(identity.privateJwk, freqMessage(identity.fp, peer.fp, ts));
       const sent = sendFrame({ t: 'freq', to: peer.name, ts, sig });
@@ -1639,19 +1640,19 @@ function createChatManager(opts = {}) {
       emitState();
       return { ok: true };
     } catch {
-      return fail('İstek gönderilemedi');
+      return fail(tr('İstek gönderilemedi'));
     }
   }
 
   async function friendRespond(fp, accept) {
     try {
       if (!identity.ok) return fail(identity.error);
-      if (!isFingerprint(fp) || typeof accept !== 'boolean') return fail('Geçersiz istek');
+      if (!isFingerprint(fp) || typeof accept !== 'boolean') return fail(tr('Geçersiz istek'));
       const req = st.requests.incoming.find((r) => r.fp === fp);
-      if (!req) return fail('Bekleyen istek yok');
+      if (!req) return fail(tr('Bekleyen istek yok'));
       const peer = st.client.peers.find((p) => p.fp === fp);
-      if (!peer) return fail('Bu kişi çevrimiçi değil');
-      if (!canSend()) return fail('Sohbete bağlı değilsin');
+      if (!peer) return fail(tr('Bu kişi çevrimiçi değil'));
+      if (!canSend()) return fail(tr('Sohbete bağlı değilsin'));
       const ts = Date.now();
       const sig = sign(identity.privateJwk, frespMessage(identity.fp, fp, ts, accept));
       if (accept) {
@@ -1665,34 +1666,34 @@ function createChatManager(opts = {}) {
       emitState();
       return { ok: true };
     } catch {
-      return fail('Yanıt gönderilemedi');
+      return fail(tr('Yanıt gönderilemedi'));
     }
   }
 
   async function friendRemove(fp) {
     try {
       if (!identity.ok) return fail(identity.error);
-      if (!isFingerprint(fp)) return fail('Geçersiz istek');
-      if (!friendFpIs(fp)) return fail('Arkadaş değil');
+      if (!isFingerprint(fp)) return fail(tr('Geçersiz istek'));
+      if (!friendFpIs(fp)) return fail(tr('Arkadaş değil'));
       const err = saveFriends(st.friends.filter((f) => f.fp !== fp), st.blocked);
       if (err) return err;
       return { ok: true };
     } catch {
-      return fail('Arkadaş silinemedi');
+      return fail(tr('Arkadaş silinemedi'));
     }
   }
 
   async function friendBlock(fp, on) {
     try {
       if (!identity.ok) return fail(identity.error);
-      if (!isFingerprint(fp) || typeof on !== 'boolean') return fail('Geçersiz istek');
-      if (fp === identity.fp) return fail('Kendini engelleyemezsin');
+      if (!isFingerprint(fp) || typeof on !== 'boolean') return fail(tr('Geçersiz istek'));
+      if (fp === identity.fp) return fail(tr('Kendini engelleyemezsin'));
       let blockedNext;
       if (on) {
         if (st.blocked.some((b) => b.fp === fp)) {
           blockedNext = st.blocked;
         } else {
-          if (st.blocked.length >= LIMITS.BLOCK_MAX) return fail('Engel listesi dolu');
+          if (st.blocked.length >= LIMITS.BLOCK_MAX) return fail(tr('Engel listesi dolu'));
           blockedNext = st.blocked.concat([{ fp, name: knownNameOf(fp) }]);
         }
       } else {
@@ -1710,7 +1711,7 @@ function createChatManager(opts = {}) {
       emitState();
       return { ok: true };
     } catch {
-      return fail('Engelleme uygulanamadı');
+      return fail(tr('Engelleme uygulanamadı'));
     }
   }
 
@@ -1725,7 +1726,7 @@ function createChatManager(opts = {}) {
       const nm = validateName(a.name);
       if (!nm.ok) return fail(nm.error);
       if (!identity.ok) return fail(identity.error);
-      if (client) return fail('Zaten bir sohbete bağlısın');
+      if (client) return fail(tr('Zaten bir sohbete bağlısın'));
       const s = await serverStart({ lan: a.lan === true });
       if (!s.ok) return s;
       const j = await join({ address: s.localUrl, password: serverPassword, name: nm.name });
@@ -1736,7 +1737,7 @@ function createChatManager(opts = {}) {
       return { ok: true, port: s.port, localUrl: s.localUrl, lanUrls: s.lanUrls, name: j.name, users: j.users };
     } catch {
       await serverStop().catch(() => {});
-      return fail('Sohbet açılamadı');
+      return fail(tr('Sohbet açılamadı'));
     }
   }
 
@@ -1745,7 +1746,7 @@ function createChatManager(opts = {}) {
       refreshTunnelIdle();
       return { ok: true, state: snapshot() };
     } catch {
-      return fail('Durum okunamadı');
+      return fail(tr('Durum okunamadı'));
     }
   }
 

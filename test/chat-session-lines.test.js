@@ -58,7 +58,7 @@ test('kendi satırı yalnız arkadaş + çevrimiçi iken (selfSessText koşulu)'
 
 test('kendi satırı kullanıcı listesinde kendi adının altına eklenir', () => {
   const src = read('src/ui/chat/chat-ui.js');
-  assert.match(src, /li\.appendChild\(el\('span', 'chat-uname', name \+ ' \(sen\)'\)\);\n\s*const sl = selfSessText\(\);\n\s*if \(sl\) li\.appendChild\(el\('span', 'chat-sess', sl\)\);/);
+  assert.match(src, /li\.appendChild\(el\('span', 'chat-uname', name \+ tr\(' \(sen\)'\)\)\);\n\s*const sl = selfSessText\(\);\n\s*if \(sl\) li\.appendChild\(el\('span', 'chat-sess', sl\)\);/);
 });
 
 test('arkadaş durumu: 3 dk (180000 ms) veri gelmezse satır kalkar; pstat olayı ve snapshot beslenir', () => {
@@ -78,10 +78,10 @@ test('oturum olayı: chatSession onEvent yalnız type=session ile işlenir; get 
 
 test('profil: "Toplam: …" her zaman; "Şimdi: …" yalnız çevrimiçiyken', () => {
   const src = read('src/ui/chat/profile-ui.js');
-  assert.match(src, /el\.sessTot\.textContent = s \? 'Toplam: ' \+ fmtSess\(s\.totalMs\) : ''/);
+  assert.match(src, /el\.sessTot\.textContent = s \? tr\('Toplam: '\) \+ fmtSess\(s\.totalMs\) : ''/);
   assert.match(src, /const on = !!\(s && s\.online\);/);
   assert.match(src, /el\.sessNow\.hidden = !on;/);
-  assert.match(src, /el\.sessNow\.textContent = on \? 'Şimdi: ' \+ fmtSess\(s\.currentMs\) : ''/);
+  assert.match(src, /el\.sessNow\.textContent = on \? tr\('Şimdi: '\) \+ fmtSess\(s\.currentMs\) : ''/);
   assert.match(src, /CS\.onEvent\(\(ev\) => \{ if \(ev && ev\.type === 'session'\) applySess\(ev\.state\); \}\)/);
 });
 
