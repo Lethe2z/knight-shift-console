@@ -17,7 +17,7 @@
   const CONSENT_TEXT = tr('Lobiye bağlanırsan ŞU bilgiler Lobi sunucusuna gider ve bağlantı süresince bellekte tutulur: ') +
     tr('takma adın, genel anahtar parmak izin, durumun ve (istersen) oda adresin. IP adresin kaydedilmez. Parmak izin sohbet kimliğinle aynıdır; odalarda seni tanıyanlar seni Lobi’de de eşleştirebilir. ') +
     tr('Genel odadaki mesajlar kaydedilmez ama orada herkes görür. Lobi sunucusunu kuran kişi trafiği görebilir. ') +
-    tr('İstediğin an kapatabilirsin.');
+    tr('Katılınca durumun "Arkadaşlara çevrimiçi" olur. İstediğin an kapatabilirsin.');
   const ERR_TEXT = {
     format: tr('Geçersiz istek.'),
     sig: tr('İmza doğrulanamadı; kimliğini kontrol et.'),
@@ -257,7 +257,9 @@
       const name = R.joinName.input.value.trim();
       if (!name || !validName(name)) { note(tr('Takma ad 2–20 karakter olmalı: harf, rakam, _ . -')); R.joinName.input.focus(); return; }
       showConsent(false);
-      cx('setConfig', { name, visible: true }).then(refresh);
+      // Oda bağlantısı yalnız "Arkadaşlara çevrimiçi" durumunda kurulur; katılmak bu durumu da seçer.
+      window.dc.chatStore.decide({ presence: 'friends', remember: true })
+        .then(() => cx('setConfig', { name, visible: true })).then(refresh).then(() => selectTab('chat', false));
     });
     const no = btn(tr('Vazgeç'), 'ghost', () => { showConsent(false); paint(); });
     cRow.append(R.yes, no);
@@ -470,6 +472,7 @@
 
   function showConsent(on) {
     R.consent.hidden = !on;
+    R.join.hidden = on;
     if (!on) return;
     if (!R.joinName.input.value) R.joinName.input.value = ((snap && snap.config) || {}).name || '';
     (R.joinName.input.value ? R.yes : R.joinName.input).focus();
@@ -542,7 +545,7 @@
     dot.setAttribute('aria-hidden', 'true');
     const nm = el('span', 'lobi-uname', clipText(u.name, 20));
     b.append(dot, nm);
-    if (self) b.appendChild(el('span', 'lobi-tag', 'sen'));
+    if (self) b.appendChild(el('span', 'lobi-tag', tr('sen')));
     if (u.admin) b.appendChild(el('span', 'lobi-tag', tr('yönetici')));
     if (roomOk(u.room)) {
       const r = el('span', 'lobi-tag lobi-room', 'oda');

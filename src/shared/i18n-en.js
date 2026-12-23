@@ -1937,6 +1937,8 @@
     'Dil / Language': 'Language / Dil',
     'Uygulama yeniden açılınca geçerli olur.': 'Takes effect when you reopen the app.',
     'Güncelle': 'Update',
+    'sen': 'you',
+    'Katılınca durumun "Arkadaşlara çevrimiçi" olur. İstediğin an kapatabilirsin.': 'Joining sets your status to "Go online to friends". You can turn it off any time.',
     '# genel': '# general',
     'Dosya artık yok ya da kişi odadan ayrıldı': "The file is gone or the person left the room",
     'Dosya çok büyük (en fazla 10 MB)': "The file is too large (10 MB at most)",

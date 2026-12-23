@@ -13,8 +13,8 @@ const { isPublicKey, validateName } = require('./chat-protocol');
 
 const CONFIG_FILE = 'lobi-config.json';
 const IDENTITY_FILE = 'chat-identity.json';
-// Herkesin ortak genel odası (lobby-server/). Boşken Lobi ancak elle adres yazılınca çalışır.
-const DEFAULT_URL = '';
+// Herkesin ortak genel odası (lobby-server/). Ayarlar'daki Lobi adresi bunun yerine geçer.
+const DEFAULT_URL = 'wss://lobi.lobi.workers.dev';
 
 // Ayar dosyasini sinar. Varsayilan KAPALI (visible false, shareRoom false).
 function sanitizeConfig(raw) {

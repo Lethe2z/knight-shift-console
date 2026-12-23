@@ -160,9 +160,9 @@ test('chat-ui.js: kalıcı kayıt yalnız oda ve özel mesajda (sys/err/titreşi
   assert.match(src, /e\.kind === 'msg' && \(id === GROUP \|\| t\.kind === 'pm'\)/);
 });
 
-test('Lobi genel sohbeti depoya yazılmaz: lobby-ui.js depoya dokunmaz', () => {
+test('Lobi genel sohbeti depoya yazılmaz: lobby-ui.js depoda yalnız durumu seçer', () => {
   const src = read('src/ui/chat/lobby-ui.js');
-  assert.equal(/chatStore/.test(src), false);
+  assert.deepEqual(src.match(/chatStore\.\w+/g), ['chatStore.decide']);
 });
 
 test('chat-ui.js: gizli mod bilgisi metni bir kez yazılır (hiddenNoted bayrağı)', () => {
