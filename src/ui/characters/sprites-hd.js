@@ -17,6 +17,9 @@
   // Şövalye skin ve eski kostüm şekilleri (skins-knight-shape.js). Yoksa klasik gövde + aksesuar çizilir.
   const KS = typeof module !== 'undefined' && module.exports ? require('./skins-knight-shape.js') : g.DCSkinSekil || null;
 
+  // Akıcı hareket (figure-motion.js). Yoksa kare kare çizim sürer.
+  const FM = typeof module !== 'undefined' && module.exports ? require('./figure-motion.js') : g.DCFigure || null;
+
   // ---- Renk yardımcıları: HSL üzerinden ± açıklık (golge = koyulaştır, vurgu = aydınlat) ----
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   function parseHex(hex) {
@@ -243,6 +246,24 @@
   // Dönüş: Map("c,r" -> kare). Acc: skins-acc.js kaydı ({ox, oy, rows, back, pal}) ya da null.
   function sourceCells(who, fr, o, pal, acc, bob) {
     const cells = new Map();
+    for (const layer of sourceLayers(who, fr, o, pal, acc, bob)) for (const [key, cell] of layer.cells) cells.set(key, cell);
+    if (!o.flip) return cells;
+    // Gövde merkezi etrafında ayna: sütun c -> M - c (M = 2*ax - 1).
+    const M = Math.round(2 * ANCHOR[who].ax) - 1;
+    const f = new Map();
+    for (const cell of cells.values()) { cell.c = M - cell.c; f.set(cellKey(cell.c, cell.r), cell); }
+    return f;
+  }
+  // Aynı ızgara, çizim sırasına göre katmanlar hâlinde: [{name: cloth|rigid|legs|body|head|arm, front, cells, flicker?}].
+  // front: bacakların önünde. Hareketli çizim (figure-motion.js) her katmanı ayrı oynatır.
+  function sourceLayers(who, fr, o, pal, acc, bob) {
+    const layers = [];
+    let cells;
+    const layer = (name) => {
+      const last = layers[layers.length - 1];
+      if (!last || last.name !== name) layers.push({ name, front: layers.some((l) => l.name === 'legs') && name !== 'legs', cells: new Map() });
+      cells = layers[layers.length - 1].cells;
+    };
     const bodyCol = (ch) => pal[ch] || null;
     const accCol = (ch) => (acc && acc.pal ? acc.pal[ch] || null : null);
     const accAt = (hx, hy) => { if (acc) stamp(cells, acc.rows, hx + acc.ox, hy + acc.oy, 'acc', accCol, null); };
@@ -254,12 +275,16 @@
     if (who === 'chicken') {
       const hb = bob ? HEAD_BOB[fr] : 0;
       const hx = 5 + hb, hy = 0;
+      layer('cloth');
       giy('arka', 0, 0);
+      layer('legs');
       stamp(cells, CH_LEGS[fr], 2, 7, 'leg', bodyCol, detLeg);
       giy('bacak', 0, 0);
+      layer('body');
       if (acc && acc.back) accAt(hx, hy);
       stamp(cells, CH_BODY, 0, 3, 'up', bodyCol, detBody);
       if (hb > 1) stamp(cells, ['W'], hx, 3, 'up', bodyCol, null); // boyun: kafa öndeyken kalan delik ikinci göz gibi görünürdü
+      layer('head');
       if (o.costume === 'doom') stamp(cells, CH_CYBER, hx, hy, 'up', bodyCol, null);
       else if (o.costume === 'xmas') {
         // Yılbaşı: mascots xmas kafası = CH_HEAD.slice(1) (cy+1) + kırmızı şapka (ayrı renkler, palete girmez).
@@ -267,36 +292,51 @@
         putCells(cells, [[hx, 0, '#c8433b'], [hx + 1, 0, '#c8433b'], [hx + 1, -1, '#c8433b'], [hx + 2, -1, '#f2eee4']], 'up');
       } else stamp(cells, CH_HEAD, hx, hy, 'up', bodyCol, detHead);
       if (ult && !kos) {
-        stamp(cells, ['OO'], 5, 4, 'ovl', bodyCol, null);      // altın yaka
         stamp(cells, ['O'], hx + 1, -1, 'ovl', bodyCol, null); // ibik üstü altın parıltı
+        layer('chest');
+        stamp(cells, ['OO'], 5, 4, 'ovl', bodyCol, null);      // altın yaka
       }
+      layer('chest');
       giy('on', 0, 0);
+      layer('head');
       if (acc && !acc.back) accAt(hx, hy);
       giy('bas', hx, hy);
     } else if (sekilOf(o)) {
       const s = sekilOf(o);
-      for (const h of KS.hucreler(s, fr, pal, { kolsuz: !!o.armPose, t: o.t, reduced: o.reduced }).values()) {
-        cells.set(cellKey(h.x, h.y), { c: h.x, r: h.y, ch: h.ch, col: h.c, mal: h.m, part: h.part, det: null });
+      for (const k of KS.katmanlar(s, fr, pal, { kolsuz: !!o.armPose, t: o.t, reduced: o.reduced })) {
+        layer(k.ad);
+        if (k.titrek) layers[layers.length - 1].flicker = true;
+        for (const h of k.hucreler) cells.set(cellKey(h.x, h.y), { c: h.x, r: h.y, ch: h.ch, col: h.c, mal: h.m, part: h.part, det: null });
       }
-      if (o.armPose) {
+      if (o.armPose && !o.noArm) {
+        layer('arm');
         for (const a of KS.tutus(s, o.armPose, pal)) {
           cells.set(cellKey(a.x, a.y), { c: a.x, r: a.y, ch: a.el ? 'G' : 'H', col: a.c, mal: a.el ? 'el' : 'kol', part: 'arm', det: null });
         }
       }
     } else {
+      layer('cloth');
       giy('arka', 0, 0);
+      layer('legs');
       stamp(cells, KN_LEGS[fr], 0, 12, 'leg', bodyCol, null);
       giy('bacak', 0, 0);
+      layer('back');
       if (acc && acc.back) accAt(0, 0);
+      layer('body');
       // Başsız: mascots.js ile aynı (tüy satırları 0..1 atılır).
       const top0 = o.armPose ? KN_TOP_NOARM : KN_TOP; // kılıç modu: sağ kol kaldırılır (kolu aşağıda armCells koyar)
       const top = o.headless || (kos && kos.tuysuz) ? top0.map((row, i) => (i < 2 ? '' : row)) : top0;
-      stamp(cells, top, 0, 0, 'up', bodyCol, detKnight);
+      stamp(cells, top.map((row, i) => (i < 7 ? '' : row)), 0, 0, 'up', bodyCol, detKnight);
+      layer('head');
+      stamp(cells, top.slice(0, 7), 0, 0, 'up', bodyCol, detKnight);
+      layer('chest');
       giy('on', 0, 0);
+      layer('head');
       if (acc && !acc.back) accAt(0, 0);
       giy('bas', 0, 0);
       // Kol ve el (yalnız kılıç modu): gövdeden sonra, palet anahtarıyla (H, h, G).
-      if (o.armPose) {
+      if (o.armPose && !o.noArm) {
+        layer('arm');
         const geride = kos && o.armPose.ang < -Math.PI / 2 ? KT.basHucre(o.costume, KN_TOP, fr) : null; // el de başın arkasında
         armCells(o.armPose).forEach((a, i) => {
           if (geride && geride.has(cellKey(a.x, a.y))) return;
@@ -305,14 +345,7 @@
         });
       }
     }
-    if (o.flip) {
-      // Gövde merkezi etrafında ayna: sütun c -> M - c (M = 2*ax - 1).
-      const M = Math.round(2 * ANCHOR[who].ax) - 1;
-      const f = new Map();
-      for (const cell of cells.values()) { cell.c = M - cell.c; f.set(cellKey(cell.c, cell.r), cell); }
-      return f;
-    }
-    return cells;
+    return layers;
   }
 
   // ---- Palet ve aksesuar çözümü ----
@@ -454,8 +487,8 @@
   }
 
   // Kaynak hücreleri, el hücresine göre ofset (x,y) + tür. Sıra: bıçak, kabza, siper (sonra gelen üstüne yazar).
-  function swordSource(mode, t) {
-    const gm = swordGeom(mode, t);
+  function swordSource(mode, t) { return swordCells(swordGeom(mode, t)); }
+  function swordCells(gm) {
     const cs = Math.cos(gm.ang), sn = Math.sin(gm.ang);
     const out = [];
     for (let i = 1; i <= gm.len; i++) out.push({ x: Math.round(cs * i), y: Math.round(sn * i), kind: 'blade' });
@@ -531,7 +564,7 @@
       }
     }
     const son = donustur ? donustur(body) : body;
-    return outlineOf(son, kon).concat(son);
+    return kon ? outlineOf(son, kon).concat(son) : son;
   }
   // Sovalyenin el bloğunun HD konumu (ALT-ORTA'ya göre). Kural render ile AYNI: bob (koşuda tek kaynak px yukarı)
   // ve nefes (tek hi-res px). Kılıç gövdeyle birlikte oynar.
@@ -610,32 +643,18 @@
     return list.length;
   }
 
-  // Bir karenin çizim listesi (kontur dahil, ilk sırada). Koordinatlar ALT-ORTA noktaya göre (0,0).
-  // o: {frame, bob, breath, reduced, headless, costume, flip}. size 48 => N=3, 32 => N=2.
-  function render(who, size, opt, pal, acc) {
-    const w = who === 'chicken' ? 'chicken' : 'knight';
-    const n = size === 32 ? 2 : 3;
-    const A = ANCHOR[w];
-    const fr = ((opt.frame | 0) % 4 + 4) % 4;
-    const rd = !!opt.reduced;
-    const bob = !!opt.bob && !rd;
-    const breath = !!opt.breath && !rd && (fr & 1) === 1;
-    const warm = warmOf(opt.costume);
-    const grid = sourceCells(w, fr, opt, pal, acc, bob);
-    const axHi = Math.round(A.ax * n);
-    // Şövalye koşuda tüm gövdesiyle 1 kaynak px yukarı (mascots ChaseHD ile aynı kural).
-    const dyAll = w === 'knight' && bob && (fr & 1) === 1 ? -n : 0;
-    const px = new Map();
+  // Kaynak hücreleri -> gölgeli HD pikseller (kontursuz), ALT-ORTA noktaya göre. shiftY(hücre): dikey kayma (HD px).
+  function layerPixels(grid, who, n, warm, shiftY) {
+    const A = ANCHOR[who], axHi = Math.round(A.ax * n), px = new Map();
     for (const cell of grid.values()) {
       const base = warm ? warmHex(cell.col, warm) : cell.col;
       const at = (dx, dy) => grid.get(cellKey(cell.c + dx, cell.r + dy));
-      const up = at(0, -1), lf = at(-1, 0), dn = at(0, 1), rt = at(1, 0);
       // Kenar: renk değişimi; şekilli skinlerde malzeme değişimi (tonlar zaten elle konur, blok blok kabarmaz).
       const fark = (k) => !k || (cell.mal ? k.mal !== cell.mal : k.col !== cell.col);
-      const eU = fark(up), eL = fark(lf), eD = fark(dn), eR = fark(rt);
+      const eU = fark(at(0, -1)), eL = fark(at(-1, 0)), eD = fark(at(0, 1)), eR = fark(at(1, 0));
       const hi = light(base, 0.12), sh = shade(base, 0.12);
       const x0 = cell.c * n - axHi;
-      const y0 = (cell.r - A.bot - 1) * n + dyAll + (breath && cell.part !== 'leg' ? 1 : 0);
+      const y0 = (cell.r - A.bot - 1) * n + (shiftY ? shiftY(cell) : 0);
       for (let i = 0; i < n; i++) {
         for (let j = 0; j < n; j++) {
           let c = base;
@@ -648,7 +667,42 @@
         }
       }
     }
-    const body = Array.from(px.values());
+    return Array.from(px.values());
+  }
+  // Hareketli çizimin kol ve eşya takımı: { arm: renkler, weapon: {reach, half, glow, at(boy, en)} }. Eşya yatay (açı 0) okunur.
+  function armKit(rs, opt, n) {
+    const s = sekilOf({ sekil: rs.sekil, costume: opt.costume }), pal = rs.pal;
+    const kos = KT ? KT.al(opt.costume, 'knight') : null;
+    const k = s ? KS.kolRenk(s, pal) : { ust: (kos && kos.kol) || pal.H, el: pal.G };
+    const flat = { ang: 0, len: 9 }, src = swordCells(flat);
+    const cells = s ? KS.silah(s, flat, pal) : (KT && KT.silah(opt.costume, src)) || src.map((q) => ({ x: q.x, y: q.y, c: q.kind === 'blade' ? SW.blade : SW[q.kind] }));
+    const list = sekilSilahPx(n, cells, -(n >> 1), -(n >> 1), null, null), px = new Map(list.map((p) => [p.x * 256 + p.y, p.c]));
+    const tip = cells.reduce((a, b) => (b.x > a.x ? b : a));
+    return {
+      arm: { light: light(k.ust, 0.1), main: k.ust, dark: shade(k.ust), hand: k.el, handLight: light(k.el, 0.1), handDark: shade(k.el) },
+      weapon: { reach: (tip.x + 0.5) * n, half: Math.max(...list.map((p) => Math.abs(p.y))), glow: light(tip.c, 0.2), at: (a, b) => px.get(a * 256 + b) },
+    };
+  }
+  function outlineColor(rs, opt) {
+    const s = sekilOf({ sekil: rs.sekil, costume: opt.costume });
+    return s ? KS.kontur(s, rs.pal) : OUT;
+  }
+
+  // Bir karenin çizim listesi (kontur dahil, ilk sırada). Koordinatlar ALT-ORTA noktaya göre (0,0).
+  // o: {frame, bob, breath, reduced, headless, costume, flip}. size 48 => N=3, 32 => N=2.
+  function render(who, size, opt, pal, acc) {
+    const w = who === 'chicken' ? 'chicken' : 'knight';
+    const n = size === 32 ? 2 : 3;
+    const A = ANCHOR[w];
+    const fr = ((opt.frame | 0) % 4 + 4) % 4;
+    const rd = !!opt.reduced;
+    const bob = !!opt.bob && !rd;
+    const breath = !!opt.breath && !rd && (fr & 1) === 1;
+    const warm = warmOf(opt.costume);
+    const grid = sourceCells(w, fr, opt, pal, acc, bob);
+    // Şövalye koşuda tüm gövdesiyle 1 kaynak px yukarı (mascots ChaseHD ile aynı kural).
+    const dyAll = w === 'knight' && bob && (fr & 1) === 1 ? -n : 0;
+    const body = layerPixels(grid, w, n, warm, (cell) => dyAll + (breath && cell.part !== 'leg' ? 1 : 0));
     const s = w === 'knight' ? sekilOf(opt) : null;
     return outlineOf(body, s && KS.kontur(s, pal)).concat(body);
   }
@@ -661,6 +715,8 @@
     const w = who === 'chicken' ? 'chicken' : 'knight';
     const rs = resolve(w, opt, skinId);
     const reduced = opt.reduced != null ? !!opt.reduced : !!(g.matchMedia && g.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Akıcı hareket (sahneler): figure-motion.js aynı şekilleri kareler arasında yumuşak oynatır.
+    if (opt.smooth && FM) return FM.draw(api, ctx, w, rs, x, y, Object.assign({}, opt, { size, reduced }));
     // Kılıç modu (vitrin: idle; ChaseHD: koşu/dans/boşta): sağ kol gövdeden çıkar, kol+el+kılıç eklenir.
     const sw = !!opt.sword && w === 'knight';
     const sm = reduced ? 'idle' : (opt.mode || 'idle');
@@ -772,7 +828,7 @@
 
   const api = {
     draw, render, compare, strip, resolve, tone, shade, light, warmHex, outlineOf, basePal, accBySkin, ultimaPal, costumePal, isTema, warmOf, TEMA_KOSTUM,
-    sourceCells, SRC, SIZES: [48, 32], FRAMES: 4, OUT, DEF_ACC, DIGIT_KEY, ULT, ULT_WARM,
+    sourceCells, sourceLayers, layerPixels, armKit, outlineColor, SRC, SIZES: [48, 32], FRAMES: 4, OUT, DEF_ACC, DIGIT_KEY, ULT, ULT_WARM,
     drawSword, swordAnchor, swordSource, swordPx, esneklik, swordGeom, swordPose, armCells, swordSheet, SW, KN_TOP_NOARM,
     anchors, anchorsAt, ALIGN, KT, KS,
   };

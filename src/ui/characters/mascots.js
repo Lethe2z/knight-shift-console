@@ -412,6 +412,7 @@
   }
   requestAnimationFrame(loop);
 
+  const MAX_FPS = 60; // hızlı ekranlarda (120-144 Hz) figürler gereğinden sık çizilmesin
   class Stage {
     constructor(host, lw, lh, o) {
       o = o || {};
@@ -423,6 +424,8 @@
       this.fixed = o.scale || 0;
       this.fitH = !!o.fitH;
       this.fps = o.fps || 0; // 0 = sınırsız
+      this.smooth = !!o.smooth; // akıcı figürlü sahne (figureSize)
+      this.res = 1; // tuval pikseli / mantıksal piksel
       this.speed = 1;
       this.t = 0;
       this.acc = 0;
@@ -450,6 +453,7 @@
         s = Math.floor(this.host.clientWidth / this.lw);
         if (this.fitH && this.host.clientHeight) s = Math.min(s, Math.floor(this.host.clientHeight / this.lh));
         s = clamp(s, this.min, this.max);
+        if (this.smooth && s > 1 && s % 2 && s % 3) s--; // figür pikseli ekranda tam sayı katı olsun
       }
       this.scale = s;
       this.canvas.style.width = this.lw * s + 'px';
@@ -464,6 +468,33 @@
     }
     update() {}
     draw() {}
+    // Akıcı figürlü sahnede bir mantıksal piksele düşen figür pikseli (2 ya da 3); 1: klasik 16 px çizim (Düşük kalite).
+    figureSize() {
+      const on = this.smooth && g.DCFigure && g.DCSpritesHD && (!g.DCGfx || g.DCGfx.isHigh());
+      return !on ? 1 : this.scale % 3 === 0 ? 3 : this.scale % 2 === 0 ? 2 : 1;
+    }
+    // Sahneyi mantıksal birimlerle çizdirir; tuval çözünürlüğü figür pikseline göre seçilir.
+    drawScaled(paint) {
+      const ctx = this.ctx, n = this.figureSize();
+      if (n !== this.res) {
+        this.res = n;
+        this.canvas.width = this.lw * n;
+        this.canvas.height = this.lh * n;
+        ctx.imageSmoothingEnabled = false;
+      }
+      if (n === 1) { paint(ctx, null); return; }
+      ctx.save();
+      ctx.scale(n, n);
+      // figure(kim, skin, x, y, seçenek): klasik çizimin sol üst köşesi (x, y) yerine akıcı figür
+      paint(ctx, (who, skin, x, y, o) => {
+        const HD = g.DCSpritesHD, A = HD.SRC.ANCHOR[who];
+        ctx.restore();
+        HD.draw(ctx, who, skin, Math.round((x + A.ax) * n), Math.round((y + A.bot + 1) * n), Object.assign({ size: n * 16, t: this.t, smooth: true, reduced: reducedMotion() }, o));
+        ctx.save();
+        ctx.scale(n, n);
+      });
+      ctx.restore();
+    }
     setMode() {}
     dispose() {
       if (this.dead) return;
@@ -483,7 +514,7 @@
   // ---- Kovalamaca sahnesi (56x20) ----
   class Chase extends Stage {
     constructor(host, o) {
-      super(host, 56, 20, o);
+      super(host, 56, 20, Object.assign({}, o, { smooth: true }));
       this.focus = o.focus || '';
       this.mode = o.mode || 'run'; // run | idle | dance
       this.stones = [3, 15, 27, 38, 49].map((x) => ({ x }));
@@ -497,7 +528,7 @@
       if (reducedMotion()) return 2;
       // Boşta (idle) kovalamaca 15 fps'e düşer.
       if (this.mode === 'idle') return this.fps ? Math.min(this.fps, 15) : 15;
-      return this.fps;
+      return this.fps || MAX_FPS;
     }
     update(dt) {
       this.t += dt;
@@ -516,8 +547,9 @@
       for (const d of this.dust) { d.life -= dt; d.x -= 9 * dt; d.y -= 3 * dt; }
       this.dust = this.dust.filter((d) => d.life > 0);
     }
-    draw() {
-      const ctx = this.ctx, t = this.t;
+    draw() { this.drawScaled((ctx, figure) => this.paint(ctx, figure)); }
+    paint(ctx, figure) {
+      const t = this.t;
       const th = theme(), doom = th === 'doom', xmas = th === 'yilbasi', cth = th === 'cthulhu', stp = th === 'steampunk', cyb = th === 'cyberpunk';
       const kx = this.focus === 'knight' ? 22 : 8;
       const cx = this.focus === 'chicken' ? 22 : 35;
@@ -534,6 +566,15 @@
       ctx.fillStyle = doom ? '#ff6a1a' : cth ? '#3fbf8f' : stp ? '#ffb347' : cyb ? '#00f0ff' : '#6b6373';
       for (const d of this.dust) ctx.fillRect(Math.floor(d.x), Math.floor(d.y), 1, 1);
 
+      if (figure) {
+        const costume = doom ? 'doom' : xmas ? 'xmas' : mc;
+        if (showK) {
+          ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(kx, 19, 11, 1);
+          figure('knight', null, kx, 2, { mode, costume, headless: xmas, sword: true });
+        }
+        if (showC) figure('chicken', null, cx, 10, { mode, costume });
+        return;
+      }
       let frame = 0, bob = 0;
       if (mode === 'run') { frame = Math.floor(t / 0.07) % 4; bob = frame % 2 === 1 ? -1 : 0; }
       else if (mode === 'dance') { frame = Math.floor(t * 4) % 4; bob = Math.floor(t * 2) % 2 ? -1 : 0; }
@@ -572,15 +613,13 @@
       this.focus = o.focus || '';
       this.mode = o.mode || 'run'; // run | idle | dance
       this.stones = [6, 46, 86, 128, 166].map((x) => ({ x }));
-      this.dust = [];
-      this.lastStep = -1;
     }
     get zeminSatir() { return HD_H - HD_GROUND; }
     setMode(m) { this.mode = m; }
     frameCap() {
       if (reducedMotion()) return 2;
       if (this.mode === 'idle') return this.fps ? Math.min(this.fps, 15) : 15;
-      return this.fps;
+      return this.fps || MAX_FPS;
     }
     update(dt) {
       this.t += dt;
@@ -590,14 +629,6 @@
         s.x -= sp * dt;
         if (s.x < -6) s.x += HD_W + 12;
       }
-      const kx = this.focus === 'knight' ? 88 : 60;
-      const step = Math.floor(this.t / 0.07);
-      if (m === 'run' && step !== this.lastStep) {
-        this.lastStep = step;
-        if (step % 2 === 0) this.dust.push({ x: kx + 4, y: HD_GROUND - 1, life: 0.4 });
-      }
-      for (const d of this.dust) { d.life -= dt; d.x -= 12 * dt; d.y -= 4 * dt; }
-      this.dust = this.dust.filter((d) => d.life > 0);
     }
     draw() {
       const HD = g.DCSpritesHD;
@@ -620,23 +651,15 @@
       ctx.fillStyle = doom ? '#7a2a14' : cth ? '#27483f' : stp ? '#6e4b2a' : cyb ? '#32295c' : tk ? tk.tas : '#4a4256';
       for (const s of this.stones) { ctx.fillRect(Math.floor(s.x), HD_GROUND + 2, yolCss ? 3 : 5, yolCss ? 1 : 2); }
       ctx.fillStyle = doom ? '#ff6a1a' : cth ? '#3fbf8f' : stp ? '#ffb347' : cyb ? '#00f0ff' : '#6b6373';
-      for (const d of this.dust) ctx.fillRect(Math.floor(d.x), Math.floor(d.y), 1, 1);
-
-      // Kareler: koşu 4 bacak karesi; dans 4 kare + sallanma; boşta 2 kare nefes
-      let kf = 0, kBob = false, kBreath = false, cf = 0, cBob = false, kAx = 60, cAx = 124;
-      if (mode === 'run') {
-        kf = Math.floor(t / 0.07) % 4; kBob = true;
-        cf = Math.floor(t / 0.11) % 4; cBob = true;
-      } else if (mode === 'dance') {
-        kf = Math.floor(t * 4) % 4; kBob = Math.floor(t * 2) % 2 === 1;
-        cf = Math.floor(t * 8) % 4; cBob = true;
-      } else {
-        kf = Math.floor(t * 1.6) % 2; kBreath = true;
-        cf = Math.floor(t * 1.2) % 2; cBob = false;
+      const kAx = this.focus === 'knight' ? 88 : 60;
+      if (mode === 'run' && g.DCFigure) {
+        for (const d of g.DCFigure.dust(t, 3)) { ctx.globalAlpha = d.alpha; ctx.fillRect(kAx + d.x, HD_GROUND + d.y, 2, 2); }
+        ctx.globalAlpha = 1;
       }
+
+      let cAx = 124;
       // Tavuk kaçar: koşuda ileri-geri salınan açıklık (kovalama hissi)
       if (mode === 'run') cAx = 124 + Math.round(4 * Math.sin(t * 1.7));
-      if (this.focus === 'knight') kAx = 88;
       if (this.focus === 'chicken') cAx = 88;
       const showK = this.focus !== 'chicken', showC = this.focus !== 'knight';
       // Ayak golgesi: yari saydam koyu yatay sekiller
@@ -644,13 +667,9 @@
       if (showK) { ctx.fillRect(kAx - 12, HD_GROUND, 24, 1); ctx.fillRect(kAx - 9, HD_GROUND + 1, 18, 1); }
       if (showC) { ctx.fillRect(cAx - 12, HD_GROUND, 24, 1); ctx.fillRect(cAx - 9, HD_GROUND + 1, 18, 1); }
 
-      // Yılbaşı: şapkalı kafa (orijinal headless kuralı: tüy satırları atılır); kılıç gövdeyle aynı kaydırmada.
-      if (showK) {
-        // Kılıç modu: kol + el + kılıç sprites-hd draw içinde (gövdeyle aynı bob/nefes kuralı).
-        const kOpt = { size: 48, frame: kf, t, bob: kBob, breath: kBreath, costume, headless: xmas, reduced: reducedMotion(), sword: true, mode };
-        HD.draw(ctx, 'knight', null, kAx, HD_GROUND, kOpt);
-      }
-      if (showC) HD.draw(ctx, 'chicken', null, cAx, HD_GROUND, { size: 48, frame: cf, t, bob: cBob, costume, reduced: reducedMotion() });
+      const look = { size: 48, t, mode, costume, smooth: true, reduced: reducedMotion() };
+      if (showK) HD.draw(ctx, 'knight', null, kAx, HD_GROUND, Object.assign({ headless: xmas, sword: true }, look));
+      if (showC) HD.draw(ctx, 'chicken', null, cAx, HD_GROUND, look);
     }
   }
 
@@ -658,7 +677,7 @@
   const B = { SX: 16, CX: 44, CY: 27, PX: 108, PY: 22, GROUND: 36 };
   class Battle extends Stage {
     constructor(host, o) {
-      super(host, 120, 40, o);
+      super(host, 120, 40, Object.assign({}, o, { smooth: true }));
       this.imps = [];
       this.parts = [];
       this.booms = [];
@@ -806,8 +825,9 @@
       }
       this.parts = this.parts.filter((p) => p.life > 0 && p.y < 38);
     }
-    draw() {
-      const ctx = this.ctx, t = this.t, { SX, CX, CY, PX, PY } = B;
+    draw() { this.drawScaled((ctx, figure) => this.paint(ctx, figure)); }
+    paint(ctx, figure) {
+      const t = this.t, { SX, CX, CY, PX, PY } = B;
       ctx.clearRect(0, 0, 120, 40);
 
       // Kızıl taş zemin + lav çatlakları
@@ -838,7 +858,8 @@
       // Slayer (DOOM kostümü): şotgun ya da testere
       const pal = SLAYER_PAL;
       const ky = 19;
-      paintKnight(ctx, SX, ky, pal, 0, true, null, false, null, { s: sekilOf(null, 'doom'), t });
+      if (figure) figure('knight', null, SX, ky, { mode: 'idle', costume: 'doom' });
+      else paintKnight(ctx, SX, ky, pal, 0, true, null, false, null, { s: sekilOf(null, 'doom'), t });
       const gx = SX + 9 - Math.round(this.recoil);
       const hy = ky + 8;
       if (Math.floor(t / 5) % 2 === 0) {
@@ -861,7 +882,8 @@
 
       // Cyber-tavuk (kırmızı vizör, beyaz gövde)
       const hb = this.chickT < 0.15 ? 2 : 0;
-      drawChicken(ctx, CX, CY, Math.floor(t * 4) % 4, hb, true, false);
+      if (figure) figure('chicken', null, CX, CY, { mode: 'dance', costume: 'doom' });
+      else drawChicken(ctx, CX, CY, Math.floor(t * 4) % 4, hb, true, false);
 
       // Ateş topları
       for (const b of this.balls) {
@@ -916,7 +938,7 @@
   const PV = 24;
   class Preview extends Stage {
     constructor(host, who, sk, o) {
-      super(host, PV, PV, { scale: o.scale });
+      super(host, PV, PV, { scale: o.scale, smooth: true });
       this.who = who;
       this.sk = sk;
       this.locked = !!o.locked;
@@ -925,13 +947,22 @@
       this.dirty = true;
     }
     anim() { return this.idle && !reducedMotion(); }
-    frameCap() { return this.anim() ? 12 : 2; }
+    frameCap() { return this.anim() ? 15 : 2; }
     needsDraw() { return this.anim() || this.dirty; }
     update(dt) { if (this.anim()) this.t += dt; }
     draw() {
       this.dirty = false;
-      const ctx = this.ctx, t = this.t, anim = this.anim();
+      this.drawScaled((ctx, figure) => this.paint(ctx, figure));
+    }
+    paint(ctx, figure) {
+      const t = this.t, anim = this.anim();
       ctx.clearRect(0, 0, PV, PV);
+      if (figure) {
+        const chicken = this.who === 'chicken';
+        if (!chicken) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(7, PV - 1, 11, 1); }
+        figure(this.who, this.sk ? this.sk.id : 'klasik', chicken ? 8 : 7, chicken ? 11 : 6, { mode: 'idle', mono: this.locked ? KILIT : null });
+        return;
+      }
       const bob = anim && Math.floor(t * 1.6) % 2 ? -1 : 0;
       const la = this.locked ? null : accLookFor(this.who, this.sk);
       if (this.who === 'chicken') {

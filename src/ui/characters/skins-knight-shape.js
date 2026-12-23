@@ -468,27 +468,36 @@
   // Şeklin hücreleri: Map("x,y" -> {x, y, c, m, ch, part}). part: 'leg' (nefeste sabit) | 'up'.
   // o: {kolsuz (kılıç modu: sağ kolu çağıran çizer), t (salınan parçalar), reduced}
   function hucreler(s, kare, pal, o) {
-    const f = ((kare | 0) % 4 + 4) % 4, op = o || {};
     const out = new Map();
-    const koy = (rec, tag, rows, x0, y0, part) => {
+    for (const k of katmanlar(s, kare, pal, o)) for (const h of k.hucreler) out.set(h.x + ',' + h.y, h);
+    return out;
+  }
+  // Aynı hücreler, çizim sırasına göre katmanlar: [{ad: cloth|rigid|legs|body|head, titrek, hucreler}].
+  // cloth: kareleri olan kumaş (pelerin, atkı); titrek: zamanla iki hâl arasında değişen parça. o.t null: ikinci hâl.
+  function katmanlar(s, kare, pal, o) {
+    const f = ((kare | 0) % 4 + 4) % 4, op = o || {}, out = [];
+    const koy = (ad, rec, tag, rows, x0, y0, part, titrek) => {
+      const liste = [];
       for (let r = 0; r < rows.length; r++) for (let i = 0; i < rows[r].length; i++) {
         if (rows[r][i] === '.') continue;
         const b = boya(rec, rows[r][i], pal);
-        if (b) out.set((x0 + i) + ',' + (y0 + r), { x: x0 + i, y: y0 + r, c: b.c, m: tag + b.m, ch: rows[r][i], part });
+        if (b) liste.push({ x: x0 + i, y: y0 + r, c: b.c, m: tag + b.m, ch: rows[r][i], part });
       }
+      out.push({ ad, titrek: !!titrek, hucreler: liste });
     };
-    const arka = (rec, tag, bas) => (rec.arka || []).filter((p) => !!p.bas === bas).forEach((p) => koy(rec, tag, p.kareler ? p.kareler[f] : p.rows, p.ox, p.oy, 'up'));
-    const sal = (rec, tag, bas) => (rec.sal || []).filter((p) => !!p.bas === bas).forEach((p) => koy(rec, tag, p.rows[!op.reduced && Math.sin((op.t || 0) * p.hiz) > 0 ? 1 : 0], p.ox, p.oy, 'up'));
+    const arka = (rec, tag, bas) => (rec.arka || []).filter((p) => !!p.bas === bas).forEach((p) => koy(p.kareler ? 'cloth' : bas ? 'head' : 'rigid', rec, tag, p.kareler ? p.kareler[f] : p.rows, p.ox, p.oy, 'up'));
+    const hal = (p) => (op.t === null || (!op.reduced && Math.sin((op.t || 0) * p.hiz) > 0) ? 1 : 0);
+    const sal = (rec, tag, bas) => (rec.sal || []).filter((p) => !!p.bas === bas).forEach((p) => koy(bas ? 'head' : 'cloth', rec, tag, p.rows[hal(p)], p.ox, p.oy, 'up', true));
     arka(s.govde, 'g', false);
     if (s.bas === s.govde || s.bas.arka) arka(s.bas, 'b', true);
     sal(s.govde, 'g', false);
-    koy(s.govde, 'g', BACAK[s.govde.bacak][f], 0, 12, 'leg');
-    koy(s.govde, 'g', s.govde.ust, -2, 7, 'up');
+    koy('legs', s.govde, 'g', BACAK[s.govde.bacak][f], 0, 12, 'leg');
+    koy('body', s.govde, 'g', s.govde.ust, -2, 7, 'up');
     if (!op.kolsuz) {
       const k = kolRenk(s, pal);
-      [k.ust, k.alt, k.el].forEach((c, i) => out.set('8,' + (8 + i), { x: 8, y: 8 + i, c, m: i === 2 ? 'el' : 'kol', ch: 'H', part: 'up' }));
+      out.push({ ad: 'body', hucreler: [k.ust, k.alt, k.el].map((c, i) => ({ x: 8, y: 8 + i, c, m: i === 2 ? 'el' : 'kol', ch: 'H', part: 'up' })) });
     }
-    koy(s.bas, 'b', s.bas.bas, -2, -2, 'up');
+    koy('head', s.bas, 'b', s.bas.bas, -2, -2, 'up');
     sal(s.bas, 'b', true);
     return out;
   }
@@ -544,7 +553,7 @@
     return out;
   }
 
-  const api = { SEKIL, KOSTUM, KOSTUMLER, BACAK, SILAH, MALZEME, SABIT, tonlar, al, coz, hucreler, kolRenk, tutus, basHucre, kontur, silah };
+  const api = { SEKIL, KOSTUM, KOSTUMLER, BACAK, SILAH, MALZEME, SABIT, tonlar, al, coz, hucreler, katmanlar, kolRenk, tutus, basHucre, kontur, silah };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else g.DCSkinSekil = api;
 })(typeof window !== 'undefined' ? window : globalThis);

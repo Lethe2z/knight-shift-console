@@ -1728,7 +1728,7 @@
         const pos = D.AVATAR_POS[who];
         groundContact(ctx, pos.ax, pos.ay, who === 'knight' ? 18 : 14, floorC);
         const skin = m.skin[who === 'knight' ? 'k' : 'c'];
-        SH.draw(ctx, who, skin, pos.ax, pos.ay, { size: 32, frame: Math.floor(t * 4), t, bob: 0, flip: false, sword: who === 'knight', costume: SH.isTema && SH.isTema(theme) ? theme : null });
+        SH.draw(ctx, who, skin, pos.ax, pos.ay, { size: 32, t, smooth: true, reduced: red, sword: who === 'knight', costume: SH.isTema && SH.isTema(theme) ? theme : null });
       }
     }
   }
