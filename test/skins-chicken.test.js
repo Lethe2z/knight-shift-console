@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/skins-chicken.test.js   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { chicken } = require('../skins-chicken');
+const { chicken } = require('../src/shared/skins-chicken');
 
 const ACC_IDS = new Set([
   'crown', 'wizard', 'pirate', 'cowboy', 'tophat', 'party', 'chef', 'viking', 'halo', 'flower',

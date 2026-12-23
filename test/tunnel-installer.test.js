@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { CLOUDFLARED, createInstaller, checkUrl, MAX_REDIRECTS } = require('../tunnel-installer');
+const { CLOUDFLARED, createInstaller, checkUrl, MAX_REDIRECTS } = require('../src/main/chat/tunnel-installer');
 
 const TMP_ROOT = __dirname;
 
@@ -408,7 +408,7 @@ test('baseDir zorunlu', () => {
 });
 
 test('ag hatalari anlasilir Turkce iletiye cevrilir (friendlyNetError)', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'tunnel-installer.js'), 'utf8');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/main/chat/tunnel-installer.js'), 'utf8');
   assert.match(src, /function friendlyNetError/);
   assert.match(src, /error: reason \|\| friendlyNetError\(e\)/);
   assert.match(src, /İnternet bağlantısı kurulamadı/);

@@ -8,10 +8,10 @@ const crypto = require('crypto');
 const { EventEmitter } = require('events');
 const childProcess = require('child_process');
 const WebSocket = require('ws');
-const { createChatManager, isTunnelBinaryName, isLanIPv4 } = require('../chat-manager');
+const { createChatManager, isTunnelBinaryName, isLanIPv4 } = require('../src/main/chat/chat-manager');
 
 const ROOT = path.join(__dirname, '..');
-const PROC = path.join(ROOT, 'chat-server-proc.js');
+const PROC = path.join(ROOT, 'src/main/chat/chat-server-proc.js');
 const tmpDirs = [];
 const managers = [];
 

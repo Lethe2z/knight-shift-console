@@ -1,0 +1,230 @@
+'use strict';
+// Lobi ana surec katmani: ayar dosyasi (lobi-config.json), kimlik (chat-identity.json ile ayni bicim)
+// ve lobi-client'i baglar. Arayuz (preload -> window.dc.lobi) bu API'yi kullanir.
+// Ag, dosya ve kimlik disaridan enjekte edilebilir (test icin).
+
+const fs = require('fs');
+const path = require('path');
+const { readJson, writeJsonAtomic } = require('../json-store');
+const { createLobiClient, normalizeLobiUrl, validRoom } = require('./lobby-client');
+const { generateIdentity, fingerprint, fpDisplay, sign, verify } = require('./chat-identity');
+const { isPublicKey, validateName } = require('./chat-protocol');
+
+const CONFIG_FILE = 'lobi-config.json';
+const IDENTITY_FILE = 'chat-identity.json';
+
+// Ayar dosyasini sinar. Varsayilan KAPALI (visible false, shareRoom false).
+function sanitizeConfig(raw) {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  let url = '';
+  if (typeof o.url === 'string' && o.url) {
+    const r = normalizeLobiUrl(o.url);
+    if (r.ok) url = r.base;
+  }
+  let name = '';
+  if (typeof o.name === 'string' && o.name) {
+    const nm = validateName(o.name);
+    if (nm.ok) name = nm.name;
+  }
+  return { v: 1, url, name, visible: o.visible === true, shareRoom: o.shareRoom === true };
+}
+
+// Kimlik dosyasini sinar ve kendini imzayla dogrular (chat-manager parseIdentity ile ayni kural).
+function parseIdentity(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const j = raw.privateJwk;
+  if (
+    !isPublicKey(raw.publicKey) ||
+    !j || typeof j !== 'object' ||
+    j.kty !== 'OKP' || j.crv !== 'Ed25519' ||
+    typeof j.d !== 'string' || j.x !== raw.publicKey
+  ) {
+    return null;
+  }
+  try {
+    const probe = 'dc-lobi-selftest';
+    const priv = { kty: 'OKP', crv: 'Ed25519', d: j.d, x: j.x };
+    if (!verify(raw.publicKey, probe, sign(priv, probe))) return null;
+    return { ok: true, publicKey: raw.publicKey, privateJwk: priv, fp: fingerprint(raw.publicKey) };
+  } catch {
+    return null;
+  }
+}
+
+// Varsayilan kimlik: dir/chat-identity.json. Yoksa uretir; bozuksa YENIDEN URETMEZ.
+function defaultIdentityLoader(dir, store) {
+  try {
+    const file = path.join(dir, IDENTITY_FILE);
+    const exists = typeof store.exists === 'function' ? store.exists(file) : fs.existsSync(file);
+    if (!exists) {
+      const gen = generateIdentity();
+      store.write(file, { publicKey: gen.publicKey, privateJwk: gen.privateJwk });
+    }
+    const id = parseIdentity(store.read(file, null));
+    if (!id) return { ok: false, error: 'Kimlik dosyası bozuk; Lobi kullanılamıyor' };
+    return id;
+  } catch {
+    return { ok: false, error: 'Kimlik dosyası okunamadı' };
+  }
+}
+
+function createLobiMain(opts) {
+  const o = opts || {};
+  if (!o.dir || typeof o.dir !== 'string') throw new TypeError('Lobi veri klasörü gerekli');
+  const emit = typeof o.emit === 'function' ? o.emit : () => {};
+  const store = o.store || { read: readJson, write: writeJsonAtomic };
+  const roomAddress = typeof o.roomAddress === 'function' ? o.roomAddress : async () => null;
+  // Baglanma kapisi (sohbet tercihi): false iken gorunur olsa bile baglanilmaz. Varsayilan: her zaman izinli.
+  const allowConnectFn = typeof o.allowConnect === 'function' ? o.allowConnect : () => true;
+  function allowConnect() {
+    try {
+      return allowConnectFn() === true;
+    } catch (e) {
+      return false;
+    }
+  }
+  const configPath = path.join(o.dir, CONFIG_FILE);
+
+  let cfg = sanitizeConfig(store.read(configPath, null));
+
+  const identity = typeof o.identityLoader === 'function'
+    ? o.identityLoader(o.dir)
+    : defaultIdentityLoader(o.dir, store);
+
+  let client = null;
+  if (identity && identity.ok) {
+    client = createLobiClient({
+      identity,
+      WebSocket: o.WebSocket,
+      emit,
+      now: o.now,
+      setTimer: o.setTimer,
+      clearTimer: o.clearTimer,
+      rng: o.rng,
+      // Oda adresi yalniz paylasim acikken ve her hello/beat aninda okunur.
+      roomProvider: async () => (cfg.shareRoom ? validRoom(await roomAddress()) : null),
+    });
+  }
+  const idError = identity && !identity.ok ? identity.error : 'Kimlik yok';
+
+  function fail(error) {
+    return { ok: false, error };
+  }
+
+  function save() {
+    store.write(configPath, cfg);
+  }
+
+  // Ayarin gerektirdigi baglanti durumunu uygular.
+  function applyConfig() {
+    if (!client) return;
+    client.configure({ url: cfg.url, name: cfg.name });
+    if (cfg.visible && allowConnect()) client.connect();
+    else client.disconnect();
+  }
+
+  if (client) applyConfig();
+
+  // Kapi kosulu degisince (ornegin sohbet tercihi verildi) baglanti durumunu yeniden uygular.
+  function refresh() {
+    if (!client) return fail(idError);
+    applyConfig();
+    return { ok: true };
+  }
+
+  function get() {
+    const s = client ? client.state() : { state: 'off', error: idError, users: [], history: [], bans: [], you: null };
+    return {
+      config: { ...cfg },
+      state: s.state,
+      error: s.error,
+      users: s.users,
+      history: s.history,
+      bans: s.bans || [],
+      identity: client
+        ? { fp: identity.fp, publicKey: identity.publicKey }
+        : null,
+      admin: !!(s.you && s.you.admin),
+      blocked: !allowConnect(),
+    };
+  }
+
+  // Ayar kismi guncellenir: url, name, visible, shareRoom. Gecersiz alan tum degisikligi reddeder.
+  function setConfig(partial) {
+    if (!partial || typeof partial !== 'object') return fail('Geçersiz ayar');
+    const next = { ...cfg };
+    if ('url' in partial) {
+      if (partial.url === '' || partial.url === null) {
+        next.url = '';
+      } else {
+        const r = normalizeLobiUrl(partial.url);
+        if (!r.ok) return fail(r.error);
+        next.url = r.base;
+      }
+    }
+    if ('name' in partial) {
+      if (partial.name === '' || partial.name === null) {
+        next.name = '';
+      } else {
+        const nm = validateName(partial.name);
+        if (!nm.ok) return fail(nm.error);
+        next.name = nm.name;
+      }
+    }
+    if ('visible' in partial) {
+      if (typeof partial.visible !== 'boolean') return fail('visible true/false olmalı');
+      next.visible = partial.visible;
+    }
+    if ('shareRoom' in partial) {
+      if (typeof partial.shareRoom !== 'boolean') return fail('shareRoom true/false olmalı');
+      next.shareRoom = partial.shareRoom;
+    }
+    if (!client) return fail(idError);
+    const shareChanged = next.shareRoom !== cfg.shareRoom;
+    cfg = { v: 1, ...next };
+    save();
+    applyConfig();
+    if (shareChanged && cfg.visible && client) client.restart();
+    return { ok: true, config: { ...cfg } };
+  }
+
+  function need() {
+    return client ? null : fail(idError);
+  }
+
+  function send(text) {
+    return need() || client.sendChat(text);
+  }
+
+  function kick(fp) {
+    return need() || client.kick(fp);
+  }
+
+  function ban(fp) {
+    return need() || client.ban(fp);
+  }
+
+  function unban(fp) {
+    return need() || client.unban(fp);
+  }
+
+  // Engel listesini ister (yalniz yonetici). Yanit 'bans' olayi ve get().bans ile gelir.
+  function banlist() {
+    return need() || client.banlist();
+  }
+
+  // Kimligim: parmak izi (goruntu bicimi dahil) ve GENEL anahtar. Ozel anahtar asla cikmaz.
+  function me() {
+    if (!client) return fail(idError);
+    return { ok: true, fp: identity.fp, display: fpDisplay(identity.fp), publicKey: identity.publicKey };
+  }
+
+  function shutdown() {
+    if (client) client.shutdown();
+    return { ok: true };
+  }
+
+  return { get, setConfig, send, kick, ban, unban, banlist, me, refresh, shutdown };
+}
+
+module.exports = { createLobiMain, sanitizeConfig, parseIdentity, defaultIdentityLoader, CONFIG_FILE, IDENTITY_FILE };

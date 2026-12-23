@@ -8,8 +8,8 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const JS = read('atari.js');
-const CSS = read('atari.css');
+const JS = read('src/ui/atari/atari.js');
+const CSS = read('src/ui/atari/atari.css');
 
 function fnSource(name) {
   const m = new RegExp(`(async )?function ${name}\\(([^)]*)\\) \\{[\\s\\S]*?\\n  \\}\\n`).exec(JS);

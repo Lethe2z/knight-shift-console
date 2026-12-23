@@ -6,9 +6,9 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const PV = require('../providers');
-const H = require('../history-utils');
-const S = require('../history-store');
+const PV = require('../src/shared/providers');
+const H = require('../src/main/history-utils');
+const S = require('../src/main/history-store');
 
 test('kimlikler: iki yuva (sol/sağ) ve üç sağlayıcı (claude, gemini, gpt)', () => {
   assert.deepEqual(PV.SLOTS, ['left', 'right']);

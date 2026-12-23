@@ -11,7 +11,7 @@ const {
   authMessage,
   freqMessage,
   frespMessage,
-} = require('../chat-identity');
+} = require('../src/main/chat/chat-identity');
 
 test('generateIdentity: 32 bayt ortak anahtar (base64url) ve JWK ozel anahtar', () => {
   const id = generateIdentity();

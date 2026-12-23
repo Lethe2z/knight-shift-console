@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R = require('../rule-presets.js');
+const R = require('../src/shared/rule-presets.js');
 
 const mk = () => {
   let s = R.empty();
@@ -95,10 +95,10 @@ test('kaynak güvenliği: arayüz innerHTML kullanmaz, IPC handleSecure, uygulam
   const fs = require('node:fs');
   const path = require('node:path');
   const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  const ui = rd('rule-presets-ui.js');
+  const ui = rd('src/ui/settings/rule-presets-ui.js');
   assert.ok(!/\.innerHTML\s*=|insertAdjacentHTML\(|\beval\(/.test(ui));
   assert.ok(!/cliSend|\.send\(/.test(ui));
-  assert.match(rd('main.js'), /handleSecure\('panel:presetsGet'/);
-  assert.match(rd('main.js'), /handleSecure\('panel:presetsSave'/);
-  assert.match(rd('panel-tabs.js'), /placeholder: RULES_EXAMPLE/);
+  assert.match(rd('src/main/main.js'), /handleSecure\('panel:presetsGet'/);
+  assert.match(rd('src/main/main.js'), /handleSecure\('panel:presetsSave'/);
+  assert.match(rd('src/ui/app/panel-tabs.js'), /placeholder: RULES_EXAMPLE/);
 });

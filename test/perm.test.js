@@ -3,9 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const SU = require('../session-utils.js');
-const C = require('../codex-parser.js');
-const A = require('../agy-parser.js');
+const SU = require('../src/shared/session-utils.js');
+const C = require('../src/main/agents/codex-parser.js');
+const A = require('../src/main/agents/agy-parser.js');
 const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('izin düzeyi: sağlayıcıya göre geçerli değerler; oturum seçimi varsayılanı ezer', () => {
@@ -47,7 +47,7 @@ test('agy: --mode yalnızca plan | accept-edits | auto', () => {
 });
 
 test('ana süreç: izin düzeyi bayraklara bağlanır, plan kazanır; yeni IPC yok (durum zaten oturum durumunda)', () => {
-  const m = rd('main.js');
+  const m = rd('src/main/main.js');
   assert.match(m, /else if \(perm === 'edits'\) a\.push\('--permission-mode', 'acceptEdits'\)/);
   assert.match(m, /else if \(perm === 'full'\) a\.push\('--permission-mode', 'bypassPermissions'\)/);
   assert.match(m, /perm === 'full' \? 'danger-full-access' : GPT_SANDBOX/);

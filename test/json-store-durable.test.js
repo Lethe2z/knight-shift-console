@@ -13,10 +13,10 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const JS = require('../json-store');
-const V = require('../vitrin-utils');
-const PM = require('../progress-main');
-const VM = require('../vitrin-main');
+const JS = require('../src/main/json-store');
+const V = require('../src/shared/showroom-utils');
+const PM = require('../src/main/progress-main');
+const VM = require('../src/main/showroom-main');
 
 const TEST_DIR = __dirname;
 
@@ -287,16 +287,16 @@ test('(11a) bildirim: onNotice bekleyeni hemen verir, sonrakileri iletir, kaldı
 }));
 
 test('(11b) kaynak taraması: kayıt uyarı UI innerHTML içermez; preload kanalı ve main bildirimi var', () => {
-  const ui = fs.readFileSync(path.join(TEST_DIR, '..', 'kayit-uyari-ui.js'), 'utf8');
+  const ui = fs.readFileSync(path.join(TEST_DIR, '..', 'src/ui/app/save-warning-ui.js'), 'utf8');
   assert.equal(/innerHTML/.test(ui), false, 'innerHTML kullanılmıyor');
   assert.ok(/textContent/.test(ui));
-  const pre = fs.readFileSync(path.join(TEST_DIR, '..', 'preload.js'), 'utf8');
+  const pre = fs.readFileSync(path.join(TEST_DIR, '..', 'src/main/preload.js'), 'utf8');
   assert.ok(pre.includes("onStorageNotice: subscribe('storage:notice')"));
-  const main = fs.readFileSync(path.join(TEST_DIR, '..', 'main.js'), 'utf8');
+  const main = fs.readFileSync(path.join(TEST_DIR, '..', 'src/main/main.js'), 'utf8');
   assert.ok(main.includes("sendToWin('storage:notice'"));
   assert.ok(main.includes('JS.onNotice('));
-  const html = fs.readFileSync(path.join(TEST_DIR, '..', 'index.html'), 'utf8');
-  assert.ok(html.includes('src="kayit-uyari-ui.js"'));
+  const html = fs.readFileSync(path.join(TEST_DIR, '..', 'src/ui/index.html'), 'utf8');
+  assert.ok(html.includes('src="app/save-warning-ui.js"'));
 });
 
 test('(12a) varsayilan aralik: yazimlar sicak yolda yedek I/O yapmaz; flushBackups son veriye esitler', () => withDir((dir) => {
@@ -379,7 +379,7 @@ test('(12d) ayni bozuk ana dosya 4 kez okununca TEK kanit kopyasi; farkli icerik
 }));
 
 test('(12e) main.js before-quit icinde JS.flushBackups cagrilir', () => {
-  const main = fs.readFileSync(path.join(TEST_DIR, '..', 'main.js'), 'utf8');
+  const main = fs.readFileSync(path.join(TEST_DIR, '..', 'src/main/main.js'), 'utf8');
   const i = main.indexOf("app.on('before-quit'");
   assert.ok(i >= 0, 'before-quit dinleyicisi var');
   assert.ok(main.slice(i, i + 800).includes('JS.flushBackups()'));

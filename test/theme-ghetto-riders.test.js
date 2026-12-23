@@ -5,9 +5,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const M = require('../theme-monsters');
-const F = require('../theme-ghetto-figurler');
-const { sahteCtx, sahteOrtam } = require('./ghetto-ortak');
+const M = require('../src/ui/themes/theme-monsters');
+const F = require('../src/ui/themes/theme-ghetto-figures');
+const { sahteCtx, sahteOrtam } = require('./ghetto-helper');
 
 const ID = 'monster-riders';
 const HEX = /^#[0-9a-f]{6}$/;
@@ -135,7 +135,7 @@ test('yaşam döngüsü: kayıt, duraklatma, gizli belge ve temizlik', () => {
 });
 
 test('kaynak: marka adı, dış rastgelelik ve innerHTML yok', () => {
-  for (const f of ['theme-monsters.js', 'theme-ghetto-figurler.js', 'araclar/piksel-tema/ghetto.js']) {
+  for (const f of ['src/ui/themes/theme-monsters.js', 'src/ui/themes/theme-ghetto-figures.js', 'tools/pixel-themes/ghetto.js']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), k = src.toLowerCase();
     for (const w of ['honda', 'yamaha', 'suzuki', 'kawasaki', 'vespa', 'harley', 'ducati', '125cc']) assert.equal(k.includes(w), false, f + ': ' + w);
     assert.equal(/Math\.random|innerHTML/.test(src), false, f);

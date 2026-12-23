@@ -3,8 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const S = require('../social-utils.js');
-const YT = require('../yt-utils.js');
+const S = require('../src/shared/social-utils.js');
+const YT = require('../src/shared/yt-utils.js');
 
 const url = (v) => 'https://www.youtube.com/watch?v=' + v;
 
@@ -86,10 +86,10 @@ test('sınırlar: en çok 12 proje, 30 görev; bildirim rozeti 99+ ve okundu', (
 
 test('kaynak güvenliği: social-ui innerHTML kullanmaz, token/parola alanı yok; IPC handleSecure', () => {
   const root = path.join(__dirname, '..');
-  const ui = fs.readFileSync(path.join(root, 'social-ui.js'), 'utf8');
+  const ui = fs.readFileSync(path.join(root, 'src/ui/chat/social-ui.js'), 'utf8');
   assert.ok(!/\.innerHTML\s*=|insertAdjacentHTML\(|\beval\(/.test(ui));
   assert.ok(!/type:\s*'password'|placeholder:[^\n]*(token|parola|şifre)/i.test(ui));
-  const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src/main/main.js'), 'utf8');
   assert.match(main, /handleSecure\('social:get'/);
   assert.match(main, /handleSecure\('social:save'/);
 });

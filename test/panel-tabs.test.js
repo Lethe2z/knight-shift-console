@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/panel-tabs.test.js   (çalışma klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const T = require('../panel-tabs');
+const T = require('../src/ui/app/panel-tabs');
 
 const NOW = Date.UTC(2026, 11, 22, 9, 0, 0);
 

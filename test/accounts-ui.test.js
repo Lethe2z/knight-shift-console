@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const U = require('../auth-utils');
+const U = require('../src/shared/auth-utils');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -85,20 +85,20 @@ test('b) viewOf e-postayı varsayılan olarak maskeler', () => {
 });
 
 test('c) accounts-ui.js ve main.js: innerHTML yok', () => {
-  for (const f of ['accounts-ui.js', 'main.js', 'preload.js']) {
+  for (const f of ['src/ui/settings/accounts-ui.js', 'src/main/main.js', 'src/main/preload.js']) {
     assert.ok(!read(f).includes('innerHTML'), f + ' innerHTML içermemeli');
     assert.ok(!read(f).includes('insertAdjacentHTML'), f + ' insertAdjacentHTML içermemeli');
   }
 });
 
 test('c) accounts-ui.js: login/logout komutu kurmaz, window.confirm kullanmaz', () => {
-  const src = read('accounts-ui.js');
+  const src = read('src/ui/settings/accounts-ui.js');
   assert.ok(!/['"](login|logout)['"]\s*\]/.test(src), 'komut dizisi kurulmamalı');
   assert.ok(!src.includes('window.confirm('), 'tarayıcı confirm yerine uygulama içi onay');
 });
 
 test('c) main.js: login/logout komutu yalnız auth-utils whitelist üzerinden', () => {
-  const src = read('main.js');
+  const src = read('src/main/main.js');
   assert.ok(src.includes("require('./auth-main')"), 'auth-main bağlanmalı');
   assert.ok(!/\[\s*'auth'\s*,\s*'(login|logout)'/.test(src), 'auth login/logout dizisi main.js içinde elle yazılmamalı');
   assert.ok(!/\[\s*'(login|logout)'\s*\]/.test(src), 'login/logout dizisi elle yazılmamalı');
@@ -106,7 +106,7 @@ test('c) main.js: login/logout komutu yalnız auth-utils whitelist üzerinden', 
 });
 
 test('c) preload.js: auth köprüsü parola/token alanı taşımaz', () => {
-  const src = read('preload.js');
+  const src = read('src/main/preload.js');
   const block = src.slice(src.indexOf('auth: {'), src.indexOf('auth: {') + 700);
   assert.ok(block.length > 100, 'auth köprüsü bulunmalı');
   assert.ok(!/password|token|secret|apiKey/i.test(block), 'auth köprüsünde hassas alan olmamalı');

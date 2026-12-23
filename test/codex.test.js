@@ -3,8 +3,8 @@
 // Fikstürler codex 0.179.0 ile gerçek denemelerden alınmıştır (merhaba / shell listeleme / geçersiz model).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const C = require('../codex-parser');
-const PV = require('../providers');
+const C = require('../src/main/agents/codex-parser');
+const PV = require('../src/shared/providers');
 
 const line = (obj) => JSON.stringify(obj);
 const parseAll = (lines) => {

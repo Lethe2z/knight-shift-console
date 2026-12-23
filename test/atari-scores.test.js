@@ -1,18 +1,18 @@
 'use strict';
 // Calistir: node --test test/atari-scores.test.js
-// atari-scores.js CJS; lobi/score-core.js ESM oldugu icin dinamik import ile yuklenir (imza dogrulamasi icin).
+// atari-scores.js CJS; lobby-server/score-core.js ESM oldugu icin dinamik import ile yuklenir (imza dogrulamasi icin).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const identity = require('../chat-identity');
-const scores = require('../atari-scores');
+const identity = require('../src/main/chat/chat-identity');
+const scores = require('../src/main/atari-scores');
 
 let core;
 let lobiCore;
 test.before(async () => {
-  core = await import(pathToFileURL(path.join(__dirname, '..', 'lobi', 'score-core.js')).href);
-  lobiCore = await import(pathToFileURL(path.join(__dirname, '..', 'lobi', 'lobi-core.js')).href);
+  core = await import(pathToFileURL(path.join(__dirname, '..', 'lobby-server', 'score-core.js')).href);
+  lobiCore = await import(pathToFileURL(path.join(__dirname, '..', 'lobby-server', 'lobby-core.js')).href);
 });
 
 const DIR = 'C:/sahte/veri';

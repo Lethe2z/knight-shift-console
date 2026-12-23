@@ -3,8 +3,8 @@
 // eski kayıt uyumu ve pozların pixel-art çizimi (Mascots taklit edilir; canvas gerekmez).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const PD = require('../profile-data');
-const V = require('../vitrin-utils');
+const PD = require('../src/shared/profile-data');
+const V = require('../src/shared/showroom-utils');
 
 const LV1 = 1;
 const progress = (o) => Object.assign({ level: 1, xp: 0, skin: { knight: 'klasik', chicken: 'klasik' }, tokensTotal: 0, minutesTotal: 0 }, o || {});
@@ -153,7 +153,7 @@ function fakeCtx(log) {
 test('profile-art: 10 pozun tamamı çizilir, deterministik, birbirinden farklı', () => {
   const drawn = [];
   globalThis.Mascots = { drawLook(ctx, who, skin, x, y, o) { ctx.fillRect(0, 0, 0, 0); drawn.push([who, skin, x, y, o.legFrame]); } };
-  const PA = require('../profile-art');
+  const PA = require('../src/ui/chat/profile-art');
   const sigs = new Set();
   for (const id of PD.POSE_IDS) {
     const a = []; const b = [];
@@ -171,7 +171,7 @@ test('profile-art: 10 pozun tamamı çizilir, deterministik, birbirinden farklı
 });
 
 test('profile-art: bilinmeyen poz varsayılana düşer; t=0 sabit kare', () => {
-  const PA = require('../profile-art');
+  const PA = require('../src/ui/chat/profile-art');
   const a = []; const b = [];
   PA.drawPose(fakeCtx(a), 'yok-boyle-bir-poz', null, 0);
   PA.drawPose(fakeCtx(b), PD.defaultPose(), null, 0);

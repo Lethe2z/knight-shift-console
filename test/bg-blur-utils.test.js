@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const B = require('../bg-blur-utils');
+const B = require('../src/ui/themes/bg-blur-utils');
 
 function fakeRoot() {
   const props = {};
@@ -82,7 +82,7 @@ test('d) set: clamp eder, kaydeder, listeneri çağırır; 0 sınıfı kaldırı
 });
 
 test('e) CSS: filter yalnız :root.bg-blur altında; tüm katmanlar kapsanır; negatif inset var', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'bg-blur.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src/ui/themes/bg-blur.css'), 'utf8');
   // Her filter bildirimi bir :root.bg-blur seçicisi altında olmalı (0 iken hiçbir filter uygulanmaz).
   const blocks = css.split('}').map((b) => b.trim()).filter(Boolean);
   for (const b of blocks) {
@@ -97,7 +97,7 @@ test('e) CSS: filter yalnız :root.bg-blur altında; tüm katmanlar kapsanır; n
 });
 
 test('f) kaynak: innerHTML ve Math.random yok (bg-blur-utils)', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'bg-blur-utils.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/themes/bg-blur-utils.js'), 'utf8');
   assert.ok(!src.includes('innerHTML'));
   assert.ok(!src.includes('Math.random'));
 });

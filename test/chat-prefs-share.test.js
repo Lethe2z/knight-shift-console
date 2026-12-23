@@ -3,10 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const U = require('../chat-store-utils');
-const { createChatStore, PREFS_FILE } = require('../chat-store-main');
-const { createLobiMain, CONFIG_FILE } = require('../lobi-main');
-const { generateIdentity, fingerprint } = require('../chat-identity');
+const U = require('../src/main/chat/chat-store-utils');
+const { createChatStore, PREFS_FILE } = require('../src/main/chat/chat-store-main');
+const { createLobiMain, CONFIG_FILE } = require('../src/main/chat/lobby-main');
+const { generateIdentity, fingerprint } = require('../src/main/chat/chat-identity');
 
 const DIR = 'C:/sahte/tercih-veri';
 const PFILE = path.join(DIR, PREFS_FILE);

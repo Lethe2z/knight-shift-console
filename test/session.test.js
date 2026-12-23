@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const SU = require('../session-utils');
-const { createSessionMain } = require('../session-main');
+const SU = require('../src/shared/session-utils');
+const { createSessionMain } = require('../src/main/session-main');
 
 test('sanitize: bozuk girdi güvenli varsayılana düşer', () => {
   const st = SU.sanitize({ slots: { left: { tabs: [{ id: 'x1' }, { id: 's1', name: 'a'.repeat(99), provider: 'evil', saver: { autoClear: { on: 1, maxTokens: -5 } } }], active: 'zzz' } } });
@@ -126,27 +126,27 @@ test('session-main: kalıcılık, yönerge ekleme, otomatik temizleme özeti', (
 });
 
 test('Kurallar kutusu örneği yalnızca placeholder metnidir; kişisel veri içermez', () => {
-  const PT = require('../panel-tabs');
+  const PT = require('../src/ui/app/panel-tabs');
   assert.ok(PT.RULES_EXAMPLE.length > 60 && PT.RULES_EXAMPLE.length < 600);
   assert.match(PT.RULES_EXAMPLE, /silik/);
   assert.doesNotMatch(PT.RULES_EXAMPLE, /Lethe|haiku|@|C:\\/i);
   const ad = os.userInfo().username; // geliştiren kişinin adı metne sızmasın
   if (ad.length > 3) assert.ok(!PT.RULES_EXAMPLE.toLowerCase().includes(ad.toLowerCase()), 'bilgisayar kullanıcısının adı örnekte geçmemeli');
-  const src = fs.readFileSync(path.join(__dirname, '..', 'panel-tabs.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/app/panel-tabs.js'), 'utf8');
   // gerçek değer olarak atanmamalı: yalnızca placeholder özniteliği
   assert.match(src, /placeholder: RULES_EXAMPLE/);
   assert.doesNotMatch(src, /ta\.value = RULES_EXAMPLE|value: RULES_EXAMPLE/);
 });
 
 test('yeni IPC kanalları handleSecure ile kayıtlı; ana dala gönderme yolu yok', () => {
-  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  const main = fs.readFileSync(path.join(__dirname, '..', 'src/main/main.js'), 'utf8');
   for (const ch of ['session:get', 'session:save', 'session:usage', 'skill:status', 'skill:setConfig', 'skill:pick', 'skill:publish']) {
     assert.match(main, new RegExp("handleSecure\\('" + ch + "'"), ch);
     assert.doesNotMatch(main, new RegExp("ipcMain\\.handle\\('" + ch + "'"), ch);
   }
-  const skill = fs.readFileSync(path.join(__dirname, '..', 'skill-main.js'), 'utf8');
+  const skill = fs.readFileSync(path.join(__dirname, '..', 'src/main/skill-main.js'), 'utf8');
   assert.doesNotMatch(skill, /refs\/heads\/main|--force|push', '-f/);
-  for (const f of ['session-tabs.js', 'skill-ui.js']) {
+  for (const f of ['src/ui/app/session-tabs.js', 'src/ui/settings/skill-ui.js']) {
     assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /\.innerHTML\s*=|insertAdjacentHTML\(|\beval\(/, f);
   }
 });

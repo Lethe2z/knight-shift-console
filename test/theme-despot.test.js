@@ -4,14 +4,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const F = require('../theme-despot-figurler');
-const M = require('../theme-monsters');
-const { sahteCtx } = require('./ghetto-ortak');
+const F = require('../src/ui/themes/theme-despot-figures');
+const M = require('../src/ui/themes/theme-monsters');
+const { sahteCtx } = require('./ghetto-helper');
 const oku = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
 const D = M.DESPOT_SAHNE;
 
 test('CSS ile figür katmanı aynı ölçek ve kaymayı kullanır', () => {
-  const css = oku('theme-despot.css'), k = ':root[data-theme="despot"] body::before';
+  const css = oku('src/ui/themes/theme-despot.css'), k = ':root[data-theme="despot"] body::before';
   assert.ok(css.includes(`50% calc(100% + ${D.kay(3, 900)}px) / 1920px 1080px`));
   assert.ok(css.includes(`@media (max-height: 760px) {\n  ${k} { background-position-y: calc(100% + ${D.kay(3, 760)}px); }`));
   for (const [o, w, h, mw, mh] of [[4, 2560, 1440, 1921, 1081], [6, 3840, 2160, 2561, 1441]]) {
@@ -46,8 +46,8 @@ test('kaçış turu: ekrana girer, çıkar, sonra boşluk olur; durgun halde sab
 });
 
 test('müzik: kullanıcının verdiği albüm listesi', () => {
-  assert.match(require('../music-defaults').THEME_LINKS.despot, /list=OLAK5uy_lCsCr7Fa11EAfXbi-YYiuKz3_K8ZM8Yas$/);
+  assert.match(require('../src/ui/music/music-defaults').THEME_LINKS.despot, /list=OLAK5uy_lCsCr7Fa11EAfXbi-YYiuKz3_K8ZM8Yas$/);
 });
 
 // Panel zemini: en açık sahne pikseli (#fff6e6) üstünde %75 koyu yüzey = en kötü durum
-require('./piksel-tema-ortak')('despot', { panel: '#544d56', metinler: ['#fff0e6', '#d9cfe0'], birincil: ['#f0788a', '#220a16'] });
+require('./pixel-theme-helper')('despot', { panel: '#544d56', metinler: ['#fff0e6', '#d9cfe0'], birincil: ['#f0788a', '#220a16'] });

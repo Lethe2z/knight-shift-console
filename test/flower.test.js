@@ -1,8 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const F = require('../flower-utils');
-const D = require('../vitrin-data');
+const F = require('../src/shared/flower-utils');
+const D = require('../src/shared/showroom-data');
 
 const H = 3600 * 1000;
 const T0 = Date.UTC(2026, 0, 5, 3, 0, 0); // pencere izgarasi: epoch/5sa

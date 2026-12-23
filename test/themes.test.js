@@ -7,11 +7,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const themesSrc = fs.readFileSync(path.join(ROOT, 'themes.js'), 'utf8');
-const stylesSrc = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
-const extraSrc = fs.readFileSync(path.join(ROOT, 'themes-extra.css'), 'utf8');
-const sadeSrc = fs.readFileSync(path.join(ROOT, 'theme-sade.css'), 'utf8');
-const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const themesSrc = fs.readFileSync(path.join(ROOT, 'src/ui/themes/themes.js'), 'utf8');
+const stylesSrc = fs.readFileSync(path.join(ROOT, 'src/ui/app/styles.css'), 'utf8');
+const extraSrc = fs.readFileSync(path.join(ROOT, 'src/ui/themes/themes-extra.css'), 'utf8');
+const sadeSrc = fs.readFileSync(path.join(ROOT, 'src/ui/themes/theme-plain.css'), 'utf8');
+const htmlSrc = fs.readFileSync(path.join(ROOT, 'src/ui/index.html'), 'utf8');
 
 // LIST içindeki her kayıt tek satırda: { id: '...', name: '...', desc: '...', ... sw: [...] }
 function parseList(src) {
@@ -105,7 +105,7 @@ test('steampunk için styles.css değişken blokları ve rozet kuralı var', () 
 });
 
 test('index.html steampunk rozetini içerir', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'src/ui/index.html'), 'utf8');
   assert.ok(html.includes('<span class="badge badge-steam">STEAM</span>'), 'STEAM rozeti yok');
 });
 
@@ -209,7 +209,7 @@ test('index.html ek rozetlerin hepsini içerir ve themes-extra.css bağlı', () 
     const tag = '<span class="badge ' + BADGE_CLASS[id] + '">' + info.badge + '</span>';
     assert.ok(htmlSrc.includes(tag), id + ' rozeti index.html içinde yok');
   }
-  assert.ok(htmlSrc.includes('href="themes-extra.css"'), 'themes-extra.css bağlı değil');
+  assert.ok(htmlSrc.includes('href="themes/themes-extra.css"'), 'themes-extra.css bağlı değil');
 });
 
 test('ek temalar kontrast eşiğini geçer (metin/zemin >= 4.5, muted/panel >= 4.5, on-accent/accent >= 3)', () => {
@@ -247,12 +247,12 @@ test('cyberpunk için styles.css değişken blokları ve rozet kuralı var', () 
 });
 
 test('index.html cyberpunk rozetini içerir', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'src/ui/index.html'), 'utf8');
   assert.ok(html.includes('<span class="badge badge-cyber">CYBER</span>'), 'CYBER rozeti yok');
 });
 
 // ---- Çöl Gezegeni (col) ve Galaksi Savaşı (galaksi) ----
-const fxSrc = fs.readFileSync(path.join(ROOT, 'fx.js'), 'utf8');
+const fxSrc = fs.readFileSync(path.join(ROOT, 'src/ui/themes/fx.js'), 'utf8');
 
 test('col ve galaksi listede doğru ad, açıklama ve rozetle var', () => {
   const col = LIST.find((t) => t.id === 'col');

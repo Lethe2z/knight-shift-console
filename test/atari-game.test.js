@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const G = require('../atari-game-utils');
+const G = require('../src/ui/atari/atari-game-utils');
 
 // Test botu (ileri bakışlı): sabit hızda 0.1 sn adımlarla şerit uzayını tarar, kayma süresini hesaba katar.
 // Yalnız snapshot okur; oyun durumunu değiştirmez. Her tick bir girdi döner (basılı tuşlar, kenar tek tick).

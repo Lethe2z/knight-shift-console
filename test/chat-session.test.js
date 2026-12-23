@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const S = require('../chat-session-utils');
-const { createSessionTracker, SESSION_FILE } = require('../chat-session-main');
+const S = require('../src/main/chat/chat-session-utils');
+const { createSessionTracker, SESSION_FILE } = require('../src/main/chat/chat-session-main');
 
 const MIN = 60000;
 const SEC = 1000;

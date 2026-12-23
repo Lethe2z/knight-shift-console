@@ -4,14 +4,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const M = require('../theme-monsters');
+const M = require('../src/ui/themes/theme-monsters');
 
 const ROOT = path.join(__dirname, '..');
-const SRC_FILES = ['theme-monsters.js', 'vitrin-data.js', 'vitrin-art.js'];
+const SRC_FILES = ['src/ui/themes/theme-monsters.js', 'src/shared/showroom-data.js', 'src/ui/showroom/showroom-art.js'];
 const FORBIDDEN = ['dune', 'arrakis', 'atreides', 'fremen', 'shai-hulud', 'melange', 'star wars', 'jedi', 'sith',
   'yoda', 'vader', 'lightsaber', 'droid', 'x-wing', 'death star', 'tatooine', 'skywalker',
   // ultima teması: başka oyunların evren/karakter adları yasak (genel fantastik adlar serbest)
-  // 'ultima online' bilerek listede değil: vitrin-art.js'te bir yorum bunu feragat olarak geçiyor (başka ajanın dosyası).
+  // 'ultima online' bilerek listede değil: showroom-art.js'te bir yorum bunu feragat olarak geçiyor (başka ajanın dosyası).
   'britannia', 'sosaria', 'lord british', 'balron', 'trammel', 'felucca'];
 const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -100,7 +100,7 @@ test('her katman çizimi sınır içinde, renkler #hex ve bazı zamanlarda boş 
     const spec = M.SPEC[id];
     let any = false;
     // Motorcu geçişleri seyrektir: ilk geçişin içinde de örnekle (ghetto teması)
-    const extra = id === 'monster-riders' ? [require('../theme-ghetto-figurler').MOTORLAR[0].bas + 3] : [];
+    const extra = id === 'monster-riders' ? [require('../src/ui/themes/theme-ghetto-figures').MOTORLAR[0].bas + 3] : [];
     for (const t of [0, 13.7, 40, 101.3, 222.2, ...extra]) {
       const ctx = fakeCtx();
       const bw = spec.zone === 'sahne' ? 960 : 90, bh = spec.zone === 'sahne' ? spec.y1 - spec.y0 : 60;
@@ -127,7 +127,7 @@ test('yasak marka/telif kelimeleri yok (theme-monsters.js ve yeni prop bölümle
 });
 
 test('theme-monsters.js: innerHTML yok, Math.random yok', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'theme-monsters.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'src/ui/themes/theme-monsters.js'), 'utf8');
   assert.equal(src.includes('innerHTML'), false);
   assert.equal(src.includes('Math.random'), false);
 });

@@ -7,12 +7,12 @@ const path = require('node:path');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const A = require('../skins-acc.js');
+const A = require('../src/ui/characters/skins-acc.js');
 globalThis.DCSkinAcc = A;
-const KN = require('../skins-knight.js').knight;
-const CH = require('../skins-chicken.js').chicken;
-const H = require('../sprites-hd.js');
-const PD = require('../profile-data');
+const KN = require('../src/shared/skins-knight.js').knight;
+const CH = require('../src/shared/skins-chicken.js').chicken;
+const H = require('../src/ui/characters/sprites-hd.js');
+const PD = require('../src/shared/profile-data');
 
 // mascots.js tarayıcı IIFE'si (sword-arm.test.js ile aynı yükleme): window = globalThis.
 function loadMascots() {
@@ -21,13 +21,13 @@ function loadMascots() {
     globalThis.document = { documentElement: { dataset: {} }, hidden: false };
     globalThis.requestAnimationFrame = () => 0;
     globalThis.DCSkins = { knight: KN, chicken: CH };
-    const src = fs.readFileSync(path.join(__dirname, '..', 'mascots.js'), 'utf8');
-    vm.runInThisContext(src, { filename: 'mascots.js' });
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/characters/mascots.js'), 'utf8');
+    vm.runInThisContext(src, { filename: 'src/ui/characters/mascots.js' });
   }
   return globalThis.Mascots;
 }
 const M = loadMascots();
-const PA = require('../profile-art');
+const PA = require('../src/ui/chat/profile-art');
 
 // Sahte bağlam: her fillRect çağrısını (konum, boyut, renk) sırasıyla kaydeder.
 function recCtx() {
@@ -301,17 +301,17 @@ test('(g) 10 poz: hata yok, aynı girdi aynı çizim, tüm dikdörtgenler 64x56 
 test('(h) kaynak: Math.random yok; yasak marka/telif kelimesi yok', () => {
   const banned = ['zelda', 'nintendo', 'disney', 'pokemon', 'pokémon', 'minecraft', 'ghibli', 'harry potter', 'mario', 'sega', 'pixar'];
   // mascots.js'te DOOM savaş sahnesinin eski Math.random kullanımı var (bu işin dışında); yalnız yeni bölüm denetlenir.
-  const mSrc = fs.readFileSync(path.join(__dirname, '..', 'mascots.js'), 'utf8');
+  const mSrc = fs.readFileSync(path.join(__dirname, '..', 'src/ui/characters/mascots.js'), 'utf8');
   const newPart = mSrc.slice(mSrc.indexOf('function drawPoseArm'), mSrc.indexOf('Geliştirici kare serisi'));
   assert.ok(newPart.length > 200, 'yeni bölüm bulunmalı');
   const callRe = /Math\.random\s*\(/;   // yorumdaki "Math.random YOK" metni sayılmaz
   assert.equal(callRe.test(newPart), false, 'mascots.js yeni bölüm: Math.random çağrısı');
-  for (const f of ['mascots.js', 'sprites-hd.js', 'profile-art.js', 'profile-data.js']) {
+  for (const f of ['src/ui/characters/mascots.js', 'src/ui/characters/sprites-hd.js', 'src/ui/chat/profile-art.js', 'src/shared/profile-data.js']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
     const low = src.toLowerCase();
     for (const w of banned) assert.equal(low.includes(w), false, `${f} yasak kelime: ${w}`);
   }
-  for (const f of ['sprites-hd.js', 'profile-art.js', 'profile-data.js']) {
+  for (const f of ['src/ui/characters/sprites-hd.js', 'src/ui/chat/profile-art.js', 'src/shared/profile-data.js']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
     assert.equal(callRe.test(src), false, `${f}: Math.random çağrısı`);
   }

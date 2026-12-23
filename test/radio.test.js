@@ -1,8 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R = require('../radio-utils');
-const { radioMessage } = require('../chat-identity');
+const R = require('../src/shared/radio-utils');
+const { radioMessage } = require('../src/main/chat/chat-identity');
 
 const VID = 'dQw4w9WgXcQ';
 

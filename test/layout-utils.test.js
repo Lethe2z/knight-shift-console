@@ -7,14 +7,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const L = require(path.join(ROOT, 'layout-utils.js'));
+const L = require(path.join(ROOT, 'src/ui/settings/layout-utils.js'));
 
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const CSS_FILES = ['styles.css', 'themes-extra.css', 'chat.css', 'progress.css', 'settings.css'];
+const CSS_FILES = ['src/ui/app/styles.css', 'src/ui/themes/themes-extra.css', 'src/ui/chat/chat.css', 'src/ui/characters/progress.css', 'src/ui/settings/settings.css'];
 const cssSrc = CSS_FILES.map(read).join('\n');
 // Kod ve işaretleme kaynakları: index.html + kök dizindeki tüm .js dosyaları (test ve node_modules hariç).
-const jsFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js') && !f.startsWith('layout-'));
-const codeSrc = ['index.html', ...jsFiles].map(read).join('\n');
+const jsFiles = fs.readdirSync(path.join(ROOT, 'src'), { recursive: true }).filter((f) => f.endsWith('.js') && !path.basename(f).startsWith('layout-')).map((f) => path.join('src', f));
+const codeSrc = ['src/ui/index.html', ...jsFiles].map(read).join('\n');
 
 // Bir seçicideki her #id ve .sınıf belirteci kaynakta geçmeli.
 function tokensOf(sel) {

@@ -29,7 +29,7 @@ chat-prefs.json
 chat-session.json
 chat-session.json.bak-*
 lobi-config.json
-araclar/tema-inceleme/cevaplar.json*
+tools/theme-review/cevaplar.json*
 atari.json
 atari.json.tmp
 *.son-iyi

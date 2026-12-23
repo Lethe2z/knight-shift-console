@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const SU = require('../session-utils');
-const { createSessionLive, isLost, isTemporary } = require('../session-live');
-const { createSessionMain } = require('../session-main');
+const SU = require('../src/shared/session-utils');
+const { createSessionLive, isLost, isTemporary } = require('../src/main/session-live');
+const { createSessionMain } = require('../src/main/session-main');
 
 const tmp = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'dc-canli-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
 const twoTabs = () => { let s = SU.addTab(SU.emptyState(), 'left', {}).state; s = SU.addTab(s, 'left', {}).state; return s; };
@@ -115,10 +115,10 @@ test('hata ayrımı: kayıp konuşma, geçici hata, diğer', () => {
 });
 
 test('bağlantı: çıkışta süreçlerden önce saklanır, ayar varsayılan açık ve Ayarlar\'da', () => {
-  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  const main = fs.readFileSync(path.join(__dirname, '..', 'src/main/main.js'), 'utf8');
   const quit = main.slice(main.indexOf("app.on('before-quit'"));
   assert.ok(quit.indexOf('sessionLive.shutdown') > 0 && quit.indexOf('sessionLive.shutdown') < quit.indexOf('killTreeSync'));
-  const tabs = fs.readFileSync(path.join(__dirname, '..', 'session-tabs.js'), 'utf8');
+  const tabs = fs.readFileSync(path.join(__dirname, '..', 'src/ui/app/session-tabs.js'), 'utf8');
   assert.match(tabs, /st-setkeep/);
   assert.match(tabs, /'Oturumları açık tut'/);
 });

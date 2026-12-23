@@ -10,8 +10,8 @@ const {
   validatePstatIn,
   validateNowPlaying,
   cleanPstatSess,
-} = require('../chat-protocol');
-const { generateIdentity, fingerprint, sign, verify, pstatMessage } = require('../chat-identity');
+} = require('../src/main/chat/chat-protocol');
+const { generateIdentity, fingerprint, sign, verify, pstatMessage } = require('../src/main/chat/chat-identity');
 
 const TS = 1_700_000_000_000;
 const SIG = 'abcDEF_-09';

@@ -1,8 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('../panel-utils.js');
-const RP = require('../rule-presets.js');
+const P = require('../src/shared/panel-utils.js');
+const RP = require('../src/shared/rule-presets.js');
 
 const slot = (rules) => ({ rules: Object.assign({ text: 'KURAL', enabled: true, mode: 'always' }, rules), notes: { text: '' }, reminders: [], pendingNext: [] });
 const has = (r) => r.text.includes('KURAL');

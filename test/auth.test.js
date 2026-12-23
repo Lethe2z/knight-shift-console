@@ -3,8 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-const U = require('../auth-utils');
-const M = require('../auth-main');
+const U = require('../src/shared/auth-utils');
+const M = require('../src/main/auth-main');
 
 const ok = (stdout, extra) => ({ code: 0, stdout, stderr: '', missing: false, timedOut: false, ...(extra || {}) });
 

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const L = require('../layout-utils.js');
+const L = require('../src/ui/settings/layout-utils.js');
 
 test('sekme bazlı durdurma: yalnız o sekmede donar, eski kayıtlar geçerli', () => {
   let s = L.setTabMode(L.defaultState(), 'vitrin', 'fx', 'pause');
@@ -34,7 +34,7 @@ test('eski durum (tabs alanı yok) sanitize ile açılır; reset sekmeleri de te
 });
 
 test('göz düğmeleri kaldırıldı: layout-edit.js ekrana göz/düzen modu eklemez', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'layout-edit.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/settings/layout-edit.js'), 'utf8');
   assert.ok(!/👁|🙈|dc-layout-eye|layoutEditBtn|Düzeni düzenle/.test(src));
   assert.ok(/Animasyonları durdur/.test(src));
   assert.ok(!/\.innerHTML\s*=/.test(src));

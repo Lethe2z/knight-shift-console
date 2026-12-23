@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 // skins-acc.js tarayıcıda window.DCSkinAcc açar; Node'da sprites-hd bunu globalThis üzerinden okur.
-const A = require('../skins-acc.js');
+const A = require('../src/ui/characters/skins-acc.js');
 globalThis.DCSkinAcc = A;
-const KN = require('../skins-knight.js').knight;
-const CH = require('../skins-chicken.js').chicken;
-const H = require('../sprites-hd.js');
+const KN = require('../src/shared/skins-knight.js').knight;
+const CH = require('../src/shared/skins-chicken.js').chicken;
+const H = require('../src/ui/characters/sprites-hd.js');
 
 const SIZES = [48, 32];
 const WHO = ['knight', 'chicken'];
@@ -31,7 +31,7 @@ function sig(list) { return list.map((p) => p.x + ',' + p.y + ':' + p.c).join('|
 
 test('kaynak veri: her kare 4, sprite satırları dolu ve mascots.js ile birebir (drift)', () => {
   const fs = require('node:fs');
-  const mascotsText = fs.readFileSync(path.join(__dirname, '..', 'mascots.js'), 'utf8');
+  const mascotsText = fs.readFileSync(path.join(__dirname, '..', 'src/ui/characters/mascots.js'), 'utf8');
   const S = H.SRC;
   assert.equal(S.KN_LEGS.length, H.FRAMES);
   assert.equal(S.CH_LEGS.length, H.FRAMES);
@@ -435,6 +435,3 @@ test('yılbaşı: santa ögeleri yalnız costume xmas; reduced-motion ve pom-pom
   assert.equal(d1, d2);
 });
 
-test('yol gösterici: dosya yolu doğru (sprites-hd.js proje kökünde)', () => {
-  assert.ok(path.basename(require.resolve('../sprites-hd.js')) === 'sprites-hd.js');
-});

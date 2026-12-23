@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const G = require('../git-utils');
-const { createGitMain } = require('../git-main');
+const G = require('../src/shared/git-utils');
+const { createGitMain } = require('../src/main/git-main');
 
 test('parseGhAuth: giriş yapılı / yapılmamış / gh yok', () => {
   assert.deepEqual(G.parseGhAuth('github.com\n  ✓ Logged in to github.com account deniz-ornek (keyring)', 0, true), { state: 'in', user: 'deniz-ornek' });
@@ -156,10 +156,10 @@ test('konsol: kutu kapalıyken açılmaz; açıkken ve git varken depo klasörü
 });
 test('kaynak güvenliği: token okuma yok, kabuk yok, innerHTML yok', () => {
   const root = path.join(__dirname, '..');
-  const main = fs.readFileSync(path.join(root, 'git-main.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src/main/git-main.js'), 'utf8');
   assert.ok(!/shell:\s*true/.test(main));
   assert.ok(!/auth['"],\s*['"]token|--with-token|GH_TOKEN|GITHUB_TOKEN/.test(main));
-  for (const f of ['git-ui.js']) {
+  for (const f of ['src/ui/git/git-ui.js']) {
     const p = path.join(root, f);
     if (fs.existsSync(p)) assert.ok(!/\.innerHTML\s*=|insertAdjacentHTML\(|\beval\(/.test(fs.readFileSync(p, 'utf8')), f);
   }

@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const T = require('../template-utils');
+const T = require('../src/shared/template-utils');
 
 const ID1 = 'abcd-0001';
 const ID2 = 'abcd-0002';

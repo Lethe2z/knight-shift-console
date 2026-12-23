@@ -7,9 +7,9 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const P = require('../progress-utils');
-const JS = require('../json-store');
-const PM = require('../progress-main');
+const P = require('../src/shared/progress-utils');
+const JS = require('../src/main/json-store');
+const PM = require('../src/main/progress-main');
 
 JS.setBackupIntervalMs(0);
 

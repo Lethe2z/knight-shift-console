@@ -6,15 +6,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const YT = require('../yt-utils.js');
-const U = require('../chat-store-ui.js');
+const YT = require('../src/shared/yt-utils.js');
+const U = require('../src/ui/chat/chat-store-ui.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 
 // renderer.js içindeki paylaşım bloğu: "Müzik paylaşımı (sohbet)" ile "window.__dcListen" fonksiyonunun sonu arasında
 function shareBlock() {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   const a = src.indexOf('// ---- Müzik paylaşımı (sohbet)');
   const b = src.indexOf('window.__dcListen = function');
   assert.ok(a > 0 && b > a, 'paylaşım bloğu bulunmalı');
@@ -77,7 +77,7 @@ test('konum yalnız biliniyorsa gönderilir (ytInfo.pos null ise atlanır)', () 
 });
 
 test('__dcListen: kötü id, yerel yol, javascript: ve geçersiz list reddedilir (musicMsg + false)', () => {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   const a = src.indexOf('window.__dcListen = function');
   const fn = src.slice(a, src.indexOf('\n  };', a) + 5);
   assert.match(fn, /if \(np\.id !== undefined && !YT\.isVideoId\(np\.id\)\) return bad\(\);/);
@@ -100,7 +100,7 @@ test('__dcListen doğrulaması: kötü id / yerel yol / javascript: YT tarafınd
 });
 
 test('__dcListen: konum (pos) embed adresine girer; geçersiz konum yok sayılır', () => {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   const a = src.indexOf('window.__dcListen = function');
   const fn = src.slice(a, src.indexOf('\n  };', a) + 5);
   assert.match(fn, /const start = Number\.isInteger\(np\.pos\) && np\.pos > 0 && np\.pos <= 86400 \? np\.pos : 0;/);
@@ -110,13 +110,13 @@ test('__dcListen: konum (pos) embed adresine girer; geçersiz konum yok sayılı
 });
 
 test('startYt: başlangıç yalnız bu yüklemede kullanılır (ytCur\'e yazılmaz)', () => {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   assert.match(src, /function startYt\(ref, i, title, start\) \{/);
   assert.match(src, /ytFrame\.src = YT\.embedUrl\(Object\.assign\(\{\}, ytCur, \{ start: start \|\| 0 \}\)\);/);
 });
 
 test('kapanış: shareMusic kapanınca chat-store-ui setNowPlaying(null) hemen çağırır; açarken rıza penceresi', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /function onShareMusic\(\) \{\s*if \(R\.setShareMusic\.inp\.checked\) \{[\s\S]*?openModal\(R\.consent, R\.consentNo\);[\s\S]*?return;\s*\}\s*clearNowPlaying\(\);/);
   assert.match(src, /dc\.setNowPlaying\(null\)/);
   assert.match(src, /call\('setPrefs', \{ shareMusic: false \}\)/);
@@ -127,7 +127,7 @@ test('rıza penceresi: metin birebir; Vazgeç kutuyu kapatır ve kayıt yazmaz; 
     U.MUSIC_CONSENT,
     'Dinlediğin YouTube parçasının adı ve bağlantı kimliği arkadaşlarına gösterilir. Yerel dosyalar ve ses bağlantıları paylaşılmaz.'
   );
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   const cancel = /function cancelConsent\(\) \{([\s\S]*?)\n  \}/.exec(src);
   assert.ok(cancel);
   assert.match(cancel[1], /R\.setShareMusic\.inp\.checked = false;/);
@@ -137,7 +137,7 @@ test('rıza penceresi: metin birebir; Vazgeç kutuyu kapatır ve kayıt yazmaz; 
 });
 
 test('varsayılanlar: oturum süresi açık, müzik kapalı (kutu durumu ve paint)', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /check\('csSetShareSession', 'Oturum süremi arkadaşlarıma göster', true\)/);
   assert.match(src, /check\('csSetShareMusic', 'Dinlediğim müziği arkadaşlarıma göster', false\)/);
   assert.match(src, /R\.setShareSession\.inp\.checked = pr\.shareSession !== false;/);
@@ -145,20 +145,20 @@ test('varsayılanlar: oturum süresi açık, müzik kapalı (kutu durumu ve pain
 });
 
 test('renderer: paylaşım durumu chatStore state\'inden okunur (get + onEvent)', () => {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   assert.match(src, /chatStoreApi\.onEvent\(\(ev\) => \{ if \(ev && ev\.state\) applySharePrefs\(ev\.state\); \}\)/);
   assert.match(src, /Promise\.resolve\(chatStoreApi\.get\(\)\)/);
 });
 
 test('renderer: çalan öğe değiştiğinde senkron (renderNow, stopYT, playIndex)', () => {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   assert.match(src, /updateActivity\(\);\n    syncNowPlaying\(\);\n  \}\n\n  function stopYT\(\)/);
   assert.match(src, /ytWrap\.hidden = true;\n    syncNowPlaying\(\);\n  \}/);
   assert.match(src, /_playIndex\(i\);\n    syncNowPlaying\(\);/);
 });
 
 test('konum ilk kez bilinince paylaşım bir kez güncellenir (infoDelivery), kimlik değişmeden tekrar gönderilmez', () => {
-  const src = read('renderer.js');
+  const src = read('src/ui/app/renderer.js');
   assert.match(src, /if \(inf\.pos !== undefined\) syncNowPlaying\(\);/);
   const key = fnOf(shareBlock(), 'shareKeyOf');
   assert.match(key, /hp: np\.pos !== undefined \? 1 : 0/);

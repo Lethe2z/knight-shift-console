@@ -3,8 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const MD = require('../music-defaults.js');
-const YT = require('../yt-utils.js');
+const MD = require('../src/ui/music/music-defaults.js');
+const YT = require('../src/shared/yt-utils.js');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const a = { name: 'a', src: 'https://x.test/a.mp3' };
@@ -195,7 +195,7 @@ test('classifyTrackInput: kısa https adı olduğu gibi kalır', () => {
 
 // ---- renderer / index.html bağlantı testleri ----
 test('index.html: #miniPrev, #miniAdd ve popover id\'leri mevcut ve doğru sırada', () => {
-  const html = read('index.html');
+  const html = read('src/ui/index.html');
   const footer = html.slice(html.indexOf('<footer id="miniplayer"'), html.indexOf('</footer>'));
   for (const id of ['miniPrev', 'miniAdd', 'miniAddPop', 'miniAddInput', 'miniAddGo', 'miniAddMsg']) {
     assert.ok(footer.includes('id="' + id + '"'), 'eksik: ' + id);
@@ -212,7 +212,7 @@ test('index.html: #miniPrev, #miniAdd ve popover id\'leri mevcut ve doğru sıra
 });
 
 test('renderer.js: önceki düğmeleri ortak prevTrack işlevini kullanır', () => {
-  const js = read('renderer.js');
+  const js = read('src/ui/app/renderer.js');
   assert.match(js, /function prevTrack\(\)/);
   assert.match(js, /\$\('#btnPrev'\)\.addEventListener\('click', prevTrack\)/);
   assert.match(js, /\$\('#miniPrev'\)\.addEventListener\('click', prevTrack\)/);
@@ -220,22 +220,22 @@ test('renderer.js: önceki düğmeleri ortak prevTrack işlevini kullanır', () 
 });
 
 test('renderer.js: miniAdd alanlarına innerHTML ile yazılmaz', () => {
-  const lines = read('renderer.js').split('\n');
+  const lines = read('src/ui/app/renderer.js').split('\n');
   const mine = lines.filter((l) => /miniAdd/.test(l));
   assert.ok(mine.length > 0);
   for (const l of mine) assert.ok(!/innerHTML/.test(l), 'innerHTML bulundu: ' + l.trim());
-  assert.ok(!/miniAddMsg\.innerHTML|miniAddInput\.innerHTML/.test(read('renderer.js')));
+  assert.ok(!/miniAddMsg\.innerHTML|miniAddInput\.innerHTML/.test(read('src/ui/app/renderer.js')));
 });
 
 test('renderer.js: Enter ve Esc isleyicileri var', () => {
-  const js = read('renderer.js');
+  const js = read('src/ui/app/renderer.js');
   assert.match(js, /miniAddInput\.addEventListener\('keydown'[\s\S]*?e\.key === 'Enter'/);
   assert.match(js, /miniAddPop\.addEventListener\('keydown'[\s\S]*?e\.key === 'Escape'/);
   assert.match(js, /miniAddGo\.addEventListener\('click', submitAdd\)/);
 });
 
 test('renderer.js: kuyruk kullanımı (pickNext, navigate, pl-del, clearPl, sarmalayıcı)', () => {
-  const js = read('renderer.js');
+  const js = read('src/ui/app/renderer.js');
   assert.match(js, /let queue = \[\];/);
   assert.match(js, /MD\.nextAfter\(/);
   assert.match(js, /MD\.queuePrune\(playlist, queue\)/);

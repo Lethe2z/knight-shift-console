@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const SU = require('../skill-utils');
-const { createSkillMain, guardArgs } = require('../skill-main');
+const SU = require('../src/shared/skill-utils');
+const { createSkillMain, guardArgs } = require('../src/main/skill-main');
 
 const good = { name: 'Kod Gözden Geçir', description: 'Kod değişikliklerini incelerken kullan.', body: 'Adım 1: diff oku.\nAdım 2: riskleri listele.' };
 

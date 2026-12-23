@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('../profile-utils');
+const P = require('../src/main/profile-utils');
 
 const ID1 = 'abcd1234-0001';
 const ID2 = 'abcd1234-0002';

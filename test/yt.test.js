@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const YT = require('../yt-utils');
+const YT = require('../src/shared/yt-utils');
 
 test('tek video (watch?v=)', () => {
   const r = YT.parseYouTube('https://www.youtube.com/watch?v=dQw4w9WgXcQ');

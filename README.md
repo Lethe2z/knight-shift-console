@@ -9,7 +9,7 @@ Run any two of Claude Code, Gemini (Antigravity) and OpenAI Codex in one window,
   <a href="README.tr.md"><b>🇹🇷 Türkçe</b></a>
 </p>
 
-<p align="center"><img src="docs/hero.webp" alt="Knight Shift Console cycling through eight of its themes" width="100%"></p>
+<p align="center"><img src="docs/images/hero.webp" alt="Knight Shift Console cycling through eight of its themes" width="100%"></p>
 
 ## Why
 
@@ -33,12 +33,12 @@ It uses the CLIs you already have and the logins you already made. The app never
 | 💬 **Chat** | A small mIRC-style room you host yourself. Off until you turn it on. |
 | 🏆 **Levels** | Work earns XP. XP unlocks 60 outfits, furniture for your showroom and TV channels. All themes are free from level 1. |
 
-<p align="center"><img src="docs/showroom.webp" alt="The showroom: a pixel room with the knight, the chicken, a TV, a guitar and a telescope" width="600"><br>
+<p align="center"><img src="docs/images/showroom.webp" alt="The showroom: a pixel room with the knight, the chicken, a TV, a guitar and a telescope" width="600"><br>
 <sub>The showroom, furnished with things unlocked by levelling up</sub></p>
 
 ## 🎨 33 themes
 
-<p align="center"><img src="docs/all-themes.webp" alt="All 33 themes" width="100%"></p>
+<p align="center"><img src="docs/images/all-themes.webp" alt="All 33 themes" width="100%"></p>
 
 **Click a theme to open it.** Every picture is a real recording of the app: the console, the music tab and the browser.
 
@@ -47,60 +47,60 @@ It uses the CLIs you already have and the logins you already made. The app never
 <details>
 <summary><b>Midnight Purple</b> <sub>(Gece Moru)</sub> · The default. A wizard's observatory after hours: telescope, bookshelves, purple neon.</summary>
 <br>
-<p align="center"><img src="docs/themes/gece-console.webp" alt="Midnight Purple: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/gece-console.webp" alt="Midnight Purple: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/gece-music.webp" alt="Midnight Purple: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/gece-browser.webp" alt="Midnight Purple: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/gece-music.webp" alt="Midnight Purple: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/gece-browser.webp" alt="Midnight Purple: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Moonlight</b> <sub>(Ay Işığı)</sub> · Calm silver blue above a sea of clouds.</summary>
 <br>
-<p align="center"><img src="docs/themes/ay-console.webp" alt="Moonlight: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/ay-console.webp" alt="Moonlight: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/ay-music.webp" alt="Moonlight: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/ay-browser.webp" alt="Moonlight: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ay-music.webp" alt="Moonlight: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ay-browser.webp" alt="Moonlight: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Celestial</b> <sub>(Semavi)</sub> · A golden halo in the night sky.</summary>
 <br>
-<p align="center"><img src="docs/themes/semavi-console.webp" alt="Celestial: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/semavi-console.webp" alt="Celestial: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/semavi-music.webp" alt="Celestial: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/semavi-browser.webp" alt="Celestial: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/semavi-music.webp" alt="Celestial: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/semavi-browser.webp" alt="Celestial: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Cosmic</b> <sub>(Kozmik)</sub> · Stardust, crystals and ringed planets.</summary>
 <br>
-<p align="center"><img src="docs/themes/kozmik-console.webp" alt="Cosmic: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/kozmik-console.webp" alt="Cosmic: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/kozmik-music.webp" alt="Cosmic: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/kozmik-browser.webp" alt="Cosmic: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/kozmik-music.webp" alt="Cosmic: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/kozmik-browser.webp" alt="Cosmic: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Northern Lights</b> <sub>(Kutup Işığı)</sub> · A drifting aurora, red cabins and a longship.</summary>
 <br>
-<p align="center"><img src="docs/themes/borealis-console.webp" alt="Northern Lights: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/borealis-console.webp" alt="Northern Lights: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/borealis-music.webp" alt="Northern Lights: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/borealis-browser.webp" alt="Northern Lights: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/borealis-music.webp" alt="Northern Lights: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/borealis-browser.webp" alt="Northern Lights: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Sunset</b> <sub>(Gün Batımı)</sub> · Orange fading into pink above the clouds.</summary>
 <br>
-<p align="center"><img src="docs/themes/gunbatimi-console.webp" alt="Sunset: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/gunbatimi-console.webp" alt="Sunset: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/gunbatimi-music.webp" alt="Sunset: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/gunbatimi-browser.webp" alt="Sunset: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/gunbatimi-music.webp" alt="Sunset: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/gunbatimi-browser.webp" alt="Sunset: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
@@ -109,100 +109,100 @@ It uses the CLIs you already have and the logins you already made. The app never
 <details>
 <summary><b>Despot's Labyrinth</b> <sub>(Despot Labirenti)</sub> · Grinning screens, a man-eating cabbage and a chicken that became a dinosaur.</summary>
 <br>
-<p align="center"><img src="docs/themes/despot-console.webp" alt="Despot's Labyrinth: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/despot-console.webp" alt="Despot's Labyrinth: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/despot-music.webp" alt="Despot's Labyrinth: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/despot-browser.webp" alt="Despot's Labyrinth: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/despot-music.webp" alt="Despot's Labyrinth: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/despot-browser.webp" alt="Despot's Labyrinth: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Miami</b> · Palms, neon and a sunset skyline. The knight brought sunglasses.</summary>
 <br>
-<p align="center"><img src="docs/themes/miami-console.webp" alt="Miami: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/miami-console.webp" alt="Miami: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/miami-music.webp" alt="Miami: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/miami-browser.webp" alt="Miami: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/miami-music.webp" alt="Miami: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/miami-browser.webp" alt="Miami: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Ghetto</b> · Painted hillside houses at dusk and a boombox for a gramophone.</summary>
 <br>
-<p align="center"><img src="docs/themes/ghetto-console.webp" alt="Ghetto: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/ghetto-console.webp" alt="Ghetto: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/ghetto-music.webp" alt="Ghetto: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/ghetto-browser.webp" alt="Ghetto: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ghetto-music.webp" alt="Ghetto: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ghetto-browser.webp" alt="Ghetto: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Middle Realm</b> <sub>(Orta Dünya)</sub> · Green valleys, far mountains and a hooded ranger.</summary>
 <br>
-<p align="center"><img src="docs/themes/ortadunya-console.webp" alt="Middle Realm: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/ortadunya-console.webp" alt="Middle Realm: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/ortadunya-music.webp" alt="Middle Realm: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/ortadunya-browser.webp" alt="Middle Realm: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ortadunya-music.webp" alt="Middle Realm: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ortadunya-browser.webp" alt="Middle Realm: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Hellish</b> · A lava-lit fortress where the knight trades his sword for a shotgun and the chicken throws egg bombs.</summary>
 <br>
-<p align="center"><img src="docs/themes/doom-console.webp" alt="Hellish: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/doom-console.webp" alt="Hellish: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/doom-music.webp" alt="Hellish: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/doom-browser.webp" alt="Hellish: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/doom-music.webp" alt="Hellish: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/doom-browser.webp" alt="Hellish: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Cthulhu</b> · Sunken ruins, drifting bubbles and tentacles in the dark.</summary>
 <br>
-<p align="center"><img src="docs/themes/cthulhu-console.webp" alt="Cthulhu: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/cthulhu-console.webp" alt="Cthulhu: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/cthulhu-music.webp" alt="Cthulhu: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/cthulhu-browser.webp" alt="Cthulhu: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/cthulhu-music.webp" alt="Cthulhu: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/cthulhu-browser.webp" alt="Cthulhu: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Wukong</b> · Crimson, gold and curling clouds.</summary>
 <br>
-<p align="center"><img src="docs/themes/wukong-console.webp" alt="Wukong: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/wukong-console.webp" alt="Wukong: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/wukong-music.webp" alt="Wukong: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/wukong-browser.webp" alt="Wukong: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/wukong-music.webp" alt="Wukong: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/wukong-browser.webp" alt="Wukong: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Realm of Ultima</b> <sub>(Ultima Diyarı)</sub> · A medieval fantasy wood in brown, gold and emerald.</summary>
 <br>
-<p align="center"><img src="docs/themes/ultima-console.webp" alt="Realm of Ultima: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/ultima-console.webp" alt="Realm of Ultima: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/ultima-music.webp" alt="Realm of Ultima: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/ultima-browser.webp" alt="Realm of Ultima: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ultima-music.webp" alt="Realm of Ultima: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/ultima-browser.webp" alt="Realm of Ultima: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Desert Planet</b> <sub>(Çöl Gezegeni)</sub> · Sandstorms, giant bones and rusty machines.</summary>
 <br>
-<p align="center"><img src="docs/themes/col-console.webp" alt="Desert Planet: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/col-console.webp" alt="Desert Planet: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/col-music.webp" alt="Desert Planet: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/col-browser.webp" alt="Desert Planet: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/col-music.webp" alt="Desert Planet: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/col-browser.webp" alt="Desert Planet: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Galaxy War</b> <sub>(Galaksi Savaşı)</sub> · Deep space, laser fire and streaking stars.</summary>
 <br>
-<p align="center"><img src="docs/themes/galaksi-console.webp" alt="Galaxy War: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/galaksi-console.webp" alt="Galaxy War: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/galaksi-music.webp" alt="Galaxy War: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/galaksi-browser.webp" alt="Galaxy War: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/galaksi-music.webp" alt="Galaxy War: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/galaksi-browser.webp" alt="Galaxy War: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
@@ -211,80 +211,80 @@ It uses the CLIs you already have and the logins you already made. The app never
 <details>
 <summary><b>New Year</b> <sub>(Yılbaşı)</sub> · Falling snow, a string of lights and a knight in a Santa hat.</summary>
 <br>
-<p align="center"><img src="docs/themes/yilbasi-console.webp" alt="New Year: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/yilbasi-console.webp" alt="New Year: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/yilbasi-music.webp" alt="New Year: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/yilbasi-browser.webp" alt="New Year: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/yilbasi-music.webp" alt="New Year: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/yilbasi-browser.webp" alt="New Year: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Sakura</b> · Cherry blossoms and a red bridge.</summary>
 <br>
-<p align="center"><img src="docs/themes/sakura-console.webp" alt="Sakura: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/sakura-console.webp" alt="Sakura: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/sakura-music.webp" alt="Sakura: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/sakura-browser.webp" alt="Sakura: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/sakura-music.webp" alt="Sakura: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/sakura-browser.webp" alt="Sakura: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Forest</b> <sub>(Orman)</sub> · A mossy glade with mushrooms, a waterfall and a deer.</summary>
 <br>
-<p align="center"><img src="docs/themes/orman-console.webp" alt="Forest: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/orman-console.webp" alt="Forest: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/orman-music.webp" alt="Forest: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/orman-browser.webp" alt="Forest: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/orman-music.webp" alt="Forest: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/orman-browser.webp" alt="Forest: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Ice Blue</b> <sub>(Buz Mavisi)</sub> · A crystal cave in cold blues.</summary>
 <br>
-<p align="center"><img src="docs/themes/buz-console.webp" alt="Ice Blue: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/buz-console.webp" alt="Ice Blue: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/buz-music.webp" alt="Ice Blue: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/buz-browser.webp" alt="Ice Blue: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/buz-music.webp" alt="Ice Blue: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/buz-browser.webp" alt="Ice Blue: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Coral Reef</b> <sub>(Mercan Resifi)</sub> · Bubbles, corals and a passing sea turtle.</summary>
 <br>
-<p align="center"><img src="docs/themes/mercan-console.webp" alt="Coral Reef: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/mercan-console.webp" alt="Coral Reef: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/mercan-music.webp" alt="Coral Reef: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/mercan-browser.webp" alt="Coral Reef: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/mercan-music.webp" alt="Coral Reef: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/mercan-browser.webp" alt="Coral Reef: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Desert Oasis</b> <sub>(Çöl Vahası)</sub> · Golden arches, palms and warm sand.</summary>
 <br>
-<p align="center"><img src="docs/themes/vaha-console.webp" alt="Desert Oasis: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/vaha-console.webp" alt="Desert Oasis: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/vaha-music.webp" alt="Desert Oasis: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/vaha-browser.webp" alt="Desert Oasis: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/vaha-music.webp" alt="Desert Oasis: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/vaha-browser.webp" alt="Desert Oasis: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Crimson Night</b> <sub>(Kızıl Gece)</sub> · An ember-red castle hall and a red tabard.</summary>
 <br>
-<p align="center"><img src="docs/themes/kizil-console.webp" alt="Crimson Night: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/kizil-console.webp" alt="Crimson Night: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/kizil-music.webp" alt="Crimson Night: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/kizil-browser.webp" alt="Crimson Night: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/kizil-music.webp" alt="Crimson Night: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/kizil-browser.webp" alt="Crimson Night: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Ink</b> <sub>(Mürekkep)</sub> · Brush strokes, paper and a red seal.</summary>
 <br>
-<p align="center"><img src="docs/themes/murekkep-console.webp" alt="Ink: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/murekkep-console.webp" alt="Ink: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/murekkep-music.webp" alt="Ink: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/murekkep-browser.webp" alt="Ink: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/murekkep-music.webp" alt="Ink: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/murekkep-browser.webp" alt="Ink: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
@@ -293,30 +293,30 @@ It uses the CLIs you already have and the logins you already made. The app never
 <details>
 <summary><b>Cyberpunk</b> · Pink and cyan neon signs, glitches and scanlines.</summary>
 <br>
-<p align="center"><img src="docs/themes/cyberpunk-console.webp" alt="Cyberpunk: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/cyberpunk-console.webp" alt="Cyberpunk: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/cyberpunk-music.webp" alt="Cyberpunk: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/cyberpunk-browser.webp" alt="Cyberpunk: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/cyberpunk-music.webp" alt="Cyberpunk: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/cyberpunk-browser.webp" alt="Cyberpunk: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Steampunk</b> · Brass, copper, steam and very large gears.</summary>
 <br>
-<p align="center"><img src="docs/themes/steampunk-console.webp" alt="Steampunk: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/steampunk-console.webp" alt="Steampunk: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/steampunk-music.webp" alt="Steampunk: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/steampunk-browser.webp" alt="Steampunk: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/steampunk-music.webp" alt="Steampunk: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/steampunk-browser.webp" alt="Steampunk: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Retro Terminal</b> · Green phosphor, scanlines and an old control room.</summary>
 <br>
-<p align="center"><img src="docs/themes/terminal-console.webp" alt="Retro Terminal: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/terminal-console.webp" alt="Retro Terminal: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/terminal-music.webp" alt="Retro Terminal: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/terminal-browser.webp" alt="Retro Terminal: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/terminal-music.webp" alt="Retro Terminal: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/terminal-browser.webp" alt="Retro Terminal: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
@@ -325,60 +325,60 @@ It uses the CLIs you already have and the logins you already made. The app never
 <details>
 <summary><b>Deep Ocean</b> <sub>(Derin Okyanus)</sub> · A plain gradient from navy to turquoise.</summary>
 <br>
-<p align="center"><img src="docs/themes/okyanus-console.webp" alt="Deep Ocean: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/okyanus-console.webp" alt="Deep Ocean: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/okyanus-music.webp" alt="Deep Ocean: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/okyanus-browser.webp" alt="Deep Ocean: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/okyanus-music.webp" alt="Deep Ocean: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/okyanus-browser.webp" alt="Deep Ocean: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Peach</b> <sub>(Şeftali)</sub> · Peach, coral and dusty rose.</summary>
 <br>
-<p align="center"><img src="docs/themes/seftali-console.webp" alt="Peach: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/seftali-console.webp" alt="Peach: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/seftali-music.webp" alt="Peach: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/seftali-browser.webp" alt="Peach: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/seftali-music.webp" alt="Peach: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/seftali-browser.webp" alt="Peach: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Lavender Mist</b> <sub>(Lavanta Sisi)</sub> · Purple, lilac and pink haze.</summary>
 <br>
-<p align="center"><img src="docs/themes/lavanta-console.webp" alt="Lavender Mist: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/lavanta-console.webp" alt="Lavender Mist: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/lavanta-music.webp" alt="Lavender Mist: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/lavanta-browser.webp" alt="Lavender Mist: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/lavanta-music.webp" alt="Lavender Mist: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/lavanta-browser.webp" alt="Lavender Mist: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Emerald</b> <sub>(Zümrüt)</sub> · Emerald green to lime.</summary>
 <br>
-<p align="center"><img src="docs/themes/zumrut-console.webp" alt="Emerald: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/zumrut-console.webp" alt="Emerald: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/zumrut-music.webp" alt="Emerald: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/zumrut-browser.webp" alt="Emerald: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/zumrut-music.webp" alt="Emerald: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/zumrut-browser.webp" alt="Emerald: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Amber</b> <sub>(Kehribar)</sub> · Warm amber and copper.</summary>
 <br>
-<p align="center"><img src="docs/themes/kehribar-console.webp" alt="Amber: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/kehribar-console.webp" alt="Amber: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/kehribar-music.webp" alt="Amber: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/kehribar-browser.webp" alt="Amber: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/kehribar-music.webp" alt="Amber: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/kehribar-browser.webp" alt="Amber: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
 <details>
 <summary><b>Graphite</b> <sub>(Grafit)</sub> · Quiet grey with an ice-blue accent.</summary>
 <br>
-<p align="center"><img src="docs/themes/grafit-console.webp" alt="Graphite: Console" width="860" loading="lazy"></p>
+<p align="center"><img src="docs/images/themes/grafit-console.webp" alt="Graphite: Console" width="860" loading="lazy"></p>
 <table><tr>
-<td width="50%"><img src="docs/themes/grafit-music.webp" alt="Graphite: Music" width="100%" loading="lazy"></td>
-<td width="50%"><img src="docs/themes/grafit-browser.webp" alt="Graphite: Browser" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/grafit-music.webp" alt="Graphite: Music" width="100%" loading="lazy"></td>
+<td width="50%"><img src="docs/images/themes/grafit-browser.webp" alt="Graphite: Browser" width="100%" loading="lazy"></td>
 </tr></table>
 </details>
 
@@ -403,7 +403,7 @@ npm install
 npm start
 ```
 
-Tests: `node --test`. To build the small version yourself: `python kabuk/paketle.py <new folder>` (needs the .NET SDK).
+Tests: `node --test`. To build the small version yourself: `python shell/build.py <new folder>` (needs the .NET SDK).
 
 ## Good to know
 
@@ -421,7 +421,7 @@ Contributing? `npm install` turns on a check that runs before each commit and st
 
 ## More
 
-[Full guide (Turkish)](docs/KILAVUZ.md) · [Git tab](docs/GIT-SEKMESI.md) · [Skill repository](docs/SKILL-DEPOSU.md) · [Guide for AI agents helping someone set up the chat](AJAN-REHBERI.md)
+[Full guide (Turkish)](docs/GUIDE.tr.md) · [Git tab](docs/GIT-TAB.tr.md) · [Skill repository](docs/SKILL-REPO.tr.md) · [Guide for AI agents helping someone set up the chat](docs/AGENT-GUIDE.tr.md)
 
 The pixel art was drawn for this project. Some themes are affectionate nods to games and stories; the project is not affiliated with or endorsed by their owners, or by Anthropic, Google or OpenAI.
 

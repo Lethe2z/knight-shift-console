@@ -1,0 +1,298 @@
+/* Orta Dünya: piksel arayüz katmanı. Palet ve temel kurallar themes-extra.css'te; buradaki kurallar yalnız bu temada geçerlidir.
+   Çizimler (--pk-*, --pi-*) theme-ortadunya-art.css içindedir (tools/pixel-themes/build.js üretir). Bu dosyada CSS animasyonu yoktur. */
+
+/* ---------- P1) Sahne: 640x360 piksel sanat, tam sayı ölçek (3x / 4x / 6x), alttan ortalı ---------- */
+:root[data-theme="ortadunya"] {
+  --ck: #d9a74a; --ck2: #6e5a34; --zem: #0f1914; --yuz: #22342a; --yuz2: #34492f; --isik: #3d5540; --golge: #121d17;
+}
+:root[data-theme="ortadunya"] #aurora { display: none; }
+:root[data-theme="ortadunya"] body::before {
+  background: #0f1914 var(--pk-sahne) 50% 100% / 1920px 1080px no-repeat;
+  image-rendering: pixelated;
+}
+@media (min-width: 1921px), (min-height: 1081px) {
+  :root[data-theme="ortadunya"] body::before { background-size: 2560px 1440px; }
+}
+@media (min-width: 2561px), (min-height: 1441px) {
+  :root[data-theme="ortadunya"] body::before { background-size: 3840px 2160px; }
+}
+/* Konsol dışı sekmelerde metin doğrudan sahnenin üstüne gelmesin: koyu perde */
+:root[data-theme="ortadunya"] .view:not(#view-console) { background: rgba(15, 25, 20, .88); }
+
+/* ---------- P2) Üst ve alt çubuk ---------- */
+:root[data-theme="ortadunya"] #topwrap {
+  background: var(--pk-serit) 0 100% / 480px 63px repeat-x, #14201a;
+  image-rendering: pixelated;
+  border-bottom: 0;
+  box-shadow: none;
+}
+:root[data-theme="ortadunya"] #topbar::after { bottom: 0; height: 3px; background: var(--ck); animation: none; }
+:root[data-theme="ortadunya"] .brand-t {
+  width: var(--pk-tabela-g); height: var(--pk-tabela-y); font-size: 0; text-shadow: none;
+  background: var(--pk-tabela) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+}
+:root[data-theme="ortadunya"] .badge-ortadunya {
+  background: #d9a74a; color: #121a14; text-shadow: none; border: 0; border-radius: 0; margin-left: 4px;
+  font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; letter-spacing: 1px; padding: 1px 6px;
+  box-shadow: 0 -2px 0 #d9a74a, 0 2px 0 #d9a74a, -2px 0 0 #d9a74a, 2px 0 0 #d9a74a;
+}
+/* Üst çubuk kovalamacası 2x tam sayı ölçek: kılıç en yukarıda bile pencere kenarına değmez, figürler çizgiye basar */
+:root[data-theme="ortadunya"] .mini-chase { height: 61px; padding: 0; align-items: flex-end; }
+:root[data-theme="ortadunya"] .mini-chase canvas { width: 112px !important; height: 40px !important; }
+:root[data-theme="ortadunya"] #miniplayer { background: #14201a; border-top: 3px solid var(--ck2); gap: 14px; }
+:root[data-theme="ortadunya"] .mini-rec {
+  width: 39px; height: 39px; border-radius: 0; box-shadow: none; image-rendering: pixelated;
+  background: var(--pk-plak) 0 0 / 39px 39px no-repeat; animation-timing-function: steps(4);
+}
+
+/* ---------- P3) Paneller: çentikli piksel çerçeve + köşe süsü ---------- */
+:root[data-theme="ortadunya"] .panel,
+:root[data-theme="ortadunya"] .send-all,
+:root[data-theme="ortadunya"] .music-left,
+:root[data-theme="ortadunya"] .music-right {
+  border: 3px solid var(--ck2);
+  border-radius: 0;
+  background: rgba(20, 31, 25, .96);
+  box-shadow: none;
+}
+:root[data-theme="ortadunya"] .panel,
+:root[data-theme="ortadunya"] .music-left,
+:root[data-theme="ortadunya"] .music-right {
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px);
+}
+:root[data-theme="ortadunya"] .panel::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 6; image-rendering: pixelated;
+  background: var(--pk-kose-ust-sol) 0 0, var(--pk-kose-ust-sag) 100% 0, var(--pk-kose-alt-sol) 0 100%, var(--pk-kose-alt-sag) 100% 100%;
+  background-size: 22px 22px; background-repeat: no-repeat;
+}
+:root[data-theme="ortadunya"] .panel::before { height: 3px; background: repeating-linear-gradient(90deg, var(--p1) 0 9px, var(--p2) 9px 12px, var(--ck2) 12px 15px); }
+:root[data-theme="ortadunya"] .splitter {
+  opacity: 1; border-radius: 0;
+  background: repeating-linear-gradient(180deg, var(--ck2) 0 3px, var(--zem) 3px 6px) 50% 0 / 2px 100% no-repeat;
+}
+:root[data-theme="ortadunya"] .splitter:hover,
+:root[data-theme="ortadunya"] .splitter.drag { background: var(--ck); }
+:root[data-theme="ortadunya"] .chat-panel { background: rgba(20, 31, 25, .96); border-radius: 0; }
+
+/* ---------- P4) Boş sahne: figürler panel boyunca uzanan yola basar ---------- */
+:root[data-theme="ortadunya"] .panel:has(.empty) { background: transparent; }
+:root[data-theme="ortadunya"] .panel:has(.empty) > *:not(.messages):not(.warn) { background: rgba(20, 31, 25, .96); }
+:root[data-theme="ortadunya"] .panel:has(.empty) .messages { padding: 0; overflow: hidden; background: transparent; }
+:root[data-theme="ortadunya"] .panel:has(.empty) .empty {
+  gap: 0; background: var(--pk-duvar) 50% 100% / 96px 48px repeat-x; image-rendering: pixelated;
+}
+:root[data-theme="ortadunya"] .panel:has(.empty) .slot-big {
+  align-items: flex-end; image-rendering: pixelated;
+  background: var(--pk-yol) 50% 100% / calc(var(--px-zemin, 12px) * 16) var(--px-zemin, 12px) repeat-x;
+}
+:root[data-theme="ortadunya"] .panel:has(.empty) .slot-big canvas { filter: none; }
+:root[data-theme="ortadunya"] .panel:has(.empty) .empty p {
+  opacity: 1; margin: 11px 0; height: 26px; line-height: 24px; padding: 0 12px; font-size: 14px;
+  color: var(--text); background: var(--zem); border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2);
+}
+@media (max-height: 760px) {
+  :root[data-theme="ortadunya"] .panel:has(.empty) .empty { background: none; }
+}
+
+/* ---------- P5) Düğme, sekme, seçici, alanlar: 2 px basamaklı çerçeve (köşeler çentikli) ---------- */
+:root[data-theme="ortadunya"] .btn {
+  color: var(--text); background: var(--yuz); border: 1px solid transparent; border-radius: 0; font-weight: 600; text-shadow: none;
+  box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2), inset 0 2px 0 var(--isik), inset 0 -2px 0 var(--golge);
+}
+:root[data-theme="ortadunya"] .btn:hover:not(:disabled) { border-color: transparent; background: var(--yuz2); box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 var(--isik), inset 0 -2px 0 var(--golge); }
+:root[data-theme="ortadunya"] .btn:active:not(:disabled) { box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 var(--golge); }
+:root[data-theme="ortadunya"] .btn:disabled:not(.primary) { color: var(--muted); background: var(--zem); border-color: transparent; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ortadunya"] .btn.primary,
+:root[data-theme="ortadunya"] .btn.icon.big {
+  color: #121a14; background: #d9a74a; border-color: transparent; font-weight: 700;
+  box-shadow: 0 -2px 0 #7a5220, 0 2px 0 #7a5220, -2px 0 0 #7a5220, 2px 0 0 #7a5220, inset 0 2px 0 #f6dc94, inset 0 -3px 0 #a9762c;
+}
+:root[data-theme="ortadunya"] .btn.primary:hover:not(:disabled),
+:root[data-theme="ortadunya"] .btn.icon.big:hover:not(:disabled) { background: #e8bd62; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 #f6dc94, inset 0 -3px 0 #a9762c; }
+/* Açık durumdaki zil/ses: dolgu yerine parlak çerçeve (ikon okunur kalır) */
+:root[data-theme="ortadunya"] #notifyBtn.primary,
+:root[data-theme="ortadunya"] #soundBtn.primary { color: var(--text); background: var(--yuz2); box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 var(--isik), inset 0 -2px 0 var(--golge); }
+:root[data-theme="ortadunya"] .send-all { gap: 12px; padding: 10px; }
+:root[data-theme="ortadunya"] .input-row { gap: 12px; border-top: 0; }
+
+:root[data-theme="ortadunya"] textarea,
+:root[data-theme="ortadunya"] input[type=text],
+:root[data-theme="ortadunya"] select,
+:root[data-theme="ortadunya"] .prov-sel,
+:root[data-theme="ortadunya"] .model-sel { background: var(--zem); color: var(--text); border: 1px solid transparent; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ortadunya"] textarea:focus,
+:root[data-theme="ortadunya"] input[type=text]:focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="ortadunya"] .prov-sel { box-shadow: 0 -2px 0 var(--p1), 0 2px 0 var(--p1), -2px 0 0 var(--p1), 2px 0 0 var(--p1); }
+:root[data-theme="ortadunya"] .slot-tag { border-radius: 0; border-color: var(--ck2); color: var(--muted); margin-left: 4px; }
+:root[data-theme="ortadunya"] .status,
+:root[data-theme="ortadunya"] .cwd-path { color: var(--muted); }
+:root[data-theme="ortadunya"] .dot { border-radius: 0; box-shadow: none; }
+
+/* Üst sekmeler */
+:root[data-theme="ortadunya"] .tab { border: 1px solid transparent; border-radius: 0; }
+:root[data-theme="ortadunya"] .tab:hover { background: var(--yuz2); }
+:root[data-theme="ortadunya"] .tab.active { color: var(--text); background: var(--yuz2); border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 -3px 0 var(--accent2); }
+/* Panel ve oturum sekmeleri */
+:root[data-theme="ortadunya"] .pt-tab,
+:root[data-theme="ortadunya"] .st-tab,
+:root[data-theme="ortadunya"] .st-gtab,
+:root[data-theme="ortadunya"] .st-add,
+:root[data-theme="ortadunya"] .st-more { border: 0; border-radius: 0; color: var(--muted); }
+:root[data-theme="ortadunya"] .pt-bar { padding: 8px 14px 0; gap: 6px; }
+:root[data-theme="ortadunya"] .st-bar { padding: 8px 14px 0; gap: 8px; border-bottom: 2px solid var(--ck2); }
+:root[data-theme="ortadunya"] .pt-tab[aria-selected="true"],
+:root[data-theme="ortadunya"] .pt-tab.pt-active { color: var(--text); background: transparent; box-shadow: inset 0 -3px 0 var(--ck); }
+:root[data-theme="ortadunya"] .st-tab,
+:root[data-theme="ortadunya"] .st-gtab,
+:root[data-theme="ortadunya"] .st-add,
+:root[data-theme="ortadunya"] .st-more { min-height: 25px; background-color: var(--zem); box-shadow: 0 -2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ortadunya"] .st-tab.st-active,
+:root[data-theme="ortadunya"] .st-gtab.st-active { color: var(--text); background: var(--yuz2); box-shadow: 0 -2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="ortadunya"] .st-x { opacity: 1; border-radius: 0; }
+:root[data-theme="ortadunya"] .st-dot { border-radius: 0; background: var(--muted); }
+
+/* Model + efor: iki panelde de tek satır, aynı yükseklik (dar panelde satır yatay kayar, ikinci satıra taşmaz) */
+:root[data-theme="ortadunya"] .ctrl-bar { flex-wrap: nowrap; gap: 12px; padding: 9px 12px; overflow-x: auto; overflow-y: hidden; border-bottom: 3px solid var(--ck2); }
+:root[data-theme="ortadunya"] .seg { flex: 0 0 auto; flex-wrap: nowrap; gap: 2px; padding: 2px; background: var(--zem); border: 0; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ortadunya"] .seg button { color: var(--muted); padding: 5px 7px; border: 0; border-radius: 0; font-weight: 600; white-space: nowrap; }
+:root[data-theme="ortadunya"] .seg button.on,
+:root[data-theme="ortadunya"] .seg button.sel { color: #121a14; background: #d9a74a; border: 0; font-weight: 700; box-shadow: inset 0 2px 0 #f6dc94, inset 0 -2px 0 #a9762c; }
+:root[data-theme="ortadunya"] .panel-head { border-bottom: 0; padding: 12px 14px 4px; gap: 10px; }
+:root[data-theme="ortadunya"] .title-row { gap: 12px; }
+
+/* Harici beyin satırı ve mesajlar */
+:root[data-theme="ortadunya"] .pt-mark { margin: 0; padding: 8px 14px 2px; border-top: 3px solid var(--ck2); }
+:root[data-theme="ortadunya"] .pt-mark-label,
+:root[data-theme="ortadunya"] .pt-mark-label[aria-disabled="true"] { padding: 0; background: transparent; color: var(--text); opacity: 1; }
+:root[data-theme="ortadunya"] .pt-mark-hint { color: var(--muted); }
+:root[data-theme="ortadunya"] .msg { border-radius: 0; }
+
+/* Onay kutusu, kaydırıcı, kaydırma çubuğu: köşeli */
+:root[data-theme="ortadunya"] input[type=checkbox] { width: 14px; height: 14px; border: 2px solid var(--ck); border-radius: 0; background: var(--zem); flex: none; }
+:root[data-theme="ortadunya"] input[type=checkbox]:checked { background: var(--accent); border-color: var(--ck); }
+:root[data-theme="ortadunya"] input[type=checkbox]:checked::after { content: ''; display: block; width: 6px; height: 6px; margin: 2px; border: 0; transform: none; background: var(--zem); }
+:root[data-theme="ortadunya"] input[type=range] { -webkit-appearance: none; appearance: none; height: 20px; background: transparent; }
+:root[data-theme="ortadunya"] input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); background: repeating-linear-gradient(90deg, #d9a74a 0 6px, var(--zem) 6px 8px); }
+:root[data-theme="ortadunya"] input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 16px; margin-top: -5px; border: 0; border-radius: 0; background: var(--text); box-shadow: inset -3px 0 0 var(--accent), 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ortadunya"] *::-webkit-scrollbar-thumb { border-radius: 0; background: var(--ck2); }
+:root[data-theme="ortadunya"] .theme-pop,
+:root[data-theme="ortadunya"] .prof-pop,
+:root[data-theme="ortadunya"] .th-card,
+:root[data-theme="ortadunya"] .soc-inbox,
+:root[data-theme="ortadunya"] .mini-pop,
+:root[data-theme="ortadunya"] .chat-badge,
+:root[data-theme="ortadunya"] .prog-lv { border-radius: 0; }
+:root[data-theme="ortadunya"] .prog-lv { background: #d9a74a; color: #121a14; }
+
+/* ---------- P6) Piksel ikonlar: sistem emojisi gizlenir (metin DOM'da kalır), yerine 2x basılan 11x11 çizim ---------- */
+:root[data-theme="ortadunya"] .tab .ico { filter: none; font-size: 0; width: 22px; height: 22px; background: center / 22px 22px no-repeat; }
+:root[data-theme="ortadunya"] #topbar .tab .ico { filter: none; }
+:root[data-theme="ortadunya"] #tab-console .ico { background-image: var(--pi-sohbet); }
+:root[data-theme="ortadunya"] #tab-music .ico { background-image: var(--pi-muzik); }
+:root[data-theme="ortadunya"] #tab-browser .ico { background-image: var(--pi-dunya); }
+:root[data-theme="ortadunya"] #tab-vitrin .ico { background-image: var(--pi-vitrin); }
+:root[data-theme="ortadunya"] #tab-git .ico { background-image: var(--pi-dal); }
+:root[data-theme="ortadunya"] #tab-profil .ico { background-image: var(--pi-kimlik); }
+:root[data-theme="ortadunya"] .top-right .btn,
+:root[data-theme="ortadunya"] #chatBtn,
+:root[data-theme="ortadunya"] #miniMute,
+:root[data-theme="ortadunya"] #miniPrev,
+:root[data-theme="ortadunya"] #miniNext,
+:root[data-theme="ortadunya"] #miniAdd,
+:root[data-theme="ortadunya"] #btnPrev,
+:root[data-theme="ortadunya"] #btnNext { font-size: 0; }
+:root[data-theme="ortadunya"] .top-right .btn { height: 30px; padding: 0 6px; }
+:root[data-theme="ortadunya"] .top-right { gap: 10px; }
+:root[data-theme="ortadunya"] .top-right .btn .lbl,
+:root[data-theme="ortadunya"] .prof-pop .btn { font-size: 12px; }
+:root[data-theme="ortadunya"] #chatBtn .lbl { font-size: 13px; }
+:root[data-theme="ortadunya"] #charBtn > span:first-child,
+:root[data-theme="ortadunya"] #accBtn > span:first-child,
+:root[data-theme="ortadunya"] #inboxBtn > span:first-child { display: none; }
+:root[data-theme="ortadunya"] .top-right > .btn::before,
+:root[data-theme="ortadunya"] #profBtn::before,
+:root[data-theme="ortadunya"] #themeBtn::before,
+:root[data-theme="ortadunya"] #chatBtn::before,
+:root[data-theme="ortadunya"] #miniMute::before,
+:root[data-theme="ortadunya"] #miniPrev::before,
+:root[data-theme="ortadunya"] #miniNext::before,
+:root[data-theme="ortadunya"] #miniAdd::before,
+:root[data-theme="ortadunya"] #btnPrev::before,
+:root[data-theme="ortadunya"] #btnNext::before { content: ''; flex: none; width: 22px; height: 22px; background: center / 22px 22px no-repeat; }
+:root[data-theme="ortadunya"] #notifyBtn::before { background-image: var(--pi-zil); }
+:root[data-theme="ortadunya"] #notifyBtn[aria-pressed="false"]::before { background-image: var(--pi-zilkapali); }
+:root[data-theme="ortadunya"] #soundBtn::before,
+:root[data-theme="ortadunya"] #miniMute::before { background-image: var(--pi-ses); }
+:root[data-theme="ortadunya"] #soundBtn[aria-pressed="false"]::before,
+:root[data-theme="ortadunya"] #miniMute[aria-pressed="true"]::before { background-image: var(--pi-sessiz); }
+:root[data-theme="ortadunya"] #profBtn::before { background-image: var(--pi-dosyalar); }
+:root[data-theme="ortadunya"] #histBtn::before { background-image: var(--pi-saat); }
+:root[data-theme="ortadunya"] #themeBtn::before { background-image: var(--pi-palet); }
+:root[data-theme="ortadunya"] #charBtn::before { background-image: var(--pi-migfer); }
+:root[data-theme="ortadunya"] #inboxBtn::before { background-image: var(--pi-servis); }
+:root[data-theme="ortadunya"] #accBtn::before { background-image: var(--pi-kisi); }
+:root[data-theme="ortadunya"] #settingsBtn::before { background-image: var(--pi-disli); }
+:root[data-theme="ortadunya"] #fsBtn::before { background-image: var(--pi-tam); }
+:root[data-theme="ortadunya"] #chatBtn::before { background-image: var(--pi-sohbet); }
+:root[data-theme="ortadunya"] #miniPrev::before,
+:root[data-theme="ortadunya"] #btnPrev::before { background-image: var(--pi-onceki); }
+:root[data-theme="ortadunya"] #miniNext::before,
+:root[data-theme="ortadunya"] #btnNext::before { background-image: var(--pi-sonraki); }
+:root[data-theme="ortadunya"] #miniAdd::before { background-image: var(--pi-arti); }
+:root[data-theme="ortadunya"] .btn.icon { border-radius: 0; }
+/* Metin içi emoji (klasör, harici beyin) ve oturum düğmeleri */
+:root[data-theme="ortadunya"] .ico-e { display: inline-block; font-size: 0; width: 22px; height: 22px; margin: -5px 4px -5px 0; vertical-align: middle; background: var(--pi-bilgi) center / 22px 22px no-repeat; }
+:root[data-theme="ortadunya"] .cwd-btn .ico-e { background-image: var(--pi-klasor); }
+:root[data-theme="ortadunya"] .st-more { font-size: 0; width: 34px; padding: 0; background: var(--pi-yildirim) center / 22px 22px no-repeat, var(--zem); }
+:root[data-theme="ortadunya"] .st-more.st-skills { background-image: var(--pi-parsomen); }
+:root[data-theme="ortadunya"] .st-more.st-planbtn { background-image: var(--pi-plan); }
+:root[data-theme="ortadunya"] .st-more.st-planbtn.st-on { background-color: color-mix(in srgb, var(--accent) 40%, var(--zem)); box-shadow: inset 0 -3px 0 var(--accent), 0 -2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ortadunya"] .st-flag { font-size: 0; width: 11px; height: 11px; background: var(--pi-yildirim) center / 11px 11px no-repeat; }
+:root[data-theme="ortadunya"] .radio-ico,
+:root[data-theme="ortadunya"] #btnRepeat { filter: grayscale(1) sepia(1) saturate(1.6); }
+
+/* ---------- P7) Yerel düzeltmeler ve rötuşlar (önceki sürümden korunanlar; sonra gelir, öncelikli) ---------- */
+/* Üst çubuk kovalamacası 2x tam sayı ölçek: kılıç en yukarıdayken de pencere kenarına değmez */
+:root[data-theme="ortadunya"] .mini-chase { height: 62px; padding: 0; align-items: flex-end; }
+/* Model + efor: tek satır; dar panelde satır yatay kayar */
+:root[data-theme="ortadunya"] .seg button { white-space: nowrap; padding: 5px 9px; }
+/* İkincil metinler: pasif sekmeler, "boşta", klasör yolu, harici beyin notu ve düğme pasifliği (kontrast >= 4.5:1) */
+:root[data-theme="ortadunya"] .status,
+:root[data-theme="ortadunya"] .cwd-path,
+:root[data-theme="ortadunya"] .pt-tab:not(.pt-active),
+:root[data-theme="ortadunya"] .pt-mark-hint,
+:root[data-theme="ortadunya"] .btn:disabled { color: #c6d1c0; }
+:root[data-theme="ortadunya"] ::placeholder { color: #c6d1c0; }
+:root[data-theme="ortadunya"] .panel-head { background: rgba(15, 25, 20, .72); }
+/* Harici beyin satırı: çam siluetleri metnin arkasından geçmesin */
+:root[data-theme="ortadunya"] .panel:has(.empty) .pt-mark { margin-top: 0; padding: 6px 10px 5px; background: #14201a; }
+:root[data-theme="ortadunya"] .panel:has(.empty) .input-row { background: #14201a; }
+/* Köşeler: düğmelerdeki 3px her bileşende aynı; etkin panel sekmesi altın alt çizgili */
+:root[data-theme="ortadunya"] .send-all,
+:root[data-theme="ortadunya"] .seg,
+:root[data-theme="ortadunya"] .seg button,
+:root[data-theme="ortadunya"] .prov-sel,
+:root[data-theme="ortadunya"] .model-sel,
+:root[data-theme="ortadunya"] .slot-tag,
+:root[data-theme="ortadunya"] textarea,
+:root[data-theme="ortadunya"] input[type=text],
+:root[data-theme="ortadunya"] .btn.icon { border-radius: 3px; }
+:root[data-theme="ortadunya"] .pt-tab,
+:root[data-theme="ortadunya"] .st-tab,
+:root[data-theme="ortadunya"] .st-gtab,
+:root[data-theme="ortadunya"] .st-add,
+:root[data-theme="ortadunya"] .st-more { border-radius: 3px 3px 0 0; }
+:root[data-theme="ortadunya"] .pt-tab.pt-active { color: #f3e4b8; background: rgba(212, 168, 79, .12); box-shadow: inset 0 -2px 0 #d4a84f; }
+/* Gönderim satırı aynı yükseklikte; model/efor satırı sahneden koyu bir şeritle ayrılır */
+:root[data-theme="ortadunya"] .send-all .btn { height: 38px; }
+:root[data-theme="ortadunya"] .panel:has(.empty) .ctrl-bar { background: rgba(16, 24, 18, .7); }
+:root[data-theme="ortadunya"] .slot-tag,
+:root[data-theme="ortadunya"] .st-add,
+:root[data-theme="ortadunya"] .st-x { color: #d5dfcf; opacity: 1; }
+:root[data-theme="ortadunya"] .st-add { height: 25px; }
+/* Sekme ve ikon düzeltmeleri: üst sağ düğmeler 28px, oynat/duraklat piksel ikonları */
+:root[data-theme="ortadunya"] .top-right .btn { height: 28px; padding: 0 7px; }
+:root[data-theme="ortadunya"] #miniPlay { font-size: 0; }
+:root[data-theme="ortadunya"] #miniPlay::before { content: ''; flex: none; width: 22px; height: 22px; background: center / 22px 22px no-repeat; background-image: var(--pi-oynat); }
+:root[data-theme="ortadunya"] #miniPlay.caliyor::before { background-image: var(--pi-duraklat); }
+:root[data-theme="ortadunya"] .st-more { font-size: 0; width: 36px; height: 25px; padding: 0; background: var(--pi-yildirim) center / 22px 22px no-repeat, var(--zem); }

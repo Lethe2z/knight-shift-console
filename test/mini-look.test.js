@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
-const ML = require('../mini-look-utils.js');
+const ML = require('../src/ui/characters/mini-look-utils.js');
 
 // Tarayıcı ortamı taklidi (mascots.js ve bağımlıları window/document üzerinden çalışır).
 globalThis.window = globalThis;
@@ -31,14 +31,14 @@ globalThis.requestAnimationFrame = () => 0;
 globalThis.ResizeObserver = class { observe() {} disconnect() {} };
 
 globalThis.DCSkins = {
-  knight: require('../skins-knight.js').knight,
-  chicken: require('../skins-chicken.js').chicken,
+  knight: require('../src/shared/skins-knight.js').knight,
+  chicken: require('../src/shared/skins-chicken.js').chicken,
 };
-globalThis.DCSkinAcc = require('../skins-acc.js');
-globalThis.DCSpritesHD = require('../sprites-hd.js');
-const G = require('../gfx-quality.js');
+globalThis.DCSkinAcc = require('../src/ui/characters/skins-acc.js');
+globalThis.DCSpritesHD = require('../src/ui/characters/sprites-hd.js');
+const G = require('../src/ui/themes/gfx-quality.js');
 G.init({ load: () => 'high', save: () => {} });
-vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'mascots.js'), 'utf8'), { filename: 'mascots.js' });
+vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'src/ui/characters/mascots.js'), 'utf8'), { filename: 'src/ui/characters/mascots.js' });
 const M = globalThis.Mascots;
 
 // Yükseklik/genişlik önbelleği olan sahte yuva (Stage.fit okur).

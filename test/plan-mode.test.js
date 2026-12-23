@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const SU = require('../session-utils.js');
+const SU = require('../src/shared/session-utils.js');
 const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 test('Plan rolü hazır rollerde var; eski kayıtlı listeye göçle eklenir, sanitize davranışı değişmez', () => {
@@ -32,7 +32,7 @@ test('plan yönergesi: Claude bayrakla zorlanır (yönerge yok), agy ve Codex y�
 });
 
 test('ana süreç: plan açıkken Claude --permission-mode plan, Codex read-only; plan kapalıyken ikisi de yok', () => {
-  const m = rd('main.js');
+  const m = rd('src/main/main.js');
   assert.match(m, /if \(plan === true\) a\.push\('--permission-mode', 'plan'\)/);
   assert.match(m, /sandbox: gptSandbox\(plan, perm\)/);
   assert.match(m, /plan === true \|\| perm === 'readonly'\) return 'read-only'/);
@@ -41,7 +41,7 @@ test('ana süreç: plan açıkken Claude --permission-mode plan, Codex read-only
 });
 
 test('agy: plan açıkken --mode plan eklenir, kapalıyken eklenmez; başka değer geçmez', () => {
-  const A = require('../agy-parser.js');
+  const A = require('../src/main/agents/agy-parser.js');
   const on = A.buildAgyArgs({ message: 'm', model: 'neon', effort: 'high', plan: true }, null);
   assert.deepEqual(on.slice(-2), ['--mode', 'plan']);
   assert.ok(!A.buildAgyArgs({ message: 'm', model: 'neon', effort: 'high' }, null).includes('--mode'));

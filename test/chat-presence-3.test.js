@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const U = require('../chat-store-ui.js');
+const U = require('../src/ui/chat/chat-store-ui.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
@@ -40,7 +40,7 @@ test('prefsPayload: offline dahil üç durum kaydedilir; "Her açılışta sor" 
 });
 
 test('açılış penceresi: üç radyo (csPrefFriends/Hidden/Offline) ve varsayılan Çevrimdışı görün', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /R\.prefOffline = radio\('csPrefOffline', 'csPref', 'offline'/);
   assert.match(src, /R\.prefHidden = radio\('csPrefHidden', 'csPref', 'hidden'/);
   assert.match(src, /R\.prefFriends = radio\('csPrefFriends', 'csPref', 'friends'/);
@@ -51,13 +51,13 @@ test('açılış penceresi: üç radyo (csPrefFriends/Hidden/Offline) ve varsay�
 });
 
 test('açılış penceresinde seçim pickedPresence ile okunur (offline ayrı)', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /function pickedPresence\(\)[\s\S]*?R\.prefOffline\.inp\.checked[\s\S]*?return 'hidden';/);
   assert.match(src, /const presence = pickedPresence\(\);/);
 });
 
 test('Ayarlar > Sohbet: üç radyo, "Her açılışta sor" kutusu kalır', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /R\.setOffline = radio\('csSetOffline', 'csSetPresence', 'offline'/);
   assert.match(src, /R\.setAsk = check\('csSetAsk', 'Her açılışta sor', false\)/);
   assert.match(src, /R\.setOffline\.inp\.addEventListener\('change', onSetPresence\)/);
@@ -66,7 +66,7 @@ test('Ayarlar > Sohbet: üç radyo, "Her açılışta sor" kutusu kalır', () =>
 });
 
 test('chat-ui: çevrimdışıyken üst şerit "Çevrimdışısın" der ve Sohbeti aç pasif olur', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /if \(isOffline\(\)\) return 'Çevrimdışısın';/);
   assert.match(src, /refs\.openNet\.disabled = !idle \|\| off;/);
   assert.match(src, /refs\.openLocal\.disabled = !idle \|\| off;/);
@@ -74,8 +74,8 @@ test('chat-ui: çevrimdışıyken üst şerit "Çevrimdışısın" der ve Sohbet
 });
 
 test('chat-ui: çevrimdışı metni backend (chat-manager) ile aynı', () => {
-  const ui = read('chat-ui.js');
-  const mgr = read('chat-manager.js');
+  const ui = read('src/ui/chat/chat-ui.js');
+  const mgr = read('src/main/chat/chat-manager.js');
   const uiText = /const OFFLINE_HINT = '([^']+)'/.exec(ui);
   const mgrText = /const OFFLINE_TEXT = '([^']+)'/.exec(mgr);
   assert.ok(uiText && mgrText, 'iki metin de bulunmalı');
@@ -83,18 +83,18 @@ test('chat-ui: çevrimdışı metni backend (chat-manager) ile aynı', () => {
 });
 
 test('chat-ui: tercih değişince (presence) arayüz yeniden çizilir', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /const prevPres = presenceVal\(\);/);
   assert.match(src, /if \(presenceVal\(\) !== prevPres\) renderAll\(\);/);
 });
 
 test('chat-store-ui: Çevrimdışı ol seçilince kayıt setPrefs ile yapılır (onSetPresence)', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /R\.setOffline\.inp\.checked \? 'offline'/);
   assert.match(src, /call\('setPrefs', p\)/);
 });
 
 test('chat-store-ui.js: innerHTML yok', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.equal(/\.innerHTML\b|insertAdjacentHTML|outerHTML/.test(src), false);
 });

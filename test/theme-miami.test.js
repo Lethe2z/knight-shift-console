@@ -9,12 +9,12 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const themesSrc = read('themes.js');
-const extraSrc = read('themes-extra.css');
-const htmlSrc = read('index.html');
-const fxSrc = read('fx.js');
-const layoutSrc = read('layout-utils.js');
-const rendererSrc = read('renderer.js');
+const themesSrc = read('src/ui/themes/themes.js');
+const extraSrc = read('src/ui/themes/themes-extra.css');
+const htmlSrc = read('src/ui/index.html');
+const fxSrc = read('src/ui/themes/fx.js');
+const layoutSrc = read('src/ui/settings/layout-utils.js');
+const rendererSrc = read('src/ui/app/renderer.js');
 
 // Yalnız Miami bölümü (işaretler arası); başka ajanların bölümlerine dokunmadan test eder.
 const MI_START = '/* ==== MIAMI ==== */';
@@ -235,7 +235,7 @@ test('kaydırma çubuğu ince (5px) ve neon; başlıklarda degrade metin yok', (
 });
 
 test('mascots.js miami zemin çizgisi neon camgöbeği (TEMA_ZEMIN)', () => {
-  const mascotsSrc = read('mascots.js');
+  const mascotsSrc = read('src/ui/characters/mascots.js');
   assert.match(mascotsSrc, /miami: \{ zemin: '#14193a', cizgi: '#2bf0ff', tas: '#ff8ae6', seffaf: true \}/);
 });
 
@@ -252,8 +252,8 @@ test('konsol sahnesi: boş panel saydam (.30), üst satır/girdi .74, karartma g
 });
 
 test('ufuk ve güneş: güneş bölücüye değmeden sol panelde tam görünür; ay da ufkun üstünde', () => {
-  const { Tuval } = require('../araclar/piksel-tema/tuval');
-  const { sahne } = require('../araclar/piksel-tema/miami');
+  const { Tuval } = require('../tools/pixel-themes/canvas');
+  const { sahne } = require('../tools/pixel-themes/miami');
   const gun = sahne(false), gece = sahne(true);
   assert.ok(gun instanceof Tuval && gun.w === 640 && gun.h === 360, 'sahne 640x360 olmalı');
   const kapsam = (t, renkler) => {
@@ -288,6 +288,6 @@ test('keyframes miami-night hâlâ yalnız opacity (tur 3 sonrası)', () => {
   for (const p of [...m[1].matchAll(/([a-z-]+)\s*:/g)].map((x) => x[1])) assert.equal(p, 'opacity');
 });
 
-// ---- Piksel katman (theme-miami.css + theme-miami-sanat.css) ----
-const pikselTest = require('./piksel-tema-ortak');
+// ---- Piksel katman (theme-miami.css + theme-miami-art.css) ----
+const pikselTest = require('./pixel-theme-helper');
 pikselTest('miami', { panel: '#33203d', metinler: ['#eef7ff', '#c9d6f5'], birincil: ['#c81d77', '#ffffff'] });

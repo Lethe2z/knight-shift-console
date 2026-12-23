@@ -6,8 +6,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const U = require('../chat-store-ui.js');
-const { fmtDuration } = require('../chat-session-utils.js');
+const U = require('../src/ui/chat/chat-store-ui.js');
+const { fmtDuration } = require('../src/main/chat/chat-session-utils.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
@@ -48,7 +48,7 @@ test('arkadaş satırı: oturum yoksa ya da toplam sıfırsa ipucu/metin boş', 
 });
 
 test('kendi satırı yalnız arkadaş + çevrimiçi iken (selfSessText koşulu)', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   const m = /function selfSessText\(\) \{([\s\S]*?)\n  \}/.exec(src);
   assert.ok(m, 'selfSessText bulunmalı');
   assert.match(m[1], /presenceVal\(\) !== 'friends'/);
@@ -57,12 +57,12 @@ test('kendi satırı yalnız arkadaş + çevrimiçi iken (selfSessText koşulu)'
 });
 
 test('kendi satırı kullanıcı listesinde kendi adının altına eklenir', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /li\.appendChild\(el\('span', 'chat-uname', name \+ ' \(sen\)'\)\);\n\s*const sl = selfSessText\(\);\n\s*if \(sl\) li\.appendChild\(el\('span', 'chat-sess', sl\)\);/);
 });
 
 test('arkadaş durumu: 3 dk (180000 ms) veri gelmezse satır kalkar; pstat olayı ve snapshot beslenir', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /const FRIEND_STAT_TTL = 180000;/);
   assert.match(src, /if \(now - s\.at > FRIEND_STAT_TTL\)/);
   assert.match(src, /case 'pstat':/);
@@ -71,13 +71,13 @@ test('arkadaş durumu: 3 dk (180000 ms) veri gelmezse satır kalkar; pstat olay�
 });
 
 test('oturum olayı: chatSession onEvent yalnız type=session ile işlenir; get ilk değeri alır', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /ev\.type !== 'session'/);
   assert.match(src, /session\.get\(\)/);
 });
 
 test('profil: "Toplam: …" her zaman; "Şimdi: …" yalnız çevrimiçiyken', () => {
-  const src = read('profile-ui.js');
+  const src = read('src/ui/chat/profile-ui.js');
   assert.match(src, /el\.sessTot\.textContent = s \? 'Toplam: ' \+ fmtSess\(s\.totalMs\) : ''/);
   assert.match(src, /const on = !!\(s && s\.online\);/);
   assert.match(src, /el\.sessNow\.hidden = !on;/);
@@ -86,14 +86,14 @@ test('profil: "Toplam: …" her zaman; "Şimdi: …" yalnız çevrimiçiyken', (
 });
 
 test('profil süre metinleri fmtDur üzerinden (chat-store-ui) üretilir', () => {
-  const src = read('profile-ui.js');
+  const src = read('src/ui/chat/profile-ui.js');
   assert.match(src, /window\.DCChatStoreUI/);
   assert.match(src, /u\.fmtDur\(ms\)/);
 });
 
 test('süre satırlarında innerHTML yok (chat-ui.js, profile-ui.js): kod düzeyinde atama/çağrı yok', () => {
   // Yalnız kod üzerinde bakılır (yorumlardaki "innerHTML YOK" notu sayılmaz)
-  for (const f of ['chat-ui.js', 'profile-ui.js']) {
+  for (const f of ['src/ui/chat/chat-ui.js', 'src/ui/chat/profile-ui.js']) {
     assert.equal(/\.innerHTML\s*=|\.insertAdjacentHTML\(|\.outerHTML\s*=/.test(read(f)), false, f);
   }
 });

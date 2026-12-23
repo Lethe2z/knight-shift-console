@@ -1,14 +1,14 @@
 'use strict';
 // Çalıştır: node --test test/theme-ghetto-street.test.js
-// ghetto teması: üst sokaktaki insanlar ('monster-street') ve yamaç sahnesi (araclar/piksel-tema/ghetto.js).
+// ghetto teması: üst sokaktaki insanlar ('monster-street') ve yamaç sahnesi (tools/pixel-themes/ghetto.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const M = require('../theme-monsters');
-const F = require('../theme-ghetto-figurler');
-const G = require('../araclar/piksel-tema/ghetto');
-const { sahteCtx, sahteOrtam } = require('./ghetto-ortak');
+const M = require('../src/ui/themes/theme-monsters');
+const F = require('../src/ui/themes/theme-ghetto-figures');
+const G = require('../tools/pixel-themes/ghetto');
+const { sahteCtx, sahteOrtam } = require('./ghetto-helper');
 
 const ID = 'monster-street';
 const HEX = /^#[0-9a-f]{6}$/;
@@ -106,7 +106,7 @@ test('bölücü (sahne x 477..483) üstünde kesilen duran figür yok', () => {
 });
 
 test('CSS ile figür katmanı aynı ölçek ve kaymayı kullanır', () => {
-  const css = oku('theme-ghetto.css');
+  const css = oku('src/ui/themes/theme-ghetto.css');
   assert.ok(css.includes(`50% calc(100% + ${M.sahneKay(2)}px) / 1920px 1080px`));
   assert.ok(css.includes(`@media (max-height: 760px) {\n  :root[data-theme="ghetto"] body::before { background-position-y: calc(100% + ${M.sahneKay(2, 760)}px); }`));
   for (const [o, w, h, mw, mh] of [[3, 2880, 1620, 1921, 1081], [4, 3840, 2160, 2881, 1621], [6, 5760, 3240, 3841, 2161]]) {
@@ -116,11 +116,11 @@ test('CSS ile figür katmanı aynı ölçek ve kaymayı kullanır', () => {
 });
 
 test('arayüz: müzik ikonları piksel çizim; pasif düğme metni opak', () => {
-  const css = oku('theme-ghetto.css'), sanat = oku('theme-ghetto-sanat.css');
+  const css = oku('src/ui/themes/theme-ghetto.css'), sanat = oku('src/ui/themes/theme-ghetto-art.css');
   for (const [s, i] of [['#btnShuffle::before', 'karistir'], ['#btnRepeat::before', 'tekrar'], ['.vol::before', 'ses'], ['#btnThemeOwn .ico-e', 'muzik']]) assert.ok(css.includes(`${s} { background-image: var(--pi-${i}); }`), s);
   assert.ok(sanat.includes('--pi-radyo: '));
   assert.ok(css.includes('.btn:disabled:not(.primary) { opacity: 1;'));
 });
 
 // Panel zemini: en açık pencere rengi (#fff2be) üstünde %75 koyu yüzey = en kötü durum
-require('./piksel-tema-ortak')('ghetto', { panel: '#534945', metinler: ['#fff2e2', '#e4d0c4'], birincil: ['#f08a38', '#1c0f18'] });
+require('./pixel-theme-helper')('ghetto', { panel: '#534945', metinler: ['#fff2e2', '#e4d0c4'], birincil: ['#f08a38', '#1c0f18'] });

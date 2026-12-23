@@ -5,11 +5,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const A = require('../atari-art');
-const G = require('../atari-game-utils');
+const A = require('../src/ui/atari/atari-art');
+const G = require('../src/ui/atari/atari-game-utils');
 
 const ROOT = path.join(__dirname, '..');
-const ART_SRC = fs.readFileSync(path.join(ROOT, 'atari-art.js'), 'utf8');
+const ART_SRC = fs.readFileSync(path.join(ROOT, 'src/ui/atari/atari-art.js'), 'utf8');
 const VP = { x: 80, y: 44 };
 const LANE_OFS = [-60, -45, -30, -15, 0, 15, 30, 45, 60];
 

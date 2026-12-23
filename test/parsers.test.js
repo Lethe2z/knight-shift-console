@@ -2,8 +2,8 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const StreamParser = require('../stream-parser');
-const AgyParser = require('../agy-parser');
+const StreamParser = require('../src/main/agents/claude-parser');
+const AgyParser = require('../src/main/agents/agy-parser');
 
 test('bozuk JSON ham satır olarak döner, çökmez', () => {
   const evs = StreamParser.parseClaudeLine('{bozuk');

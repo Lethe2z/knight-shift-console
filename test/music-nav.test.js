@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { navDecide } = require('../music-defaults.js');
+const { navDecide } = require('../src/ui/music/music-defaults.js');
 
 const base = { step: 1, n: 1, idx: 0, shuffle: false, repeat: 'off', ytMode: true, ytReady: true };
 
@@ -60,7 +60,7 @@ test('bos liste: mesaj', () => {
 });
 
 test('renderer.js: ileri/geri dugmeleri ve mini cubuk ortak navigate yolunu kullanir', () => {
-  const js = fs.readFileSync(path.join(__dirname, '..', 'renderer.js'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'src/ui/app/renderer.js'), 'utf8');
   assert.match(js, /MD\.navDecide\(/);
   assert.match(js, /\$\('#btnNext'\)\.addEventListener\('click', nextTrack\)/);
   assert.match(js, /\$\('#miniNext'\)\.addEventListener\('click', nextTrack\)/);

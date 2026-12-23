@@ -5,8 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const H = require('../history-utils');
-const S = require('../history-store');
+const H = require('../src/main/history-utils');
+const S = require('../src/main/history-store');
 
 const R8 = 'abcdef01';
 const NOW = new Date(2026, 11, 22, 10, 30, 0); // yerel 22 Aralık 2026

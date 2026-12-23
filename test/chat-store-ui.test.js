@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const U = require('../chat-store-ui.js');
+const U = require('../src/ui/chat/chat-store-ui.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -100,12 +100,12 @@ test('Node ortamında (window yok) yüklenince arayüz kurulmaz ve saf API döne
 });
 
 test('arayüz dosyası HTML dizgisiyle öğe kurmaz (innerHTML yasak)', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.equal(/\.innerHTML\b|insertAdjacentHTML|outerHTML/.test(src), false);
 });
 
 test('kota kutusu: "Tümünü sil" iki tıkla onaylanır; metin "Emin misin? Geri alınamaz"', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /Emin misin\? Geri alınamaz/);
   assert.match(src, /Tümünü sil/);
   assert.match(src, /clearAll/);
@@ -115,7 +115,7 @@ test('kota kutusu: "Tümünü sil" iki tıkla onaylanır; metin "Emin misin? Ger
 });
 
 test('ayarlar bölümü: "Sohbet" başlığı, kullanım metni, tercih ve yönetim düğmeleri var', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /'Sohbet'/);
   assert.match(src, /Depolamayı yönet/);
   assert.match(src, /Her açılışta sor/);
@@ -124,7 +124,7 @@ test('ayarlar bölümü: "Sohbet" başlığı, kullanım metni, tercih ve yönet
 });
 
 test('tercih penceresi: varsayılan Çevrimdışı görün; "Devam" decide çağırır; Esc kapatmaz', () => {
-  const src = read('chat-store-ui.js');
+  const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /'Çevrimiçi durumun'/);
   assert.match(src, /Arkadaşlara çevrimiçi ol/);
   assert.match(src, /Çevrimdışı görün/);
@@ -134,18 +134,18 @@ test('tercih penceresi: varsayılan Çevrimdışı görün; "Devam" decide çağ
   assert.match(src, /aria-modal/);
 });
 
-test('index.html: chat-store.css lobi.css sonrasında, chat-store-ui.js lobi-ui.js sonrasında', () => {
-  const html = read('index.html');
-  const css = html.indexOf('href="chat-store.css"');
-  const lobiCss = html.indexOf('href="lobi.css"');
-  assert.ok(css > 0 && lobiCss > 0 && css > lobiCss, 'chat-store.css lobi.css sonrasında olmalı');
-  const js = html.indexOf('src="chat-store-ui.js"');
-  const lobiJs = html.indexOf('src="lobi-ui.js"');
-  assert.ok(js > 0 && lobiJs > 0 && js > lobiJs, 'chat-store-ui.js lobi-ui.js sonrasında olmalı');
+test('index.html: chat-store.css lobby.css sonrasında, chat-store-ui.js lobby-ui.js sonrasında', () => {
+  const html = read('src/ui/index.html');
+  const css = html.indexOf('href="chat/chat-store.css"');
+  const lobiCss = html.indexOf('href="chat/lobby.css"');
+  assert.ok(css > 0 && lobiCss > 0 && css > lobiCss, 'chat-store.css lobby.css sonrasında olmalı');
+  const js = html.indexOf('src="chat/chat-store-ui.js"');
+  const lobiJs = html.indexOf('src="chat/lobby-ui.js"');
+  assert.ok(js > 0 && lobiJs > 0 && js > lobiJs, 'chat-store-ui.js lobby-ui.js sonrasında olmalı');
 });
 
 test('chat-ui.js: özel oda/PM kayıtları append ile, okunmamış markUnread/clearUnread ile bağlanır', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /storeCall\('append'/);
   assert.match(src, /storeCall\('markUnread'/);
   assert.match(src, /storeCall\('clearUnread'/);
@@ -156,17 +156,17 @@ test('chat-ui.js: özel oda/PM kayıtları append ile, okunmamış markUnread/cl
 });
 
 test('chat-ui.js: kalıcı kayıt yalnız oda ve özel mesajda (sys/err/titreşim kaydedilmez)', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /e\.kind === 'msg' && \(id === GROUP \|\| t\.kind === 'pm'\)/);
 });
 
-test('Lobi genel sohbeti depoya yazılmaz: lobi-ui.js depoya dokunmaz', () => {
-  const src = read('lobi-ui.js');
+test('Lobi genel sohbeti depoya yazılmaz: lobby-ui.js depoya dokunmaz', () => {
+  const src = read('src/ui/chat/lobby-ui.js');
   assert.equal(/chatStore/.test(src), false);
 });
 
 test('chat-ui.js: gizli mod bilgisi metni bir kez yazılır (hiddenNoted bayrağı)', () => {
-  const src = read('chat-ui.js');
+  const src = read('src/ui/chat/chat-ui.js');
   assert.match(src, /Çevrimdışı görün açık: odadakiler seni yine görür \(oda protokolü gereği\)\./);
   assert.match(src, /hiddenNoted/);
 });

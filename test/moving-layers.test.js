@@ -10,8 +10,8 @@ function fresh() {
     layerIds: () => [{ id: 'mascot-1', kind: 'chase' }],
     setLayerPaused: (id, p) => { calls.push([id, p]); return id === 'mascot-1'; },
   };
-  delete require.cache[require.resolve('../moving-layers.js')];
-  return { ML: require('../moving-layers.js'), calls };
+  delete require.cache[require.resolve('../src/ui/themes/moving-layers.js')];
+  return { ML: require('../src/ui/themes/moving-layers.js'), calls };
 }
 
 test('yerlesik katmanlar listelenir ve duraklatilir', () => {

@@ -5,8 +5,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { WebSocket } = require('ws');
-const { createChatServer } = require('../chat-server');
-const { LIMITS } = require('../chat-protocol');
+const { createChatServer } = require('../src/main/chat/chat-server');
+const { LIMITS } = require('../src/main/chat/chat-protocol');
 const {
   generateIdentity,
   fingerprint,
@@ -15,7 +15,7 @@ const {
   authMessage,
   freqMessage,
   frespMessage,
-} = require('../chat-identity');
+} = require('../src/main/chat/chat-identity');
 
 const PW = 'test-sifre-0123456789';
 

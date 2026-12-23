@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { pickLevel, MAX_LEVEL } = require('../topbar-fit');
+const { pickLevel, MAX_LEVEL } = require('../src/ui/app/topbar-fit');
 
 test('pickLevel: ilk sigan kademeyi doner', () => {
   assert.strictEqual(pickLevel(() => true), 0);
@@ -18,7 +18,7 @@ test('pickLevel: hicbiri sigmazsa en yuksek kademe; hata firlatan olcum sigmaz s
 });
 
 test('index.html: sekme, rozet ve ust cubuk ogeleri tek set (id ve data-tab tekrari yok)', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'src/ui/index.html'), 'utf8');
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
   assert.deepStrictEqual(dup, [], 'tekrarlanan id: ' + dup.join(','));
@@ -27,11 +27,11 @@ test('index.html: sekme, rozet ve ust cubuk ogeleri tek set (id ve data-tab tekr
   for (const t of tabs) assert.ok(html.includes('id="view-' + t + '"'), 'gorunum yok: ' + t);
   const badges = [...html.matchAll(/class="badge (badge-[a-z]+)"/g)].map((m) => m[1]);
   assert.strictEqual(new Set(badges).size, badges.length);
-  assert.ok(html.includes('topbar-fit.js'));
+  assert.ok(html.includes('app/topbar-fit.js'));
 });
 
 test('styles.css: her kademe icin kural var ve etiket gizleme sirasi artar', () => {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src/ui/app/styles.css'), 'utf8');
   for (let l = 1; l <= MAX_LEVEL; l++) assert.ok(css.includes('#topbar[data-fit="' + l + '"]'), 'kademe ' + l);
   assert.ok(css.includes('fit-measure'));
 });

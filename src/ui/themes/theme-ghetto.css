@@ -1,0 +1,305 @@
+/* Ghetto: piksel arayüz katmanı. Palet ve temel kurallar themes-extra.css'te; buradaki kurallar yalnız bu temada geçerlidir.
+   Çizimler (--pk-*, --pi-*) theme-ghetto-art.css içindedir (tools/pixel-themes/build.js üretir). Hareketli figürler:
+   theme-ghetto-figures.js (theme-monsters.js katmanları). Bu dosyada CSS animasyonu yoktur. */
+
+/* ---------- P1) Sahne: 960x540 piksel sanat, tam sayı ölçek (2x / 3x / 4x / 6x), alttan ortalı.
+   Eşikler theme-monsters.js sahneOlcek() ile aynıdır: figür katmanları sahneyle piksel piksel çakışır. ---------- */
+:root[data-theme="ghetto"] {
+  --ck: #ffb454; --ck2: #9a6248; --zem: #170f26; --yuz: #352445; --yuz2: #5a2f3a; --isik: #5c4468; --golge: #1e1430; --muted: #e4d0c4;
+}
+:root[data-theme="ghetto"] #aurora { display: none; }
+:root[data-theme="ghetto"] body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: #0d1030 var(--pk-sahne) 50% calc(100% + 12px) / 1920px 1080px no-repeat;
+  image-rendering: pixelated;
+}
+@media (max-height: 760px) {
+  :root[data-theme="ghetto"] body::before { background-position-y: calc(100% + 52px); }
+}
+@media (min-width: 1921px), (min-height: 1081px) {
+  :root[data-theme="ghetto"] body::before { background-size: 2880px 1620px; background-position-y: calc(100% + 133px); }
+}
+@media (min-width: 2881px), (min-height: 1621px) {
+  :root[data-theme="ghetto"] body::before { background-size: 3840px 2160px; background-position-y: calc(100% + 253px); }
+}
+@media (min-width: 3841px), (min-height: 2161px) {
+  :root[data-theme="ghetto"] body::before { background-size: 5760px 3240px; background-position-y: calc(100% + 494px); }
+}
+:root[data-theme="ghetto"] .theme-monster { image-rendering: pixelated; }
+/* Konsol dışı sekmelerde metin doğrudan sahnenin üstüne gelmesin: koyu perde */
+:root[data-theme="ghetto"] .view:not(#view-console) { background: rgba(20, 12, 32, .97); }
+
+/* Müzik sekmesi: gramofonun yerinde piksel kasetçalar (çalarken göstergeleri yanar), koyu tuğla duvar dokusu, köşeli Vitrin kartı */
+:root[data-theme="ghetto"] #gramoWrap { height: 160px; background: var(--pk-kaset) 50% 100% / 288px 160px no-repeat; image-rendering: pixelated; }
+:root[data-theme="ghetto"]:has(#miniplayer.playing) #gramoWrap { background-image: var(--pk-kaset-calar); }
+:root[data-theme="ghetto"] #gramoWrap canvas { visibility: hidden; }
+:root[data-theme="ghetto"] .vt-card { border: 0; border-radius: 0; margin: 2px; background: var(--zem); box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ghetto"] #view-music .music-left,
+:root[data-theme="ghetto"] #view-music .music-right {
+  background:
+    var(--pk-kose-ust-sol) 0 0 / 22px 22px no-repeat, var(--pk-kose-ust-sag) 100% 0 / 22px 22px no-repeat,
+    var(--pk-kose-alt-sol) 0 100% / 22px 22px no-repeat, var(--pk-kose-alt-sag) 100% 100% / 22px 22px no-repeat,
+    var(--pk-serit) 0 100% / 480px 63px repeat-x,
+    linear-gradient(rgba(26, 17, 40, .78), rgba(26, 17, 40, .78)), var(--pk-duvar) 0 0 / 96px 48px;
+  image-rendering: pixelated;
+}
+
+/* ---------- P2) Üst ve alt çubuk ---------- */
+:root[data-theme="ghetto"] #topwrap {
+  background: var(--pk-serit) 0 100% / 480px 63px repeat-x, rgba(24, 14, 38, .5);
+  image-rendering: pixelated;
+  border-bottom: 0;
+  box-shadow: none;
+}
+:root[data-theme="ghetto"] #topbar::after { bottom: 0; height: 3px; background: var(--ck); animation: none; }
+:root[data-theme="ghetto"] .brand-t {
+  width: var(--pk-tabela-g); height: var(--pk-tabela-y); font-size: 0; text-shadow: none;
+  background: var(--pk-tabela) 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
+}
+:root[data-theme="ghetto"] .badge-ghetto {
+  background: #f08a38; color: #1c0f18; text-shadow: none; border: 0; border-radius: 0; margin-left: 4px;
+  font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; letter-spacing: 1px; padding: 1px 6px;
+  box-shadow: 0 -2px 0 #f08a38, 0 2px 0 #f08a38, -2px 0 0 #f08a38, 2px 0 0 #f08a38;
+}
+/* Üst çubuk kovalamacası 2x tam sayı ölçek: kılıç en yukarıda bile pencere kenarına değmez, figürler çizgiye basar */
+:root[data-theme="ghetto"] .mini-chase { height: 61px; padding: 0; align-items: flex-end; }
+:root[data-theme="ghetto"] .mini-chase canvas { width: 112px !important; height: 40px !important; }
+:root[data-theme="ghetto"] #miniplayer { background: rgba(22, 13, 36, .62); border-top: 3px solid var(--ck2); gap: 14px; }
+:root[data-theme="ghetto"] .mini-rec {
+  width: 39px; height: 39px; border-radius: 0; box-shadow: none; image-rendering: pixelated;
+  background: var(--pk-plak) 0 0 / 39px 39px no-repeat; animation-timing-function: steps(4);
+}
+
+/* ---------- P3) Paneller: çentikli piksel çerçeve + köşe süsü ---------- */
+:root[data-theme="ghetto"] .panel,
+:root[data-theme="ghetto"] .send-all,
+:root[data-theme="ghetto"] .music-left,
+:root[data-theme="ghetto"] .music-right {
+  border: 3px solid var(--ck2);
+  border-radius: 0;
+  background: rgba(28, 18, 42, .96);
+  box-shadow: none;
+}
+:root[data-theme="ghetto"] .panel,
+:root[data-theme="ghetto"] .music-left,
+:root[data-theme="ghetto"] .music-right {
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px);
+}
+:root[data-theme="ghetto"] .panel::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 6; image-rendering: pixelated;
+  background: var(--pk-kose-ust-sol) 0 0, var(--pk-kose-ust-sag) 100% 0, var(--pk-kose-alt-sol) 0 100%, var(--pk-kose-alt-sag) 100% 100%;
+  background-size: 22px 22px; background-repeat: no-repeat;
+}
+:root[data-theme="ghetto"] .panel::before { height: 3px; background: repeating-linear-gradient(90deg, var(--p1) 0 9px, var(--p2) 9px 12px, var(--ck2) 12px 15px); }
+:root[data-theme="ghetto"] .splitter {
+  opacity: 1; border-radius: 0;
+  background: repeating-linear-gradient(180deg, var(--ck2) 0 3px, var(--zem) 3px 6px) 50% 0 / 2px 100% no-repeat;
+}
+:root[data-theme="ghetto"] .splitter:hover,
+:root[data-theme="ghetto"] .splitter.drag { background: var(--ck); }
+:root[data-theme="ghetto"] .chat-panel { background: rgba(28, 18, 42, .96); border-radius: 0; }
+
+/* ---------- P4) Boş sahne: figürler panel boyunca uzanan yola basar ---------- */
+:root[data-theme="ghetto"] .panel:has(.empty) { background: transparent; }
+:root[data-theme="ghetto"] .panel:has(.empty) > *:not(.messages):not(.warn) { background: rgba(26, 17, 40, .88); }
+:root[data-theme="ghetto"] .panel:has(.empty) .messages { padding: 0; overflow: hidden; background: transparent; }
+:root[data-theme="ghetto"] .panel:has(.empty) .empty {
+  gap: 0; background: var(--pk-duvar) 50% 100% / 96px 48px repeat-x; image-rendering: pixelated;
+}
+:root[data-theme="ghetto"] .panel:has(.empty) .slot-big {
+  align-items: flex-end; image-rendering: pixelated;
+  /* yol + üstte basamaklı gölge (kontrol çubuğundan sahneye yumuşak geçiş) */
+  background:
+    var(--pk-yol) 50% 100% / calc(var(--px-zemin, 12px) * 16) var(--px-zemin, 12px) repeat-x,
+    linear-gradient(180deg, rgba(20, 12, 32, .6) 0 3px, rgba(20, 12, 32, .42) 3px 6px, rgba(20, 12, 32, .26) 6px 12px, rgba(20, 12, 32, .12) 12px 18px, transparent 18px);
+}
+:root[data-theme="ghetto"] .panel:has(.empty) .slot-big canvas { filter: none; }
+:root[data-theme="ghetto"] .panel:has(.empty) .empty p {
+  opacity: 1; margin: 7px 0 3px; height: 26px; line-height: 24px; padding: 0 12px; font-size: 14px;
+  color: var(--text); background: var(--zem); border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2);
+}
+@media (max-height: 760px) {
+  :root[data-theme="ghetto"] .panel:has(.empty) .empty { background: none; }
+}
+
+/* ---------- P5) Düğme, sekme, seçici, alanlar: 2 px basamaklı çerçeve (köşeler çentikli) ---------- */
+:root[data-theme="ghetto"] .btn {
+  color: var(--text); background: var(--yuz); border: 1px solid transparent; border-radius: 0; font-weight: 600; text-shadow: none;
+  box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2), inset 0 2px 0 var(--isik), inset 0 -2px 0 var(--golge);
+}
+:root[data-theme="ghetto"] .btn:hover:not(:disabled) { border-color: transparent; background: var(--yuz2); box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 var(--isik), inset 0 -2px 0 var(--golge); }
+:root[data-theme="ghetto"] .btn:active:not(:disabled) { box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 var(--golge); }
+:root[data-theme="ghetto"] .btn:disabled:not(.primary) { opacity: 1; color: #cdbbb2; background: var(--zem); border-color: transparent; box-shadow: 0 -2px 0 #54404e, 0 2px 0 #54404e, -2px 0 0 #54404e, 2px 0 0 #54404e; }
+:root[data-theme="ghetto"] .btn.primary,
+:root[data-theme="ghetto"] .btn.icon.big {
+  color: #1c0f18; background: #f08a38; border-color: transparent; font-weight: 700;
+  box-shadow: 0 -2px 0 #ffc27a, 0 2px 0 #ffc27a, -2px 0 0 #ffc27a, 2px 0 0 #ffc27a, inset 0 2px 0 #ffc088, inset 0 -3px 0 #a8502a;
+}
+:root[data-theme="ghetto"] .btn.primary:hover:not(:disabled),
+:root[data-theme="ghetto"] .btn.icon.big:hover:not(:disabled) { background: #ffa04c; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 #ffc088, inset 0 -3px 0 #a8502a; }
+/* Açık durumdaki zil/ses: dolgu yerine parlak çerçeve (ikon okunur kalır) */
+:root[data-theme="ghetto"] #notifyBtn.primary,
+:root[data-theme="ghetto"] #soundBtn.primary { color: var(--text); background: var(--yuz2); box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 2px 0 var(--isik), inset 0 -2px 0 var(--golge); }
+:root[data-theme="ghetto"] .send-all { gap: 12px; padding: 10px; }
+:root[data-theme="ghetto"] .input-row { gap: 14px; padding: 8px 16px 16px; border-top: 0; }
+:root[data-theme="ghetto"] .input-row .send,
+:root[data-theme="ghetto"] .send-all .btn { height: auto; align-self: stretch; }
+:root[data-theme="ghetto"] ::placeholder { color: #e4d0c4; }
+
+:root[data-theme="ghetto"] textarea,
+:root[data-theme="ghetto"] input[type=text],
+:root[data-theme="ghetto"] select,
+:root[data-theme="ghetto"] .prov-sel,
+:root[data-theme="ghetto"] .model-sel { background: var(--zem); color: var(--text); border: 1px solid transparent; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ghetto"] textarea:focus,
+:root[data-theme="ghetto"] input[type=text]:focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="ghetto"] .prov-sel { box-shadow: 0 -2px 0 var(--p1), 0 2px 0 var(--p1), -2px 0 0 var(--p1), 2px 0 0 var(--p1); }
+:root[data-theme="ghetto"] .slot-tag { border-radius: 0; border-color: #b87a58; color: #fff2e2; font-weight: 700; margin-left: 4px; }
+:root[data-theme="ghetto"] .status,
+:root[data-theme="ghetto"] .cwd-path { color: #f0dfd2; font-size: 13px; }
+:root[data-theme="ghetto"] .dot { border-radius: 0; box-shadow: none; }
+
+:root[data-theme="ghetto"] .pt-mark-hint { color: #f0dfd2; font-size: 12.5px; }
+/* Üst sekmeler */
+:root[data-theme="ghetto"] .tab { border: 1px solid transparent; border-radius: 0; }
+:root[data-theme="ghetto"] .tab:hover { background: var(--yuz2); }
+:root[data-theme="ghetto"] .tab.active { color: var(--text); background: var(--yuz2); border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck), inset 0 -3px 0 var(--accent2); }
+/* Panel ve oturum sekmeleri */
+:root[data-theme="ghetto"] .pt-tab,
+:root[data-theme="ghetto"] .st-tab,
+:root[data-theme="ghetto"] .st-gtab,
+:root[data-theme="ghetto"] .st-add,
+:root[data-theme="ghetto"] .st-more { border: 0; border-radius: 0; color: var(--muted); }
+:root[data-theme="ghetto"] .pt-bar { padding: 5px 14px 0; gap: 6px; }
+:root[data-theme="ghetto"] .st-bar { padding: 6px 14px 0; gap: 8px; border-bottom: 2px solid var(--ck2); }
+:root[data-theme="ghetto"] .pt-tab[aria-selected="true"],
+:root[data-theme="ghetto"] .pt-tab.pt-active { color: var(--text); background: transparent; box-shadow: inset 0 -3px 0 var(--ck); }
+:root[data-theme="ghetto"] .st-tab,
+:root[data-theme="ghetto"] .st-gtab,
+:root[data-theme="ghetto"] .st-add,
+:root[data-theme="ghetto"] .st-more { min-height: 25px; background-color: var(--zem); box-shadow: 0 -2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ghetto"] .st-tab.st-active,
+:root[data-theme="ghetto"] .st-gtab.st-active { color: var(--text); background: var(--yuz2); box-shadow: 0 -2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="ghetto"] .st-x { opacity: 1; border-radius: 0; }
+:root[data-theme="ghetto"] .st-dot { border-radius: 0; background: var(--muted); }
+
+/* Model + efor: iki panelde de tek satır, aynı yükseklik (dar panelde satır yatay kayar, ikinci satıra taşmaz) */
+:root[data-theme="ghetto"] .ctrl-bar { flex-wrap: nowrap; gap: 12px; padding: 7px 12px 8px; overflow-x: auto; overflow-y: hidden; border-bottom: 3px solid var(--ck2); }
+:root[data-theme="ghetto"] .seg { flex: 0 0 auto; flex-wrap: nowrap; gap: 2px; padding: 2px; background: var(--zem); border: 0; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ghetto"] .seg button { color: var(--muted); padding: 5px 7px; border: 0; border-radius: 0; font-weight: 600; white-space: nowrap; }
+:root[data-theme="ghetto"] .seg button.on,
+:root[data-theme="ghetto"] .seg button.sel { color: #1c0f18; background: #f08a38; border: 0; font-weight: 700; box-shadow: inset 0 2px 0 #ffc088, inset 0 -2px 0 #a8502a; }
+:root[data-theme="ghetto"] .panel-head { border-bottom: 0; padding: 8px 14px 3px; gap: 9px; }
+:root[data-theme="ghetto"] .title-row { gap: 12px; }
+
+/* Harici beyin satırı ve mesajlar */
+:root[data-theme="ghetto"] .pt-mark { margin: 0; padding: 8px 14px 2px; border-top: 3px solid var(--ck2); }
+:root[data-theme="ghetto"] .pt-mark-label,
+:root[data-theme="ghetto"] .pt-mark-label[aria-disabled="true"] { padding: 0; background: transparent; color: var(--text); opacity: 1; }
+:root[data-theme="ghetto"] .pt-mark-hint { color: var(--muted); }
+:root[data-theme="ghetto"] .msg { border-radius: 0; }
+
+/* Onay kutusu, kaydırıcı, kaydırma çubuğu: köşeli */
+:root[data-theme="ghetto"] input[type=checkbox] { width: 14px; height: 14px; border: 2px solid var(--ck); border-radius: 0; background: var(--zem); flex: none; }
+:root[data-theme="ghetto"] input[type=checkbox]:checked { background: var(--accent); border-color: var(--ck); }
+:root[data-theme="ghetto"] input[type=checkbox]:checked::after { content: ''; display: block; width: 6px; height: 6px; margin: 2px; border: 0; transform: none; background: var(--zem); }
+/* Kaydırıcı: solu dolu, sağı boş piksel çubuk (dolgu, başlığın sola uzanan gölgesidir) */
+:root[data-theme="ghetto"] input[type=range] { -webkit-appearance: none; appearance: none; height: 12px; overflow: hidden; background: var(--zem); border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ghetto"] input[type=range]::-webkit-slider-runnable-track { height: 12px; border-radius: 0; background: transparent; }
+:root[data-theme="ghetto"] input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 12px; margin-top: 0; border: 0; border-radius: 0; background: #ffffff; box-shadow: -1002px 0 0 1000px #f08a38; }
+:root[data-theme="ghetto"] *::-webkit-scrollbar-thumb { border-radius: 0; background: var(--ck2); }
+:root[data-theme="ghetto"] .theme-pop,
+:root[data-theme="ghetto"] .prof-pop,
+:root[data-theme="ghetto"] .th-card,
+:root[data-theme="ghetto"] .soc-inbox,
+:root[data-theme="ghetto"] .mini-pop,
+:root[data-theme="ghetto"] .chat-badge,
+:root[data-theme="ghetto"] .prog-lv { border-radius: 0; }
+:root[data-theme="ghetto"] .prog-lv { background: #f08a38; color: #1c0f18; }
+
+/* ---------- P6) Piksel ikonlar: sistem emojisi gizlenir (metin DOM'da kalır), yerine 2x basılan 11x11 çizim ---------- */
+:root[data-theme="ghetto"] .tab .ico { filter: none; font-size: 0; width: 22px; height: 22px; background: center / 22px 22px no-repeat; }
+:root[data-theme="ghetto"] #topbar .tab .ico { filter: none; }
+:root[data-theme="ghetto"] #tab-console .ico { background-image: var(--pi-sohbet); }
+:root[data-theme="ghetto"] #tab-music .ico { background-image: var(--pi-muzik); }
+:root[data-theme="ghetto"] #tab-browser .ico { background-image: var(--pi-dunya); }
+:root[data-theme="ghetto"] #tab-vitrin .ico { background-image: var(--pi-vitrin); }
+:root[data-theme="ghetto"] #tab-git .ico { background-image: var(--pi-dal); }
+:root[data-theme="ghetto"] #tab-profil .ico { background-image: var(--pi-kimlik); }
+:root[data-theme="ghetto"] .top-right .btn,
+:root[data-theme="ghetto"] #chatBtn,
+:root[data-theme="ghetto"] #miniMute,
+:root[data-theme="ghetto"] #miniPrev,
+:root[data-theme="ghetto"] #miniNext,
+:root[data-theme="ghetto"] #miniPlay,
+:root[data-theme="ghetto"] #miniAdd,
+:root[data-theme="ghetto"] #btnPrev,
+:root[data-theme="ghetto"] #btnNext { font-size: 0; }
+:root[data-theme="ghetto"] .top-right .btn { height: 30px; padding: 0 6px; }
+:root[data-theme="ghetto"] .top-right { gap: 10px; }
+:root[data-theme="ghetto"] .top-right .btn .lbl,
+:root[data-theme="ghetto"] .prof-pop .btn { font-size: 12px; }
+:root[data-theme="ghetto"] #chatBtn .lbl { font-size: 13px; }
+:root[data-theme="ghetto"] #charBtn > span:first-child,
+:root[data-theme="ghetto"] #accBtn > span:first-child,
+:root[data-theme="ghetto"] #inboxBtn > span:first-child { display: none; }
+:root[data-theme="ghetto"] .top-right > .btn::before,
+:root[data-theme="ghetto"] #profBtn::before,
+:root[data-theme="ghetto"] #themeBtn::before,
+:root[data-theme="ghetto"] #chatBtn::before,
+:root[data-theme="ghetto"] #miniMute::before,
+:root[data-theme="ghetto"] #miniPrev::before,
+:root[data-theme="ghetto"] #miniNext::before,
+:root[data-theme="ghetto"] #miniPlay::before,
+:root[data-theme="ghetto"] #miniAdd::before,
+:root[data-theme="ghetto"] #btnPrev::before,
+:root[data-theme="ghetto"] #btnNext::before { content: ''; flex: none; width: 22px; height: 22px; background: center / 22px 22px no-repeat; }
+:root[data-theme="ghetto"] #notifyBtn::before { background-image: var(--pi-zil); }
+:root[data-theme="ghetto"] #notifyBtn[aria-pressed="false"]::before { background-image: var(--pi-zilkapali); }
+:root[data-theme="ghetto"] #soundBtn::before,
+:root[data-theme="ghetto"] #miniMute::before { background-image: var(--pi-ses); }
+:root[data-theme="ghetto"] #soundBtn[aria-pressed="false"]::before,
+:root[data-theme="ghetto"] #miniMute[aria-pressed="true"]::before { background-image: var(--pi-sessiz); }
+:root[data-theme="ghetto"] #profBtn::before { background-image: var(--pi-dosyalar); }
+:root[data-theme="ghetto"] #histBtn::before { background-image: var(--pi-saat); }
+:root[data-theme="ghetto"] #themeBtn::before { background-image: var(--pi-palet); }
+:root[data-theme="ghetto"] #charBtn::before { background-image: var(--pi-migfer); }
+:root[data-theme="ghetto"] #inboxBtn::before { background-image: var(--pi-servis); }
+:root[data-theme="ghetto"] #accBtn::before { background-image: var(--pi-kisi); }
+:root[data-theme="ghetto"] #settingsBtn::before { background-image: var(--pi-disli); }
+:root[data-theme="ghetto"] #fsBtn::before { background-image: var(--pi-tam); }
+:root[data-theme="ghetto"] #chatBtn::before { background-image: var(--pi-sohbet); }
+:root[data-theme="ghetto"] #miniPrev::before,
+:root[data-theme="ghetto"] #btnPrev::before { background-image: var(--pi-onceki); }
+:root[data-theme="ghetto"] #miniNext::before,
+:root[data-theme="ghetto"] #btnNext::before { background-image: var(--pi-sonraki); }
+:root[data-theme="ghetto"] #miniPlay::before { background-image: var(--pi-oynat); }
+:root[data-theme="ghetto"] #miniPlay.caliyor::before { background-image: var(--pi-duraklat); }
+:root[data-theme="ghetto"] #miniAdd::before { background-image: var(--pi-arti); }
+:root[data-theme="ghetto"] .btn.icon { border-radius: 0; }
+/* Metin içi emoji (klasör, harici beyin) ve oturum düğmeleri */
+:root[data-theme="ghetto"] .ico-e { display: inline-block; font-size: 0; width: 22px; height: 22px; margin: -5px 4px -5px 0; vertical-align: middle; background: var(--pi-bilgi) center / 22px 22px no-repeat; }
+:root[data-theme="ghetto"] .cwd-btn .ico-e { background-image: var(--pi-klasor); }
+:root[data-theme="ghetto"] .st-more { font-size: 0; width: 34px; padding: 0; background: var(--pi-yildirim) center / 22px 22px no-repeat, var(--zem); }
+:root[data-theme="ghetto"] .st-more.st-skills { background-image: var(--pi-parsomen); }
+:root[data-theme="ghetto"] .st-more.st-planbtn { background-image: var(--pi-plan); }
+:root[data-theme="ghetto"] .st-more.st-planbtn.st-on { background-color: color-mix(in srgb, var(--accent) 40%, var(--zem)); box-shadow: inset 0 -3px 0 var(--accent), 0 -2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
+:root[data-theme="ghetto"] .st-flag { font-size: 0; width: 11px; height: 11px; background: var(--pi-yildirim) center / 11px 11px no-repeat; }
+:root[data-theme="ghetto"] #btnShuffle,
+:root[data-theme="ghetto"] #btnRepeat,
+:root[data-theme="ghetto"] .vol { font-size: 0; }
+:root[data-theme="ghetto"] #btnShuffle::before,
+:root[data-theme="ghetto"] #btnRepeat::before,
+:root[data-theme="ghetto"] .vol::before { content: ''; flex: none; display: inline-block; width: 22px; height: 22px; background: center / 22px 22px no-repeat; }
+:root[data-theme="ghetto"] #btnShuffle::before { background-image: var(--pi-karistir); }
+:root[data-theme="ghetto"] #btnRepeat::before { background-image: var(--pi-tekrar); }
+:root[data-theme="ghetto"] #btnRepeat[data-tekrar="one"]::before { background-image: var(--pi-tekrarbir); }
+:root[data-theme="ghetto"] .vol::before { background-image: var(--pi-ses); }
+:root[data-theme="ghetto"] #btnThemeOwn .ico-e { background-image: var(--pi-muzik); }
+:root[data-theme="ghetto"] .radio-ico { display: inline-block; font-size: 0; width: 22px; height: 22px; background: var(--pi-radyo) center / 22px 22px no-repeat; }
+/* Kalan yerlerde (liste satırları, sohbet) renkli sistem emojisi yerine tek renk metin biçimi */
+:root[data-theme="ghetto"] body,
+:root[data-theme="ghetto"] button { font-variant-emoji: text; }
+
+/* Dar panelde model/efor satırı yatay kayar: ince kaydırma çizgisi */
+:root[data-theme="ghetto"] .ctrl-bar::-webkit-scrollbar { height: 4px; }

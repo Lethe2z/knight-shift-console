@@ -5,14 +5,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const A = require('../atari-art');
-const G = require('../atari-game-utils');
+const A = require('../src/ui/atari/atari-art');
+const G = require('../src/ui/atari/atari-game-utils');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const HTML = read('atari.html');
-const CSS = read('atari.css');
-const JS = read('atari.js');
+const HTML = read('src/ui/atari/atari.html');
+const CSS = read('src/ui/atari/atari.css');
+const JS = read('src/ui/atari/atari.js');
 
 // Sahte ctx: yalnızca fillStyle ve fillRect; her çağrıyı kaydeder. Başka bir yöntem çağrılırsa hata verir.
 function fakeCtx() {
@@ -46,9 +46,9 @@ test('html: olay işleyici özniteliği yok (onclick vb.)', () => {
 test('html: script ve stil dosyaları var olan yerel dosyalar', () => {
   const srcs = [...HTML.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1]);
   assert.deepEqual(srcs, ['atari-game-utils.js', 'atari-art.js', 'atari.js']);
-  for (const s of srcs) assert.ok(fs.existsSync(path.join(ROOT, s)), `${s} yok`);
+  for (const s of srcs) assert.ok(fs.existsSync(path.join(ROOT, 'src/ui/atari', s)), `${s} yok`);
   const css = /<link rel="stylesheet" href="([^"]+)"/.exec(HTML);
-  assert.ok(css && fs.existsSync(path.join(ROOT, css[1])), 'stil dosyası yok');
+  assert.ok(css && fs.existsSync(path.join(ROOT, 'src/ui/atari', css[1])), 'stil dosyası yok');
 });
 
 test('html: düğmeler yalnız beklenen eylemleri taşır (küçült/büyüt/kapat simgesi yok)', () => {
@@ -396,7 +396,7 @@ test('html/js: oyun göstergesi (HUD) üç alanı var, yalnız oyunda görünür
 test('css: yazı tipi yerel dosya; skor başlık satırı listeyle aynı sütun sınıflarını kullanır', () => {
   const urls = [...CSS.matchAll(/@font-face\s*\{[^}]*url\("([^"]+)"\)/g)].map((m) => m[1]);
   assert.equal(urls.length, 2);
-  for (const u of urls) assert.ok(fs.existsSync(path.join(ROOT, u)), `yazı tipi dosyası yok: ${u}`);
+  for (const u of urls) assert.ok(fs.existsSync(path.join(ROOT, 'src/ui/atari', u)), `yazı tipi dosyası yok: ${u}`);
   const cols = /<div class="cols"[^>]*>([\s\S]*?)<\/div>/.exec(HTML)[1];
   assert.deepEqual([...cols.matchAll(/class="(col-\w+)"/g)].map((m) => m[1]), ['col-rank', 'col-name', 'col-fp', 'col-score', 'col-date']);
 });

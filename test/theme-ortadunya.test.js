@@ -9,10 +9,10 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const themesSrc = read('themes.js');
-const fxSrc = read('fx.js');
-const extraSrc = read('themes-extra.css');
-const htmlSrc = read('index.html');
+const themesSrc = read('src/ui/themes/themes.js');
+const fxSrc = read('src/ui/themes/fx.js');
+const extraSrc = read('src/ui/themes/themes-extra.css');
+const htmlSrc = read('src/ui/index.html');
 
 // LIST içindeki kayıt tek satırda: { id: '...', name: '...', desc: '...', badge: '...', sw: [...] }
 function listEntry(id) {
@@ -337,7 +337,7 @@ test('ortadunya özel onay kutusu: appearance none ve altın işaretli durum', (
 });
 
 test('ortadunya zemin çizgisi arka plana yakın (mascots.js TEMA_ZEMIN)', () => {
-  const mascotsSrc = read('mascots.js');
+  const mascotsSrc = read('src/ui/characters/mascots.js');
   const m = mascotsSrc.match(/ortadunya: \{ zemin: '(#[0-9a-fA-F]{6})', cizgi: '(#[0-9a-fA-F]{6})'/);
   assert.ok(m, 'ortadunya zemin girdisi yok');
   assert.ok(contrast(m[2], m[1]) < 1.3, 'çizgi zemine çok uzak: ' + contrast(m[2], m[1]).toFixed(2));
@@ -395,16 +395,16 @@ test('ortadunya karakter sahnesi: canvas drop-shadow (boş sahne), Harici beyin 
   assert.match(ORTA_SEC, /\.pt-mark \{\s*padding: 6px 10px 0; margin-top: 6px; border-top: 1px solid rgba\(201, 168, 92, \.14\);/);
 });
 
-// ---- Piksel ikonlar ve yerel düzeltmeler (theme-ortadunya.css + theme-ortadunya-sanat.css); sahne themes-extra.css'te kalır ----
-require('./piksel-tema-ortak')('ortadunya', { panel: '#17241d', metinler: ['#f2e8cf', '#c6d1c0'] });
+// ---- Piksel ikonlar ve yerel düzeltmeler (theme-ortadunya.css + theme-ortadunya-art.css); sahne themes-extra.css'te kalır ----
+require('./pixel-theme-helper')('ortadunya', { panel: '#17241d', metinler: ['#f2e8cf', '#c6d1c0'] });
 
-// ---- Piksel katman (theme-ortadunya.css + theme-ortadunya-sanat.css) ----
-const pikselTest = require('./piksel-tema-ortak');
+// ---- Piksel katman (theme-ortadunya.css + theme-ortadunya-art.css) ----
+const pikselTest = require('./pixel-theme-helper');
 pikselTest('ortadunya', { panel: '#141f19', metinler: ['#f2e8cf', '#c6d1c0', '#d5dfcf'], birincil: ['#d9a74a', '#121a14'] });
 
-// ---- Sahne üreticisi: sanat dosyası araclar/piksel-tema/ortadunya.js ile aynı yapıda ----
+// ---- Sahne üreticisi: sanat dosyası tools/pixel-themes/ortadunya.js ile aynı yapıda ----
 test('ortadunya sanat dosyası üreticiden: sahne, yol, duvar, şerit, köşe ve tabela var', () => {
-  const sanat = read('theme-ortadunya-sanat.css');
+  const sanat = read('src/ui/themes/theme-ortadunya-art.css');
   for (const v of ['--pk-sahne', '--pk-yol', '--pk-duvar', '--pk-serit', '--pk-kose-ust-sol', '--pk-kose-alt-sag', '--pk-plak', '--pk-tabela', '--pk-tabela-g', '--pi-oynat', '--pi-duraklat']) {
     assert.ok(sanat.includes('  ' + v + ': '), 'eksik: ' + v);
   }

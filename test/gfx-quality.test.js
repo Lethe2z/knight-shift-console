@@ -5,11 +5,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const G = require('../gfx-quality.js');
-const A = require('../vitrin-art');
-const D = require('../vitrin-data');
-const KNIGHT = require('../skins-knight.js').knight;
-const CHICKEN = require('../skins-chicken.js').chicken;
+const G = require('../src/ui/themes/gfx-quality.js');
+const A = require('../src/ui/showroom/showroom-art');
+const D = require('../src/shared/showroom-data');
+const KNIGHT = require('../src/shared/skins-knight.js').knight;
+const CHICKEN = require('../src/shared/skins-chicken.js').chicken;
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -218,21 +218,21 @@ test('vitrin-art: drawScene Düşükte eşya çizimini HD ile değiştirmez ve k
   resetGfx();
 });
 
-test('kaynak: gfx-quality.js, tema-gorunum-ui.js innerHTML içermez; "Grafik kalitesi" Temalar menüsünde', () => {
+test('kaynak: gfx-quality.js, theme-look-ui.js innerHTML içermez; "Grafik kalitesi" Temalar menüsünde', () => {
   // Yorumlar hariç kod satırlarında innerHTML olmamalı (başlık yorumu bu kuralı anlatır).
   const code = (f) => read(f).split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
-  assert.equal(code('gfx-quality.js').includes('innerHTML'), false);
-  const ui = read('tema-gorunum-ui.js');
-  assert.equal(code('settings-ui.js').includes('innerHTML'), false);
-  assert.equal(code('tema-gorunum-ui.js').includes('innerHTML'), false);
+  assert.equal(code('src/ui/themes/gfx-quality.js').includes('innerHTML'), false);
+  const ui = read('src/ui/themes/theme-look-ui.js');
+  assert.equal(code('src/ui/settings/settings-ui.js').includes('innerHTML'), false);
+  assert.equal(code('src/ui/themes/theme-look-ui.js').includes('innerHTML'), false);
   assert.ok(ui.includes('Grafik kalitesi'), 'Temalar menüsünde "Grafik kalitesi" metni olmalı');
   assert.ok(ui.includes('Düşük: eski 16x16 piksel görünümü; daha az çizim'), 'ayar açıklaması olmalı');
 });
 
 test('kaynak: index.html gfx-quality.js satırı mascots.js ve sprites-hd.js öncesinde', () => {
-  const html = read('index.html');
-  const g = html.indexOf('src="gfx-quality.js"');
+  const html = read('src/ui/index.html');
+  const g = html.indexOf('src="themes/gfx-quality.js"');
   assert.ok(g > 0, 'gfx-quality.js script satırı yok');
-  assert.ok(g < html.indexOf('src="mascots.js"'));
-  assert.ok(g < html.indexOf('src="sprites-hd.js"'));
+  assert.ok(g < html.indexOf('src="characters/mascots.js"'));
+  assert.ok(g < html.indexOf('src="characters/sprites-hd.js"'));
 });

@@ -6,11 +6,11 @@ const fs = require('fs');
 const { EventEmitter } = require('events');
 const childProcess = require('child_process');
 const WebSocket = require('ws');
-const { createChatManager, extractTunnelUrl } = require('../chat-manager');
-const { generateIdentity, sign, authMessage, freqMessage, fingerprint } = require('../chat-identity');
+const { createChatManager, extractTunnelUrl } = require('../src/main/chat/chat-manager');
+const { generateIdentity, sign, authMessage, freqMessage, fingerprint } = require('../src/main/chat/chat-identity');
 
 const ROOT = path.join(__dirname, '..');
-const PROC = path.join(ROOT, 'chat-server-proc.js');
+const PROC = path.join(ROOT, 'src/main/chat/chat-server-proc.js');
 const TMP_ROOT = path.join(require('os').tmpdir(), 'dc-.tmp-chat-friends');
 const managers = [];
 let dirSeq = 0;

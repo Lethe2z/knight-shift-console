@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/skins-knight.test.js  (proje klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const DS = require('../skins-knight.js');
+const DS = require('../src/shared/skins-knight.js');
 
 const KNIGHT = DS.knight;
 const ALLOWED_PAL = new Set(['H', 'h', 'V', 'P', 'p', 'T', 'G', 'L', 'l', 'F', 'W', 'w']);

@@ -5,12 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { createAtariWindowManager } = require('../atari-main');
-const SettingsUI = require('../atari-settings-ui');
+const { createAtariWindowManager } = require('../src/main/atari-main');
+const SettingsUI = require('../src/ui/atari/atari-settings-ui');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const DIR = path.resolve(ROOT); // gerçek yol (boşluk ve Türkçe karakter içerebilir): URL kıyası bunu sınar
+const DIR = path.resolve(ROOT, 'src/ui/atari'); // gerçek yol (boşluk ve Türkçe karakter içerebilir): URL kıyası bunu sınar
 
 // Sahte olay yayıcı: on/once ile kayıt, emit ile tetik.
 function emitter() {
@@ -87,7 +87,7 @@ test('a) open tek pencere açar; güvenli seçenekler ve preload yolu', () => {
   assert.equal(o.webPreferences.sandbox, true);
   assert.equal(o.webPreferences.webviewTag, false);
   assert.equal(o.webPreferences.devTools, false);
-  assert.equal(o.webPreferences.preload, path.join(DIR, 'atari-preload.js'));
+  assert.equal(o.webPreferences.preload, path.join(ROOT, 'src/main/atari-preload.js'));
   assert.equal(o.parent, undefined, 'modal değil: üst pencere verilmez');
   assert.equal(o.modal, undefined);
   assert.equal(w.loadedFile, path.join(DIR, 'atari.html'));
@@ -141,7 +141,7 @@ test('g) gezinme: yalnız atari.html kabul edilir; diğer adresler engellenir', 
   m.open();
   const wc = FakeBrowserWindow.made[0].webContents;
   const own = pathToFileURL(path.join(DIR, 'atari.html')).href;
-  const other = pathToFileURL(path.join(DIR, 'index.html')).href;
+  const other = pathToFileURL(path.join(ROOT, 'src/ui/index.html')).href;
   for (const ev of ['will-navigate', 'will-redirect']) {
     const ok = { prevented: false, preventDefault() { this.prevented = true; } };
     wc.emit(ev, ok, own);
@@ -212,7 +212,7 @@ test('l) geçersiz bağımlılık ve dizin hata verir', () => {
 // ---- Kaynak taraması: ana süreç kapıları, preload'lar, Ayarlar bölümü ----
 
 test('m) main.js: atari kapıları doğru gönderenle sınırlı; atari-scores yoksa sabit yanıt', () => {
-  const src = read('main.js');
+  const src = read('src/main/main.js');
   assert.match(src, /handleAtari\('atari:open', \['main'\]/);
   assert.match(src, /handleAtari\('atari:close', \['atari'\]/);
   assert.match(src, /handleAtari\('atari:data:recordLocal', \['atari'\]/);
@@ -234,11 +234,11 @@ test('m) main.js: atari kapıları doğru gönderenle sınırlı; atari-scores y
   // Kapanışta atari penceresi kapatılır
   assert.match(src, /if \(atariMgr\) atariMgr\.close\(\);/);
   // Pencere oluşturma: lazy, ana süreçteki BrowserWindow ile
-  assert.match(src, /createAtariWindowManager\(\{ BrowserWindow, path, dir: __dirname, isDev: !app\.isPackaged \}\)/);
+  assert.match(src, /createAtariWindowManager\(\{ BrowserWindow, path, dir: path\.join\(UI_DIR, 'atari'\), isDev: !app\.isPackaged \}\)/);
 });
 
 test('n) preload.js: ana pencere yalnız open ve settings (get, setConsent, setName) sunar', () => {
-  const src = read('preload.js');
+  const src = read('src/main/preload.js');
   assert.match(src, /atari: \{\s*open: \(\) => ipcRenderer\.invoke\('atari:open'\)/);
   assert.match(src, /settings: \{/);
   assert.match(src, /'atari:data:setConsent'/);
@@ -247,7 +247,7 @@ test('n) preload.js: ana pencere yalnız open ve settings (get, setConsent, setN
 });
 
 test('o) atari-preload.js: yalnız window.dc.atari köprüsü; girdi kırpılır', () => {
-  const src = read('atari-preload.js');
+  const src = read('src/main/atari-preload.js');
   assert.match(src, /contextBridge\.exposeInMainWorld\('dc', \{/);
   assert.match(src, /atari: \{/);
   assert.match(src, /'atari:close'/);
@@ -255,12 +255,12 @@ test('o) atari-preload.js: yalnız window.dc.atari köprüsü; girdi kırpılır
   assert.doesNotMatch(src, /require\('(fs|path|child_process)'\)/);
 });
 
-test('p) index.html: atari-settings-ui.js ve vitrin-atari.js yüklenir (vitrin-atari önce)', () => {
-  const src = read('index.html');
-  assert.match(src, /<script src="atari-settings-ui\.js"><\/script>/);
-  const a = src.indexOf('<script src="vitrin-atari.js"></script>');
-  const b = src.indexOf('<script src="vitrin-art.js"></script>');
-  assert.ok(a > 0 && b > a, 'vitrin-atari.js, vitrin-art.js\'ten önce');
+test('p) index.html: atari-settings-ui.js ve showroom-atari.js yüklenir (vitrin-atari önce)', () => {
+  const src = read('src/ui/index.html');
+  assert.match(src, /<script src="atari\/atari-settings-ui\.js"><\/script>/);
+  const a = src.indexOf('<script src="showroom/showroom-atari.js"></script>');
+  const b = src.indexOf('<script src="showroom/showroom-art.js"></script>');
+  assert.ok(a > 0 && b > a, 'showroom-atari.js, showroom-art.js\'ten önce');
 });
 
 test('q) .gitignore: atari.json depoya girmez', () => {
@@ -268,7 +268,7 @@ test('q) .gitignore: atari.json depoya girmez', () => {
 });
 
 test('r) Ayarlar bölümü: innerHTML yok; metinler textContent ile', () => {
-  const src = read('atari-settings-ui.js');
+  const src = read('src/ui/atari/atari-settings-ui.js');
   assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.match(src, /textContent/);
   assert.match(src, /bridge\.setConsent|bridge\[name\]/);

@@ -3,8 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const BU = require('../beyin-utils');
-const { createPanelMain } = require('../panel-main');
+const BU = require('../src/shared/brain-utils');
+const { createPanelMain } = require('../src/main/panel-main');
 
 const ROOT = path.join(__dirname, '.tmp-panel-main');
 

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const U = require('../chat-store-utils');
+const U = require('../src/main/chat/chat-store-utils');
 
 const ROOM = 'room:sahip1';
 const MSG = (text, extra) => ({ from: 'Ayşe', text, ts: 1700000000000, self: false, ...(extra || {}) });

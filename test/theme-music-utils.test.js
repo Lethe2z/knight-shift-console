@@ -2,9 +2,9 @@
 // Çalıştır: node --test test/theme-music-utils.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const TM = require('../theme-music-utils');
-const MD = require('../music-defaults');
-const YT = require('../yt-utils');
+const TM = require('../src/ui/music/theme-music-utils');
+const MD = require('../src/ui/music/music-defaults');
+const YT = require('../src/shared/yt-utils');
 
 const LINK = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const parse = (raw) => YT.parseYouTube(raw);

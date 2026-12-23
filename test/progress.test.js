@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/progress.test.js  (worktree kökünden)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('../progress-utils');
+const P = require('../src/shared/progress-utils');
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -276,7 +276,7 @@ test('kalıcılık: XP/seviye düşse de kilit kapanmaz', () => {
 
 test('temalar seviye istemez: tema kilidi hiçbir katmanda yok', () => {
   const rd = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8');
-  for (const f of ['progress-utils.js', 'progress-main.js', 'progress-ui.js', 'themes.js', 'themes-extra.css', 'main.js']) {
+  for (const f of ['src/shared/progress-utils.js', 'src/main/progress-main.js', 'src/ui/characters/progress-ui.js', 'src/ui/themes/themes.js', 'src/ui/themes/themes-extra.css', 'src/main/main.js']) {
     assert.doesNotMatch(rd(f), /THEME_UNLOCK|themeUnlock|isThemeUnlocked|setLocker|setUnlockLevels|isLocked|th-lock|UNLOCK_ALL/, f);
   }
   assert.equal(P.isThemeUnlocked, undefined);

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const A = require('../skins-acc');
+const A = require('../src/ui/characters/skins-acc');
 
 const EXPECTED_IDS = [
   'crown', 'wizard', 'pirate', 'cowboy', 'tophat', 'party', 'chef', 'viking', 'halo', 'flower',
@@ -68,15 +68,15 @@ test('back bayrağı yalnız kanat ve pelerinde; diğerleri ön çizim', () => {
 
 test('skins-acc.js dosyası Node ve tarayıcı dağıtımında aynı tabloyu açar', () => {
   // Tarayıcı yolu: module tanımsızken window.DCSkinAcc'a yazılır.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'skins-acc.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/characters/skins-acc.js'), 'utf8');
   const sandbox = { window: {} };
-  vm.runInNewContext(src, sandbox, { filename: 'skins-acc.js' });
+  vm.runInNewContext(src, sandbox, { filename: 'src/ui/characters/skins-acc.js' });
   // vm bağlamındaki diziler farklı prototip taşır: JSON ile karşılaştır.
   assert.equal(JSON.stringify(sandbox.window.DCSkinAcc.IDS), JSON.stringify(A.IDS));
   assert.equal(JSON.stringify(sandbox.window.DCSkinAcc.ACC), JSON.stringify(A.ACC));
 });
 
 test('mascots.js söz dizimi geçerli (tarayıcı betiği, çalıştırılmadan derlenir)', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'mascots.js'), 'utf8');
-  assert.doesNotThrow(() => new vm.Script(src, { filename: 'mascots.js' }));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/characters/mascots.js'), 'utf8');
+  assert.doesNotThrow(() => new vm.Script(src, { filename: 'src/ui/characters/mascots.js' }));
 });

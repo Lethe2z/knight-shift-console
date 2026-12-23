@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const MD = require('../music-defaults');
+const MD = require('../src/ui/music/music-defaults');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -95,7 +95,7 @@ test('YouTube seviyesi (0..100) mevcut yardımcıyla hesaplanır', () => {
 });
 
 test('index.html: alt çubukta kaydırıcı ve sessize al düğmesi (kimlik, aria, konum)', () => {
-  const html = read('index.html');
+  const html = read('src/ui/index.html');
   const footer = html.slice(html.indexOf('<footer id="miniplayer"'), html.indexOf('</footer>'));
   assert.match(footer, /<input id="miniVolume" class="mini-volume" type="range" min="0" max="1" step="0\.01"[^>]*aria-label="Ses seviyesi"/);
   assert.match(footer, /<button id="miniMute"[^>]*aria-label="Sessize al"[^>]*aria-pressed="false"/);
@@ -104,11 +104,11 @@ test('index.html: alt çubukta kaydırıcı ve sessize al düğmesi (kimlik, ari
 });
 
 test('index.html: müzik sekmesindeki #volume kaydırıcısı hâlâ mevcut', () => {
-  assert.match(read('index.html'), /<input id="volume" type="range"/);
+  assert.match(read('src/ui/index.html'), /<input id="volume" type="range"/);
 });
 
 test('renderer.js: iki kaydırıcı ve düğme ortak setVolumeUI yolunu kullanır', () => {
-  const js = read('renderer.js');
+  const js = read('src/ui/app/renderer.js');
   assert.match(js, /volume\.addEventListener\('input',\s*\(\)\s*=>\s*setVolumeUI\(/);
   assert.match(js, /volMini\.addEventListener\('input',\s*\(\)\s*=>\s*setVolumeUI\(/);
   assert.match(js, /muteBtn\.addEventListener\('click',\s*\(\)\s*=>\s*setVolumeUI\(\{ type: 'toggleMute' \}\)\)/);
@@ -117,21 +117,21 @@ test('renderer.js: iki kaydırıcı ve düğme ortak setVolumeUI yolunu kullanı
 });
 
 test('renderer.js: ses durumu tek kaynak anahtarlarıyla saklanır', () => {
-  const js = read('renderer.js');
+  const js = read('src/ui/app/renderer.js');
   assert.match(js, /store\.set\('volume', volState\.volume\)/);
   assert.match(js, /store\.set\('volume\.muted', volState\.muted\)/);
   assert.match(js, /store\.set\('volume\.premute', volState\.premute\)/);
 });
 
 test('renderer.js: yeni ses satırlarında innerHTML yok', () => {
-  const lines = read('renderer.js').split('\n');
+  const lines = read('src/ui/app/renderer.js').split('\n');
   const newer = lines.filter((l) => /volMini|muteBtn|setVolumeUI|paintVolume|volState/.test(l));
   assert.ok(newer.length > 0);
   for (const l of newer) assert.ok(!/innerHTML/.test(l), 'innerHTML bulundu: ' + l.trim());
 });
 
 test('styles.css: alt çubuk ses stili (boyut sınırları, odak halkası, reduced-motion)', () => {
-  const css = read('styles.css');
+  const css = read('src/ui/app/styles.css');
   assert.match(css, /\.mini-volume \{[\s\S]*?min-width: 60px;[\s\S]*?max-width: 140px;[\s\S]*?flex: 1;/);
   assert.match(css, /\.mini-volume:focus-visible, \.mini-mute:focus-visible \{/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.mini-mute \{ transition: none; \}/);

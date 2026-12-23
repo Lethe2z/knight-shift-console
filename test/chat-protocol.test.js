@@ -17,8 +17,8 @@ const {
   isPublicKey,
   isSignature,
   isTimestamp,
-} = require('../chat-protocol');
-const { generateIdentity } = require('../chat-identity');
+} = require('../src/main/chat/chat-protocol');
+const { generateIdentity } = require('../src/main/chat/chat-identity');
 
 test('isFingerprint: yalniz 16 kucuk harf hex', () => {
   assert.equal(isFingerprint('0123456789abcdef'), true);

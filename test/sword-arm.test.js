@@ -7,11 +7,11 @@ const path = require('node:path');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const A = require('../skins-acc.js');
+const A = require('../src/ui/characters/skins-acc.js');
 globalThis.DCSkinAcc = A;
-const KN = require('../skins-knight.js').knight;
-const CH = require('../skins-chicken.js').chicken;
-const H = require('../sprites-hd.js');
+const KN = require('../src/shared/skins-knight.js').knight;
+const CH = require('../src/shared/skins-chicken.js').chicken;
+const H = require('../src/ui/characters/sprites-hd.js');
 
 // mascots.js tarayıcı IIFE'si: window = globalThis. DOM yalnız sahne kurulumunda kullanılır; burada yalnız çizim.
 function loadMascots() {
@@ -20,8 +20,8 @@ function loadMascots() {
     globalThis.document = { documentElement: { dataset: {} }, hidden: false };
     globalThis.requestAnimationFrame = () => 0;
     globalThis.DCSkins = { knight: KN, chicken: CH };
-    const src = fs.readFileSync(path.join(__dirname, '..', 'mascots.js'), 'utf8');
-    vm.runInThisContext(src, { filename: 'mascots.js' });
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src/ui/characters/mascots.js'), 'utf8');
+    vm.runInThisContext(src, { filename: 'src/ui/characters/mascots.js' });
   }
   return globalThis.Mascots;
 }

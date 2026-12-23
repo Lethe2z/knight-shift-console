@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R = require('../render-utils');
+const R = require('../src/ui/app/render-utils');
 
 const SAMPLE = [
   '# Başlık',

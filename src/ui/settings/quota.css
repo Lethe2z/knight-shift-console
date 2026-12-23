@@ -1,0 +1,33 @@
+/* Ajan kotaları: konsol başındaki gösterge ve açılan liste. Renkler tema değişkenlerinden; çerçeve agent-notice.css ile ortak. */
+:root { --kt-low: #ffb84a; --kt-out: #ff8a7e; }
+/* Vurgusu zaten altın/turuncu olan temalarda az kalan pay kehribar değil mercan: normal çubuktan ayrılsın. */
+:root[data-theme="ortadunya"], :root[data-theme="ghetto"], :root[data-theme="despot"] { --kt-low: #ff8a7e; }
+.kt-chip { margin-left: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kt-chip[hidden], .kt-pop[hidden] { display: none; }
+.kt-chip[aria-expanded="true"] { border-color: var(--accent); background: var(--panel2); }
+.kt-part { min-width: 0; display: inline-flex; align-items: center; gap: 5px; }
+.kt-part strong { font-weight: 600; }
+.kt-bar { display: block; height: 8px; background: var(--bg); border: 1px solid var(--border); box-sizing: border-box; overflow: hidden; border-radius: min(var(--dw-r, 12px), 4px); }
+.kt-bar > span { display: block; height: 100%; background: var(--accent); }
+.kt-bar.kt-low > span { background: var(--kt-low); }
+.kt-bar.kt-out > span { background: var(--kt-out); }
+.kt-part .kt-bar { width: 36px; flex: none; }
+.kt-t-low { color: var(--kt-low); }
+.kt-t-out { color: var(--kt-out); }
+.kt-t-old { color: var(--muted); }
+.kt-pop { position: fixed; z-index: 455; width: min(640px, calc(100vw - 16px)); box-sizing: border-box; overflow: auto; overscroll-behavior: contain; padding: 12px; background: var(--panel); color: var(--text); border-radius: var(--dw-r, 12px); box-shadow: var(--dw-frame); }
+.kt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kt-head strong { font-size: 16px; }
+.kt-pop section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: grid; gap: 6px; }
+.kt-pop h4 { margin: 0; font-size: 14px; }
+/* Tek satır, bütün ajanlarda aynı sütunlar: etiket, çubuk, kalan pay, yenilenme. */
+.kt-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 72px 262px; gap: 2px 12px; font-size: 13px; align-items: center; }
+.kt-name, .kt-row strong { white-space: nowrap; }
+.kt-row strong { font-variant-numeric: tabular-nums; }
+.kt-row .kt-bar { min-width: 0; }
+.kt-row strong { text-align: right; }
+.kt-row .kt-dim { white-space: nowrap; }
+@media (max-width: 680px) { .kt-row { grid-template-columns: 104px minmax(0, 1fr) 72px; } .kt-row .kt-dim { grid-column: 1 / -1; } }
+.kt-dim { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.kt-grp { margin: 4px 0 -2px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.kt-pop > .kt-dim { margin-top: 10px; }

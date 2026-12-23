@@ -3,9 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { createLobiMain, CONFIG_FILE, IDENTITY_FILE } = require('../lobi-main');
-const { generateIdentity, fingerprint } = require('../chat-identity');
-const U = require('../chat-store-utils');
+const { createLobiMain, CONFIG_FILE, IDENTITY_FILE } = require('../src/main/chat/lobby-main');
+const { generateIdentity, fingerprint } = require('../src/main/chat/chat-identity');
+const U = require('../src/main/chat/chat-store-utils');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -134,18 +134,18 @@ test('lobi-main hicbir zaman sohbet gecmisini diske yazmaz: yalniz config ve kim
 });
 
 test('lobi-client ve lobi-ui genel oda sinirlari PUBLIC_MAX (200) altinda', () => {
-  const client = read('lobi-client.js');
+  const client = read('src/main/chat/lobby-client.js');
   const m = client.match(/const MAX_LOG = (\d+);/);
   assert.ok(m, 'MAX_LOG bulunamadi');
   assert.ok(Number(m[1]) <= U.PUBLIC_MAX);
-  const ui = read('lobi-ui.js');
+  const ui = read('src/ui/chat/lobby-ui.js');
   const u = ui.match(/log: (\d+)/);
   assert.ok(u, 'lobi-ui log siniri bulunamadi');
   assert.ok(Number(u[1]) <= U.PUBLIC_MAX);
 });
 
 test('main.js: chatStore IPC kanallari handleSecure ile tanimli', () => {
-  const main = read('main.js');
+  const main = read('src/main/main.js');
   const names = ['get', 'append', 'markUnread', 'clearUnread', 'clear', 'clearAll', 'addQuota', 'setPrefs', 'decide'];
   for (const n of names) {
     assert.ok(main.includes(`handleSecure('chatStore:${n}'`), 'eksik IPC: chatStore:' + n);
@@ -154,7 +154,7 @@ test('main.js: chatStore IPC kanallari handleSecure ile tanimli', () => {
 });
 
 test('main.js: before-quit sohbet deposunu kapatir; lobi kapisi allowConnect ile baglanir', () => {
-  const main = read('main.js');
+  const main = read('src/main/main.js');
   const quit = main.slice(main.indexOf("app.on('before-quit'"));
   assert.ok(quit.includes('chatStore.shutdown()'));
   assert.ok(/allowConnect:\s*\(\)\s*=>\s*lobiMayConnect\(\)/.test(main));
@@ -163,7 +163,7 @@ test('main.js: before-quit sohbet deposunu kapatir; lobi kapisi allowConnect ile
 });
 
 test('preload.js: window.dc.chatStore tum metotlari ve olay kanalini sunar', () => {
-  const pre = read('preload.js');
+  const pre = read('src/main/preload.js');
   const start = pre.indexOf('chatStore: (() => {');
   assert.ok(start > 0, 'chatStore blogu yok');
   const block = pre.slice(start, start + 2500);
@@ -182,7 +182,7 @@ test('.gitignore: sohbet ve lobi veri dosyalari depoya girmez', () => {
 });
 
 test('sohbet deposu tarayici arayuzune yuklenmez (renderer ve index.html)', () => {
-  for (const f of ['index.html', 'renderer.js', 'chat-ui.js', 'lobi-ui.js']) {
+  for (const f of ['src/ui/index.html', 'src/ui/app/renderer.js', 'src/ui/chat/chat-ui.js', 'src/ui/chat/lobby-ui.js']) {
     assert.equal(read(f).includes('chat-store-utils'), false, f);
     assert.equal(read(f).includes('chat-store-main'), false, f);
   }

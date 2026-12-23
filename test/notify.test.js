@@ -2,7 +2,7 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const N = require('../notify-utils');
+const N = require('../src/main/notify-utils');
 
 test('snippet: uzun metni max karakterde keser ve … ekler', () => {
   const s = N.snippet('a'.repeat(150), 100);

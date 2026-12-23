@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const U = require('../chat-store-utils');
-const { createChatStore, HISTORY_FILE, PREFS_FILE } = require('../chat-store-main');
-const { readJson, writeJsonAtomic } = require('../json-store');
+const U = require('../src/main/chat/chat-store-utils');
+const { createChatStore, HISTORY_FILE, PREFS_FILE } = require('../src/main/chat/chat-store-main');
+const { readJson, writeJsonAtomic } = require('../src/main/json-store');
 
 const DIR = 'C:/sahte/sohbet-veri';
 const HFILE = path.join(DIR, HISTORY_FILE);

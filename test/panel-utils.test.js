@@ -3,8 +3,8 @@
 // Tüm zaman bağımlı testler sahte saatle (sabit 'now') çalışır; Date.now kullanılmaz.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const P = require('../panel-utils');
-const B = require('../beyin-utils');
+const P = require('../src/shared/panel-utils');
+const B = require('../src/shared/brain-utils');
 
 // Yerel saat: 2026-03-10 10:00 (testler yerel saate göre hesaplanır).
 const NOW = new Date(2026, 2, 10, 10, 0, 0, 0).getTime();

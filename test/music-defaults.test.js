@@ -2,8 +2,8 @@
 // Çalıştır: node --test test/   (dual-console klasöründen)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const MD = require('../music-defaults');
-const YT = require('../yt-utils');
+const MD = require('../src/ui/music/music-defaults');
+const YT = require('../src/shared/yt-utils');
 
 const DOOM_LIST = 'RDJm932Sqwf5E';
 const DEF_LIST = 'RDWWjDHX-s-vc';
