@@ -45,12 +45,6 @@ function azalt(t, n) {
     if (sec.length <= n) { t.d = t.d.map((c) => es.get(c)); return; }
   }
 }
-// Kırık çizgi üzerinde yumuşak ara değer: n = [[x, y], ...]
-function sirt(n, x) {
-  if (x <= n[0][0]) return n[0][1];
-  for (let i = 0; i < n.length - 1; i++) if (x <= n[i + 1][0]) { const u = (x - n[i][0]) / (n[i + 1][0] - n[i][0]); return n[i][1] + (n[i + 1][1] - n[i][1]) * ((1 - Math.cos(u * Math.PI)) / 2); }
-  return n[n.length - 1][1];
-}
 const TAS = ['#0b0304', '#170708', '#260c0e', '#3a1216', '#561c1e', '#7c2a28'];
 const DEMIR = ['#070203', '#120506', '#210a0c', '#3c1416', '#6a2422'];
 const BORU = ['#1a0506', '#3c0d0e', '#6e1a16', '#a83a22', '#de7a3c', '#ffd08a'];

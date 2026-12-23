@@ -47,19 +47,6 @@ function azalt(t, n) {
     if (sec.length <= n) { t.d = t.d.map((c) => es.get(c)); return; }
   }
 }
-// Kalınlığı değişen, yandan ışık alan kıvrımlı gövde (dal, kök, halat)
-function dal(t, n, k0, k1, p) {
-  for (let s = 0; s < n.length - 1; s++) {
-    const [x0, y0] = n[s], [x1, y1] = n[s + 1], L = Math.hypot(x1 - x0, y1 - y0);
-    for (let q = 0; q <= L; q += 0.5) {
-      const u = (s + q / L) / (n.length - 1), g = k0 + (k1 - k0) * u, x = x0 + (x1 - x0) * (q / L), y = y0 + (y1 - y0) * (q / L), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
-      for (let w = -g / 2; w <= g / 2; w += 0.5) {
-        const X = Math.round(x + nx * w), Y = Math.round(y + ny * w);
-        t.px(X, Y, ton(p, 0.45 + (w / g) * (nx * 1.1 - ny * 0.7) + (gur(X * 0.5 + Y * 0.2, Y * 0.18) - 0.5) * 0.5, X, Y));
-      }
-    }
-  }
-}
 
 const GOK = ['#1b0f09', '#2c1910', '#4a2c18', '#744a24', '#a57434', '#d2a452', '#efd08a'];
 const CIM = ['#142016', '#1f3320', '#2d4a2b', '#416338', '#5f7f44', '#8a9c50', '#b9b765'];

@@ -19,8 +19,8 @@
   const str = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '');
 
   function slugify(v, max) {
-    const tr = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', Ç: 'c', Ğ: 'g', İ: 'i', Ö: 'o', Ş: 's', Ü: 'u' };
-    return String(v || '').replace(/[çğıöşüÇĞİÖŞÜ]/g, (c) => tr[c]).toLowerCase()
+    const ascii = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', Ç: 'c', Ğ: 'g', İ: 'i', Ö: 'o', Ş: 's', Ü: 'u' };
+    return String(v || '').replace(/[çğıöşüÇĞİÖŞÜ]/g, (c) => ascii[c]).toLowerCase()
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max || LIMITS.name).replace(/-+$/g, '');
   }
   const validSlug = (s) => typeof s === 'string' && /^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$/.test(s);

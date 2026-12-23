@@ -155,7 +155,6 @@
   }
 
   // level şimdilik yalnızca imza tutarlılığı için (saksı kilidi plant'te denetlenir).
-  // eslint-disable-next-line no-unused-vars
   function water(garden, potId, level, now) {
     const gd = refresh(garden, now);
     const i = gd.pots.findIndex((p) => p.id === potId);

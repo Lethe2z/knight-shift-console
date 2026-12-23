@@ -25,17 +25,6 @@ function isik(t, cx, cy, rx, ry, c, g) {
     if (d < 1 && e) t.px(x, y, hex(coz(e).map((v, i) => v + q[i] * g * (1 - d) * (1 - d))));
   }
 }
-// Silindir/koni: iki uç arasında enine gölgeli tüp
-function tup(t, x0, y0, x1, y1, r0, r1, P, yon = 1) {
-  const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, R = Math.max(r0, r1) + 1;
-  for (let y = Math.floor(Math.min(y0, y1) - R); y <= Math.max(y0, y1) + R; y++) for (let x = Math.floor(Math.min(x0, x1) - R); x <= Math.max(x0, x1) + R; x++) {
-    const a = (x - x0) * ux + (y - y0) * uy, b = (-(x - x0) * uy + (y - y0) * ux) * yon;
-    if (a < -0.5 || a > L + 0.5) continue;
-    const r = r0 + ((r1 - r0) * a) / L; if (Math.abs(b) > r) continue;
-    const n = b / (r + 0.5), v = 0.95 - Math.abs(n + 0.4) * 0.75;
-    t.px(x, y, ton(x, y, v, P));
-  }
-}
 function cokgen(t, p, f) {
   const ys = p.map((q) => q[1]);
   for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {

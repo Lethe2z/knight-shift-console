@@ -137,10 +137,6 @@
       px = nx; py = ny;
     }
   }
-  function bezierAt(x0, y0, cx, cy, x1, y1, u) {
-    const v = 1 - u;
-    return [v * v * x0 + 2 * v * u * cx + u * u * x1, v * v * y0 + 2 * v * u * cy + u * u * y1];
-  }
 
   // =====================================================================
   // 1) PROPLAR (22 adet). Her biri w x h kutusunda; t yalnızca anim:true olanlarda kullanılır.
@@ -484,8 +480,8 @@
     const sw = Math.floor(t * 3) % 2;
     fr(B, 1, 10 + sw, 2, 3, '#7a8090'); fr(B, 9, 11 - sw, 2, 3, '#7a8090');
     fr(B, 2, 14, 8, 2, '#2a2a33');
-    const tr = Math.floor(t * 4) % 2;
-    for (let x = 2; x < 10; x++) if ((x + tr) % 2 === 0) put(B, x, 14, '#5a5e70');
+    const step = Math.floor(t * 4) % 2;
+    for (let x = 2; x < 10; x++) if ((x + step) % 2 === 0) put(B, x, 14, '#5a5e70');
     disc(B, 3, 15.5, 1.3, 1.3, '#4a4a55'); disc(B, 9, 15.5, 1.3, 1.3, '#4a4a55');
   }
 

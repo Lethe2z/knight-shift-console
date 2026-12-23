@@ -175,7 +175,6 @@ contextBridge.exposeInMainWorld('dc', {
       }
       return o;
     };
-    const one = (s) => ctx()[s] || {};
     return {
       get: () => ipcRenderer.invoke('panel:get', ctx()),
       save: (slot, part, value) => ipcRenderer.invoke('panel:save', String(slot), String(part), value),

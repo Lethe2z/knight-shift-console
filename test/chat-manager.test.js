@@ -3,7 +3,6 @@ const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
 const crypto = require('crypto');
 const { EventEmitter } = require('events');
 const childProcess = require('child_process');

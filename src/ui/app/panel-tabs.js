@@ -600,7 +600,6 @@
   }
 
   function buildReminders(view) {
-    const slot = view.slot;
     const dueBox = h('div', { class: 'pt-due', role: 'region', 'aria-label': 'Vadesi gelen hatırlatıcılar' });
     const listBox = h('ul', { class: 'pt-rem-list', 'aria-label': 'Hatırlatıcı listesi' });
     view.ui = { dueBox, listBox };

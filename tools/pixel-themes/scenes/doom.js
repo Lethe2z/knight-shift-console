@@ -13,10 +13,6 @@ function ton(x, y, v, P) {
   const k = kis(v, 0, 0.9999) * (P.length - 1), i = Math.floor(k);
   return kis((k - i - 0.5) * 1.8 + 0.5, 0, 1) > bayer(x, y) ? P[i + 1] : P[i];
 }
-function karis(t, x, y, c, a) {
-  const e = t.al(x, y); if (!e || a <= 0) return;
-  const p = coz(e), q = coz(c); t.px(x, y, hex(p.map((v, i) => v + (q[i] - v) * a)));
-}
 // Toplamalı ışık halesi
 function isik(t, cx, cy, rx, ry, c, g) {
   const q = coz(c);

@@ -20,7 +20,6 @@ function gur(x, y) {
   const X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
   return (ozet(X, Y) * (1 - u) + ozet(X + 1, Y) * u) * (1 - v) + (ozet(X, Y + 1) * (1 - u) + ozet(X + 1, Y + 1) * u) * v;
 }
-const fbm = (x, y) => gur(x, y) * 0.55 + gur(x * 2.1 + 9, y * 2.1 + 4) * 0.3 + gur(x * 4.3 + 31, y * 4.3 + 17) * 0.15;
 // Var olan pikselleri bir renge doğru taramalı karıştırır
 function karis(t, x, y, renk, guc) {
   x = Math.round(x); y = Math.round(y);
@@ -45,19 +44,6 @@ function azalt(t, n) {
       if (iyi) es.set(c, iyi); else { sec.push([c, p]); es.set(c, c); if (sec.length > n) break; }
     }
     if (sec.length <= n) { t.d = t.d.map((c) => es.get(c)); return; }
-  }
-}
-// Kalınlığı değişen, yandan ışık alan kıvrımlı gövde (dal, kök, halat)
-function dal(t, n, k0, k1, p) {
-  for (let s = 0; s < n.length - 1; s++) {
-    const [x0, y0] = n[s], [x1, y1] = n[s + 1], L = Math.hypot(x1 - x0, y1 - y0);
-    for (let q = 0; q <= L; q += 0.5) {
-      const u = (s + q / L) / (n.length - 1), g = k0 + (k1 - k0) * u, x = x0 + (x1 - x0) * (q / L), y = y0 + (y1 - y0) * (q / L), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
-      for (let w = -g / 2; w <= g / 2; w += 0.5) {
-        const X = Math.round(x + nx * w), Y = Math.round(y + ny * w);
-        t.px(X, Y, ton(p, 0.45 + (w / g) * (nx * 1.1 - ny * 0.7) + (gur(X * 0.5 + Y * 0.2, Y * 0.18) - 0.5) * 0.5, X, Y));
-      }
-    }
   }
 }
 

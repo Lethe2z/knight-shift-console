@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { WebSocket } = require('ws');
 const { createChatServer } = require('../src/main/chat/chat-server');
 const { LIMITS, pstatPayload } = require('../src/main/chat/chat-protocol');
-const { generateIdentity, fingerprint, sign, verify, authMessage, pstatMessage } = require('../src/main/chat/chat-identity');
+const { generateIdentity, sign, verify, authMessage, pstatMessage } = require('../src/main/chat/chat-identity');
 
 const PW = 'test-sifre-pstat-0123';
 const VID = 'dQw4w9WgXcQ';

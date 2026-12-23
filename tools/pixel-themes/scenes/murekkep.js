@@ -21,18 +21,6 @@ function gur(x, y) {
   return (ozet(X, Y) * (1 - u) + ozet(X + 1, Y) * u) * (1 - v) + (ozet(X, Y + 1) * (1 - u) + ozet(X + 1, Y + 1) * u) * v;
 }
 const fbm = (x, y) => gur(x, y) * 0.55 + gur(x * 2.1 + 9, y * 2.1 + 4) * 0.3 + gur(x * 4.3 + 31, y * 4.3 + 17) * 0.15;
-// Var olan pikselleri bir renge doğru taramalı karıştırır
-function karis(t, x, y, renk, guc) {
-  x = Math.round(x); y = Math.round(y);
-  const c = t.al(x, y); if (!c || guc <= 0) return;
-  const v = guc * 6, k = Math.min(6, Math.floor(v) + (v % 1 > esik(x, y) ? 1 : 0));
-  if (k > 0) t.px(x, y, kar(c, renk, k / 6));
-}
-function isit(t, cx, cy, rx, ry, renk, guc) {
-  for (let y = Math.round(cy - ry); y <= cy + ry; y++) for (let x = Math.round(cx - rx); x <= cx + rx; x++) {
-    const d = Math.hypot((x - cx) / rx, (y - cy) / ry); if (d < 1) karis(t, x, y, renk, guc * (1 - d));
-  }
-}
 // Işık karışımlarından doğan yakın renkleri birleştirir (en çok n renk)
 function azalt(t, n) {
   const say = new Map(); for (const c of t.d) say.set(c, (say.get(c) || 0) + 1);
@@ -45,19 +33,6 @@ function azalt(t, n) {
       if (iyi) es.set(c, iyi); else { sec.push([c, p]); es.set(c, c); if (sec.length > n) break; }
     }
     if (sec.length <= n) { t.d = t.d.map((c) => es.get(c)); return; }
-  }
-}
-// Kalınlığı değişen, yandan ışık alan kıvrımlı gövde (dal, kök, halat)
-function dal(t, n, k0, k1, p) {
-  for (let s = 0; s < n.length - 1; s++) {
-    const [x0, y0] = n[s], [x1, y1] = n[s + 1], L = Math.hypot(x1 - x0, y1 - y0);
-    for (let q = 0; q <= L; q += 0.5) {
-      const u = (s + q / L) / (n.length - 1), g = k0 + (k1 - k0) * u, x = x0 + (x1 - x0) * (q / L), y = y0 + (y1 - y0) * (q / L), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
-      for (let w = -g / 2; w <= g / 2; w += 0.5) {
-        const X = Math.round(x + nx * w), Y = Math.round(y + ny * w);
-        t.px(X, Y, ton(p, 0.45 + (w / g) * (nx * 1.1 - ny * 0.7) + (gur(X * 0.5 + Y * 0.2, Y * 0.18) - 0.5) * 0.5, X, Y));
-      }
-    }
   }
 }
 

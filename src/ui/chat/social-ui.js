@@ -266,7 +266,6 @@
     if (!el.acc) return;
     clear(el.acc);
     const st = window.DCGitUI && window.DCGitUI.status ? window.DCGitUI.status() : null;
-    const a = api();
     if (st && st.auth === 'in') {
       el.acc.appendChild(h('span', { class: 'soc-accok', text: 'GitHub: @' + st.user + ' ✓ bağlı' }));
       el.acc.appendChild(btn('Git sekmesini aç', '', () => { const t = document.getElementById('tab-git'); if (t) t.click(); }));

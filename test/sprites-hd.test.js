@@ -23,10 +23,6 @@ function fakeCtx() {
   return ctx;
 }
 function bodyPal(who) { return H.resolve(who, { skin: null }, null).pal; }
-// Tek tip ızgara koordinatı kontrolü (x,y çizim listesinin hücreleri).
-function inBox(list, size, m) {
-  return list.every((p) => p.x >= -m && p.y >= -m && p.x < size + m && p.y < size + m);
-}
 function sig(list) { return list.map((p) => p.x + ',' + p.y + ':' + p.c).join('|'); }
 
 test('kaynak veri: her kare 4, sprite satırları dolu ve mascots.js ile birebir (drift)', () => {
