@@ -1,6 +1,6 @@
 'use strict';
-// Lobi arayüzü: sohbet panelinde "Lobi" bölümü (rıza anahtarı, liste, genel oda, ayarlar, kimlik)
-// ve Ayarlar penceresinde kısa bir "Lobi" bölümü (adres + Kaydet).
+// Ortak genel oda: sohbet panelinin ilk sekmesi (mesajlar, kişi listesi, yazı alanı), panel ayarlarındaki
+// "Genel oda" bölümü ve Ayarlar penceresindeki adres alanı. Panele window.DCChatPanel köprüsüyle yerleşir.
 // Saf yardımcılar DOM gerektirmez: Node'da module.exports, tarayıcıda window.DCLobiUI.
 // Veri yalnız window.dc.lobi (preload) üzerinden gelir; köprü yoksa hiçbir şey kurulmaz.
 // Tüm metinler textContent ile yazılır; yeni kodda HTML dizgisiyle öğe kurma yok.
@@ -10,14 +10,15 @@
   // ---------- Sabitler ----------
   const NAME_RE = /^[\p{L}\p{N}_.\-]{2,20}$/u;
   const LIMIT = { text: 500, log: 200 };
-  const TABS = ['list', 'chat'];
+  const NOTICE_KEY = 'dc.chat.publicSeen';
+  const NAME_HINT = tr('Takma ad 2–20 karakter olmalı: harf, rakam, _ . -');
   const CONN_STATES = ['off', 'connecting', 'online', 'error']; // bağlantı durumu (kullanıcı durumu değil)
   const STATUS_TEXT = { online: tr('Çevrimiçi'), away: tr('Uzakta'), busy: tr('Meşgul') };
   const STATUS_RANK = { online: 0, away: 1, busy: 2 };
-  const CONSENT_TEXT = tr('Lobiye bağlanırsan ŞU bilgiler Lobi sunucusuna gider ve bağlantı süresince bellekte tutulur: ') +
+  const PRIVACY_TEXT = tr('Genel odaya bağlanınca ŞU bilgiler Lobi sunucusuna gider ve bağlantı süresince bellekte tutulur: ') +
     tr('takma adın, genel anahtar parmak izin, durumun ve (istersen) oda adresin. IP adresin kaydedilmez. Parmak izin sohbet kimliğinle aynıdır; odalarda seni tanıyanlar seni Lobi’de de eşleştirebilir. ') +
     tr('Genel odadaki mesajlar kaydedilmez ama orada herkes görür. Lobi sunucusunu kuran kişi trafiği görebilir. ') +
-    tr('Katılınca durumun "Arkadaşlara çevrimiçi" olur. İstediğin an kapatabilirsin.');
+    tr('İstediğin an kapatabilirsin.');
   const ERR_TEXT = {
     format: tr('Geçersiz istek.'),
     sig: tr('İmza doğrulanamadı; kimliğini kontrol et.'),
@@ -50,7 +51,7 @@
     for (const ch of strOf(key)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
     return h % 360;
   }
-  function nameColor(key) { return 'hsl(' + hueOf(key) + ', 65%, 62%)'; }
+  function nameColor(key) { return 'hsl(' + hueOf(key) + ', 75%, 74%)'; }
 
   // Rozet metni: Kapalı / Bağlanıyor / Çevrimiçi (N kişi) / Hata
   function badgeText(status, count) {
@@ -136,10 +137,46 @@
     return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
+  // Yazılan satır: '/' ile başlıyorsa komut ({cmd, arg}), değilse mesaj ({text}); '//' düz '/' yazar
+  const COMMANDS = { nick: 'nick', ad: 'nick', clear: 'clear', temizle: 'clear', help: 'help', yardim: 'help', yardım: 'help', join: 'join', katıl: 'join', leave: 'leave', ayrıl: 'leave' };
+  function parseInput(line) {
+    const text = strOf(line).trim();
+    if (text.startsWith('//')) return { text: text.slice(1) };
+    const m = /^\/(\S+)\s*(.*)$/.exec(text);
+    if (!m) return { text };
+    const word = m[1].toLowerCase();
+    return { cmd: hasOwn(COMMANDS, word) ? COMMANDS[word] : 'unknown', arg: m[2].trim() };
+  }
+
+  // Tab ile ad tamamlama: satırın son sözcüğü bir adın başıysa tamamlanmış satır, yoksa null
+  function completeName(line, names) {
+    const m = /(^|\s)(\S+)$/.exec(strOf(line));
+    if (!m) return null;
+    const start = m[2].toLocaleLowerCase('tr');
+    const hit = names.find((n) => n.toLocaleLowerCase('tr').startsWith(start));
+    if (!hit) return null;
+    const head = line.slice(0, line.length - m[2].length);
+    return head + hit + (head ? ' ' : ': ');
+  }
+
+  // Metinde ad ayrı bir sözcük olarak geçiyor mu
+  function mentions(text, name) {
+    if (!name) return false;
+    const safe = name.toLocaleLowerCase('tr').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^\\p{L}\\p{N}_])' + safe + '($|[^\\p{L}\\p{N}_])', 'u').test(strOf(text).toLocaleLowerCase('tr'));
+  }
+
+  // İki kişi listesi arasındaki fark: katılan ve ayrılan adlar
+  function presenceDiff(before, after) {
+    const names = (list, other) => list.filter((u) => !other.some((o) => o.fp === u.fp)).map((u) => u.name);
+    return { joined: names(after, before), left: names(before, after) };
+  }
+
   const pure = {
-    NAME_RE, LIMIT, CONSENT_TEXT, ERR_TEXT, ERR_UNREACH, STATUS_TEXT,
+    NAME_RE, LIMIT, PRIVACY_TEXT, ERR_TEXT, ERR_UNREACH, STATUS_TEXT,
     textLen, clipText, hueOf, nameColor, badgeText, errorText, sortUsers, pushCapped,
-    fmtTime, validName, checkAddress, userSig, roomOk, shortFp, banNameText, fmtDate
+    fmtTime, validName, checkAddress, userSig, roomOk, shortFp, banNameText, fmtDate,
+    parseInput, completeName, mentions, presenceDiff
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = pure;
@@ -151,8 +188,7 @@
 
   // ---------- DOM yardımcıları ----------
   const doc = document;
-  const panel = doc.getElementById('chatPanel');
-  const chatBtn = doc.getElementById('chatBtn');
+  const chat = window.DCChatPanel; // sohbet paneli (chat-ui.js)
 
   function el(tag, cls, text) {
     const n = doc.createElement(tag);
@@ -205,138 +241,154 @@
 
   // ---------- Durum ----------
   const R = {};                 // DOM referansları
-  const R_pan = {};
-  const R_tab = {};
   let snap = null;              // son get() görüntüsü
   let usersSig = null;          // liste yeniden çizim imzası
-  let logLoaded = false;        // geçmiş yalnız bir kez yüklenir
+  const seenLines = new Set();  // gösterilen mesajlar: yeniden bağlanınca gelen geçmiş ikinci kez yazılmaz
+  let shownUsers = null;        // katıldı/ayrıldı satırları için son kişi listesi (bağlı değilken null)
+  let keys = null;              // yazı alanı kısayolları (inputKeys)
+  let editName = null;          // ad düzenlemeyi açar/kapatır (nickEditor)
   let openMenu = null;          // { fp, li, trig, menu }
-  let curTab = 'chat';
-  let openedOnce = false;       // ortak oda varsa bölüm ilk görünüşte açık gelir
   let dirty = false;            // panel ayar alanlarında kaydedilmemiş değişiklik
   let mDirty = false;           // Ayarlar penceresindeki adres alanı
 
   const myFp = () => (snap && snap.identity && snap.identity.fp) || '';
   const isAdmin = () => !!(snap && snap.admin);
+  const channels = () => window.DCChannels; // özel kanallar (channel-ui.js sonra yüklenir)
 
   // Panel genel notu (kısa süreli)
   function note(t) { say(R.note, t); }
 
-  // ---------- Panel bölümü ----------
-  function buildSec() {
-    const det = el('details', 'lobi-sec');
-    det.id = 'lobiSec';
-    const sum = el('summary', 'lobi-sum');
-    sum.appendChild(el('span', 'lobi-title', tr('Lobi')));
-    R.badge = el('span', 'lobi-badge', tr('Kapalı'));
-    sum.appendChild(R.badge);
-    det.appendChild(sum);
-
-    // Açık rıza anahtarı (varsayılan kapalı)
-    const sw = el('label', 'lobi-check lobi-switch');
-    R.toggle = el('input');
-    R.toggle.type = 'checkbox';
-    R.toggle.id = 'lobiVisible';
-    R.toggle.setAttribute('role', 'switch');
-    sw.append(R.toggle, doc.createTextNode(tr(' Çevrimiçi görün')));
-    det.appendChild(sw);
-    R.toggle.addEventListener('change', () => {
-      if (R.toggle.checked) { R.toggle.checked = false; showConsent(true); return; }
-      showConsent(false);
-      cx('setConfig', { visible: false }).then(refresh);
-    });
-
-    // Rıza metni: yalnız açarken görünür
-    R.consent = el('div', 'lobi-consent');
-    R.consent.hidden = true;
-    R.consent.appendChild(el('p', 'lobi-consent-text', CONSENT_TEXT));
-    R.joinName = field(tr('Takma ad (2–20)'), 'lobiJoinName', tr('Takma adın'), 20);
-    R.consent.appendChild(R.joinName.wrap);
-    const cRow = el('div', 'chat-row');
-    R.yes = btn(tr('Anladım, genel odaya katıl'), 'primary', () => {
-      const name = R.joinName.input.value.trim();
-      if (!name || !validName(name)) { note(tr('Takma ad 2–20 karakter olmalı: harf, rakam, _ . -')); R.joinName.input.focus(); return; }
-      showConsent(false);
-      // Oda bağlantısı yalnız "Arkadaşlara çevrimiçi" durumunda kurulur; katılmak bu durumu da seçer.
-      window.dc.chatStore.decide({ presence: 'friends', remember: true })
-        .then(() => cx('setConfig', { name, visible: true })).then(refresh).then(() => selectTab('chat', false));
-    });
-    const no = btn(tr('Vazgeç'), 'ghost', () => { showConsent(false); paint(); });
-    cRow.append(R.yes, no);
-    R.consent.appendChild(cRow);
-    det.appendChild(R.consent);
-
-    // Çevrimdışı / hata durumu
+  // ---------- Genel oda sayfası ----------
+  function buildRoom() {
     R.offline = el('div', 'lobi-offline');
-    R.offlineText = el('p', 'lobi-hint');
-    R.retry = btn(tr('Yeniden dene'), 'ghost', onRetry);
-    R.join = btn(tr('Genel odaya katıl'), 'primary', () => showConsent(true));
+    R.offlineText = el('p', 'lobi-offline-text');
+    R.join = btn(tr('Genel odaya bağlan'), 'primary', goOnline);
+    R.retry = btn(tr('Yeniden dene'), 'primary', onRetry);
     R.offline.append(R.offlineText, R.join, R.retry);
-    det.appendChild(R.offline);
 
-    // Sekmeler: Liste / Genel oda
-    R.tabBar = el('div', 'lobi-tabs');
-    R.tabBar.setAttribute('role', 'tablist');
-    const tabLabel = { list: tr('Liste'), chat: tr('Genel oda') };
-    for (const key of TABS) {
-      const b = el('button', 'lobi-tab', tabLabel[key]);
-      b.type = 'button';
-      b.id = 'lobiTab-' + key;
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-controls', 'lobiPan-' + key);
-      b.addEventListener('click', () => selectTab(key, false));
-      b.addEventListener('keydown', onTabKey);
-      R_tab[key] = b;
-      R.tabBar.appendChild(b);
-    }
-    det.appendChild(R.tabBar);
-
-    // Liste sekmesi
-    R_pan.list = el('div', 'lobi-pan');
-    R_pan.list.id = 'lobiPan-list';
-    R_pan.list.setAttribute('role', 'tabpanel');
-    R_pan.list.setAttribute('aria-labelledby', 'lobiTab-list');
-    R.count = el('div', 'lobi-hint');
-    R.ul = el('ul', 'lobi-ul');
-    R.ul.setAttribute('role', 'list');
-    R.noUsers = el('p', 'lobi-hint', tr('Şu an kimse görünmüyor.'));
-    R_pan.list.append(R.count, R.ul, R.noUsers);
-
-    // Genel oda sekmesi
-    R_pan.chat = el('div', 'lobi-pan');
-    R_pan.chat.id = 'lobiPan-chat';
-    R_pan.chat.setAttribute('role', 'tabpanel');
-    R_pan.chat.setAttribute('aria-labelledby', 'lobiTab-chat');
     R.log = el('div', 'lobi-log');
     R.log.setAttribute('role', 'log');
     R.log.setAttribute('aria-live', 'polite');
     R.log.setAttribute('aria-label', tr('Genel oda mesajları'));
-    R.logEmpty = el('p', 'lobi-hint', tr('Henüz mesaj yok.'));
-    R.chatHint = el('p', 'lobi-hint', tr('Çevrimiçi olunca yazabilirsin.'));
+    R.logEmpty = el('p', 'chat-empty', tr('Henüz mesaj yok. Yazarak başla.'));
+    R.log.appendChild(R.logEmpty);
+    // En alttayken alan küçülürse (pencere, yazı boyutu) son mesaj görünür kalsın
+    R.log.addEventListener('scroll', () => { atBottom = isAtBottom(); });
+    new ResizeObserver(() => { if (atBottom) R.log.scrollTop = R.log.scrollHeight; }).observe(R.log);
+
+    const users = el('div', 'lobi-users');
+    R.count = el('div', 'chat-users-head');
+    R.ul = el('ul', 'lobi-ul');
+    R.ul.setAttribute('role', 'list');
+    R.ul.setAttribute('aria-label', tr('Genel odadaki kişiler'));
+    users.append(R.count, R.ul);
+
+    const body = el('div', 'lobi-body');
+    body.append(R.log, users);
+
+    R.note = el('div', 'lobi-status');
+    R.note.setAttribute('role', 'status');
+    return [buildNotice(), R.offline, body, R.note, buildComposer()];
+  }
+
+  // İlk girişte bir kez: burası herkese açık, adını değiştirebilir ya da çıkabilirsin
+  function buildNotice() {
+    const box = el('div', 'lobi-notice');
+    box.hidden = localStorage.getItem(NOTICE_KEY) === '1';
+    const close = () => { localStorage.setItem(NOTICE_KEY, '1'); box.hidden = true; };
+    const row = el('div', 'chat-row');
+    row.append(
+      btn(tr('Tamam'), 'primary', close),
+      btn(tr('Adımı değiştir'), 'ghost', () => { close(); editName(true); }),
+      btn(tr('Odadan çık'), 'ghost', () => { close(); goOffline(); })
+    );
+    box.append(el('p', '', tr('Burası herkesin ortak odası. Takma adını ve yazdıklarını odadaki herkes görür.')), row);
+    return box;
+  }
+
+  function buildComposer() {
     R.form = el('form', 'lobi-composer');
     R.form.noValidate = true;
     R.form.addEventListener('submit', onSend);
-    R.input = el('input');
+
+    const nick = nickEditor(rename);
+    R.nick = nick.button;
+    editName = nick.edit;
+
+    R.input = el('input', 'lobi-input');
     R.input.type = 'text';
     R.input.maxLength = LIMIT.text;
     R.input.autocomplete = 'off';
     R.input.spellcheck = false;
-    R.input.placeholder = tr('Genel odaya yaz…');
     R.input.setAttribute('aria-label', tr('Genel oda mesajı'));
     R.input.addEventListener('input', updCount);
-    R.counter = el('span', 'lobi-count', '0/' + LIMIT.text);
+    keys = inputKeys(R.input, () => sortUsers(snap && snap.users).filter((u) => u.fp !== myFp()).map((u) => u.name), updCount);
+    R.counter = el('span', 'lobi-count');
+    R.counter.hidden = true;
     R.send = btn(tr('Gönder'), 'primary');
     R.send.type = 'submit';
-    R.form.append(R.input, R.counter, R.send);
-    R_pan.chat.append(R.log, R.logEmpty, R.chatHint, R.form);
+    R.form.append(nick.button, nick.input, R.input, R.counter, R.send);
+    return R.form;
+  }
 
-    // Kısa notlar
-    R.note = el('div', 'lobi-status');
-    R.note.setAttribute('role', 'status');
+  // Yazı alanının başındaki ad: tıklayınca yerinde düzenlenir. save(ad) yeni adı uygular.
+  function nickEditor(save) {
+    const button = el('button', 'lobi-nick');
+    button.type = 'button';
+    button.title = tr('Takma adını değiştir');
+    const input = el('input', 'lobi-nickinput');
+    input.type = 'text';
+    input.maxLength = 20;
+    input.hidden = true;
+    input.setAttribute('aria-label', tr('Takma adın'));
+    function edit(on) {
+      button.hidden = on;
+      input.hidden = !on;
+      if (!on) return;
+      input.value = button.textContent;
+      input.select();
+      input.focus();
+    }
+    button.addEventListener('click', () => edit(true));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); save(input.value.trim()); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); edit(false); }
+    });
+    input.addEventListener('blur', () => edit(false));
+    return { button, input, edit };
+  }
 
-    det.append(R_pan.list, R_pan.chat, R.note, buildBans(), buildSettings());
-    selectTab('list', false);
-    return det;
+  function rename(name) {
+    if (!validName(name)) { note(NAME_HINT); return; }
+    cx('setConfig', { name }).then((r) => {
+      if (r === null || (r && r.ok === false)) { note((r && r.error) || tr('Kaydedilemedi.')); return; }
+      editName(false);
+      R.input.focus();
+      note(tr('Yeni takma adın: ') + name);
+      refresh();
+    });
+  }
+
+  // Oda bağlantısı yalnız "Arkadaşlara çevrimiçi" durumunda kurulur; bağlanmak bu durumu da seçer.
+  function goOnline() {
+    return window.dc.chatStore.decide({ presence: 'friends', remember: true })
+      .then(() => cx('setConfig', { visible: true })).then(refresh);
+  }
+  function goOffline() { return cx('setConfig', { visible: false }).then(refresh); }
+
+  // ---------- Panel ayarlarındaki "Genel oda" bölümü ----------
+  function buildRoomSettings() {
+    const sec = el('section', 'chat-sec');
+    const label = el('label', 'chat-check');
+    R.toggle = el('input');
+    R.toggle.type = 'checkbox';
+    R.toggle.id = 'lobiVisible';
+    R.toggle.addEventListener('change', () => (R.toggle.checked ? goOnline() : goOffline()));
+    label.append(R.toggle, doc.createTextNode(tr(' Açılışta genel odaya bağlan')));
+    const privacy = el('details', 'lobi-set');
+    privacy.append(el('summary', 'lobi-sum2', tr('Gizlilik: kim neyi görür')), el('p', 'lobi-hint', PRIVACY_TEXT));
+    sec.append(el('h3', 'chat-h', tr('Genel oda')), label, privacy, buildSettings(), buildBans());
+    return sec;
   }
 
   // ---------- Engellenenler (yalnız yönetici) ----------
@@ -470,14 +522,6 @@
     return set;
   }
 
-  function showConsent(on) {
-    R.consent.hidden = !on;
-    R.join.hidden = on;
-    if (!on) return;
-    if (!R.joinName.input.value) R.joinName.input.value = ((snap && snap.config) || {}).name || '';
-    (R.joinName.input.value ? R.yes : R.joinName.input).focus();
-  }
-
   function onRetry() {
     const cfg = (snap && snap.config) || {};
     if (!cfg.visible) return;
@@ -489,7 +533,7 @@
   function onSaveCfg() {
     const url = R.url.input.value.trim();
     const name = R.name.input.value.trim();
-    const bad = checkAddress(url) || (validName(name) ? null : tr('Takma ad 2–20 karakter olmalı: harf, rakam, _ . -'));
+    const bad = checkAddress(url) || (validName(name) ? null : NAME_HINT);
     if (bad) { say(R.saveMsg, bad); return; }
     cx('setConfig', { url, name, shareRoom: R.share.checked }).then((r) => {
       if (r === null || (r && r.ok === false)) { say(R.saveMsg, (r && r.msg) || tr('Kaydedilemedi.')); return; }
@@ -499,32 +543,9 @@
     });
   }
 
-  // Sekme seçimi (roving tabindex; ok tuşları ile gezinme)
-  function selectTab(key, focus) {
-    curTab = key;
-    for (const k of TABS) {
-      const on = k === key;
-      R_tab[k].setAttribute('aria-selected', String(on));
-      R_tab[k].tabIndex = on ? 0 : -1;
-      R_pan[k].hidden = !on;
-    }
-    if (focus) R_tab[key].focus();
-  }
-  function onTabKey(e) {
-    const i = TABS.indexOf(curTab);
-    let j;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') j = (i + 1) % TABS.length;
-    else if (e.key === 'Home') j = 0;
-    else if (e.key === 'End') j = TABS.length - 1;
-    else return;
-    e.preventDefault();
-    selectTab(TABS[j], true);
-  }
-
   // ---------- Kullanıcı listesi ----------
   function renderList(users, admin, selfFp) {
-    R.count.textContent = users.length ? users.length + tr(' kişi görünüyor') : '';
-    R.noUsers.hidden = users.length > 0;
+    R.count.textContent = users.length + tr(' kişi');
     const sig = userSig(users) + '|' + selfFp + '|' + (admin ? 1 : 0);
     if (sig === usersSig) return;
     usersSig = sig;
@@ -544,8 +565,9 @@
     const dot = el('span', 'lobi-dot ' + st);
     dot.setAttribute('aria-hidden', 'true');
     const nm = el('span', 'lobi-uname', clipText(u.name, 20));
+    nm.style.setProperty('--nick', nameColor(u.fp));
     b.append(dot, nm);
-    if (self) b.appendChild(el('span', 'lobi-tag', tr('sen')));
+    // Kendi adın kalın yazılır; dar listede ad kesilmesin diye ayrıca etiket konmaz
     if (u.admin) b.appendChild(el('span', 'lobi-tag', tr('yönetici')));
     if (roomOk(u.room)) {
       const r = el('span', 'lobi-tag lobi-room', 'oda');
@@ -554,7 +576,7 @@
     }
     const label = clipText(u.name, 20) + ', ' + (STATUS_TEXT[st] || tr('durum bilinmiyor')) + (self ? tr(', sen') : '');
     b.setAttribute('aria-label', label);
-    b.addEventListener('click', () => toggleMenu(u, li, b));
+    onMenu(b, () => toggleMenu(u, li, b));
     li.appendChild(b);
     return li;
   }
@@ -582,22 +604,33 @@
     });
   }
 
-  function buildMenu(u, self) {
+  // Sol ve sağ tık aynı menüyü açar
+  function onMenu(node, open) {
+    node.addEventListener('click', open);
+    node.addEventListener('contextmenu', (e) => { e.preventDefault(); open(); });
+  }
+
+  // address: kişinin adını hangi yazı alanına koyacağı (genel oda ya da kanal)
+  function buildMenu(u, self, address) {
     const menu = el('div', 'lobi-menu');
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', clipText(u.name, 20) + tr(' için işlemler'));
+    menu.appendChild(el('strong', 'lobi-menu-name', clipText(u.name, 20)));
+    if (!self) menu.appendChild(mkItem(tr('Adını yaz'), () => { closeMenu(false); address(u.name); }));
+    if (!self && channels()) {
+      for (const it of channels().inviteItems(u)) menu.appendChild(mkItem(it.label, () => { closeMenu(false); it.run(); }));
+    }
     menu.appendChild(mkItem(tr('Parmak izini kopyala'), () => {
       closeMenu(true);
       copyText(u.fp, tr('Parmak izi kopyalandı.'));
     }));
     if (!self && roomOk(u.room)) {
-      menu.appendChild(mkItem(tr('Odasına katıl (adresi doldur)'), () => {
-        closeMenu(true);
-        joinRoom(u.room);
+      menu.appendChild(mkItem(tr('Özel odasına katıl'), () => {
+        closeMenu(false);
+        chat.openPrivate(u.room);
       }));
-      menu.appendChild(el('p', 'lobi-hint', tr('Arkadaş ya da özel mesaj için ortak odaya gir: adres doldurulur, Katıl de.')));
     }
-    if (isAdmin() && !self) {
+    if (isAdmin() && !self && address === callOut) {
       menu.appendChild(confirmItem(tr('At (kick)'), () => { cx('kick', u.fp); }));
       menu.appendChild(confirmItem(tr('Engelle (ban)'), () => { cx('ban', u.fp); }));
     }
@@ -619,15 +652,32 @@
     return menu;
   }
 
-  function toggleMenu(u, li, trig) {
-    if (openMenu && openMenu.fp === u.fp) { closeMenu(true); return; }
+  function toggleMenu(u, li, trig, address = callOut) {
+    if (openMenu && openMenu.trig === trig) { closeMenu(true); return; }
     closeMenu(false);
-    const menu = buildMenu(u, u.fp === myFp());
+    const menu = buildMenu(u, u.fp === myFp(), address);
     li.appendChild(menu);
+    placeMenu(menu, trig);
     trig.setAttribute('aria-expanded', 'true');
     openMenu = { fp: u.fp, li, trig, menu };
     const first = menu.querySelector('[role="menuitem"]');
     if (first) first.focus();
+  }
+
+  // Menü adın altında, kişi listesinin üstünde açılır; mesajları örtmez
+  function placeMenu(menu, trig) {
+    const at = trig.getBoundingClientRect();
+    const box = menu.getBoundingClientRect();
+    const edge = trig.closest('.chat-panel').getBoundingClientRect().right;
+    menu.style.left = Math.max(4, Math.min(at.left, edge - box.width - 4)) + 'px';
+    menu.style.top = Math.max(4, Math.min(at.bottom + 2, window.innerHeight - box.height - 4)) + 'px';
+  }
+
+  // Kişinin adını yazı alanına koyar
+  function callOut(name) {
+    const before = R.input.value;
+    R.input.value = before ? before.trimEnd() + ' ' + name + ' ' : name + ': ';
+    R.input.focus();
   }
 
   function closeMenu(refocus) {
@@ -639,58 +689,133 @@
     if (refocus && m.trig.isConnected) m.trig.focus();
   }
 
-  // Oda adresini bağlantı ekranına yazar; ekran açılamazsa adres panoya kopyalanır
-  function joinRoom(room) {
-    const addr = doc.getElementById('chatAddr');
-    const connScr = panel && panel.querySelector('.chat-connscr');
-    const gear = panel && panel.querySelector('button[aria-label="Bağlantı ayarları"]');
-    if (!addr || !connScr) {
-      copyText(room, tr('Adres panoya kopyalandı; sohbet bağlantı ekranında yapıştır.'));
-      return;
-    }
-    addr.value = room;
-    if (panel && panel.hidden && chatBtn) chatBtn.click();
-    if (connScr.hidden && gear) gear.click();
-    addr.focus();
-    note(tr('Adres alana yazıldı; Katıl ile bağlan.'));
+  // ---------- Mesajlar ----------
+  let atBottom = true;
+  let lastFrom = { fp: '', ts: 0 }; // aynı kişinin art arda mesajları ferah görünümde tek başlık altında toplanır
+  function isAtBottom() { return R.log.scrollHeight - R.log.scrollTop - R.log.clientHeight < 40; }
+
+  function append(node) {
+    R.logEmpty.remove();
+    R.log.appendChild(node);
+    while (R.log.childElementCount > LIMIT.log) R.log.firstElementChild.remove();
+    if (atBottom) R.log.scrollTop = R.log.scrollHeight; // yukarıda eski mesaj okunuyorsa yerinden oynatma
   }
 
-  // ---------- Genel oda ----------
+  function addInfo(text, cls) {
+    lastFrom = { fp: '', ts: 0 };
+    const line = el('div', 'lobi-line info' + (cls ? ' ' + cls : ''));
+    line.append(el('span', 'lobi-t', fmtTime(Date.now())), el('span', 'lobi-x', text));
+    append(line);
+  }
+
+  // Dönen: satır eklendi mi (aynı mesaj ikinci kez gelirse eklenmez)
   function addLine(m) {
-    if (!m || typeof m !== 'object') return;
-    const line = el('div', 'lobi-line' + (m.self ? ' me' : ''));
-    const t = el('span', 'lobi-t', fmtTime(m.ts));
-    const n = el('span', 'lobi-n', clipText(m.name, 20));
-    n.style.color = nameColor(m.fp || m.name);
-    const x = el('span', 'lobi-x', clipText(m.text, LIMIT.text));
-    line.append(t, n, x);
-    R.log.appendChild(line);
-    while (R.log.childElementCount > LIMIT.log) R.log.removeChild(R.log.firstElementChild);
-    R.logEmpty.hidden = true;
-    R.log.scrollTop = R.log.scrollHeight;
+    if (!m || typeof m !== 'object') return false;
+    const key = [m.ts, m.fp, m.text].join('|');
+    if (seenLines.has(key)) return false;
+    seenLines.add(key);
+    if (seenLines.size > LIMIT.log * 5) seenLines.delete(seenLines.values().next().value);
+    append(messageLine(m, { myName: ((snap && snap.config) || {}).name, last: lastFrom, address: callOut }));
+    lastFrom = { fp: m.fp, ts: m.ts };
+    return true;
   }
 
-  // Geçmiş yalnız ilk kez yüklenir (yeniden bağlanmada sunucu geçmişi tekrar yollar)
-  function loadHistory(list) {
-    if (logLoaded || !Array.isArray(list) || !list.length) return;
-    logLoaded = true;
-    for (const m of list) addLine(m);
+  // Tek mesaj satırı (genel oda ve kanallar). Ada tıklamak adı yazar, sağ tık kişinin menüsünü açar.
+  function messageLine(m, { myName, last, address, content }) {
+    const self = m.fp === myFp(); // geçmişten gelen satırlarda da kendi mesajın bilinsin
+    const called = !self && mentions(m.text, myName);
+    const more = last.fp === m.fp && m.ts - last.ts < 5 * 60000;
+    const line = el('div', 'lobi-line' + (more ? ' more' : '') + (self ? ' me' : '') + (called ? ' called' : ''));
+    const name = clipText(m.name, 20);
+    const n = el('button', 'lobi-n', name);
+    n.type = 'button';
+    n.tabIndex = -1;
+    n.title = tr('Adını yaz');
+    n.style.setProperty('--nick', nameColor(m.fp || m.name));
+    n.addEventListener('click', () => address(name));
+    n.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const here = ((snap && snap.users) || []).find((u) => u.fp === m.fp);
+      toggleMenu(here || { fp: m.fp, name }, line, n, address);
+    });
+    line.append(el('span', 'lobi-t', fmtTime(m.ts)), n, content || el('span', 'lobi-x', clipText(m.text, LIMIT.text)));
+    return line;
+  }
+
+  function onChat(m) {
+    if (!addLine(m) || m.self) return;
+    chat.publicMessage();
+    if (window.DCChatLook.get().sound && mentions(m.text, ((snap && snap.config) || {}).name)) chat.buzz();
+  }
+
+  // Katıldı/ayrıldı satırları; ilk liste ve bağlantının koptuğu anlar yazılmaz
+  function trackUsers(users, online) {
+    if (online && shownUsers) {
+      const diff = presenceDiff(shownUsers, users);
+      for (const name of diff.joined) addInfo(clipText(name, 20) + tr(' katıldı'), 'join');
+      for (const name of diff.left) addInfo(clipText(name, 20) + tr(' ayrıldı'), 'join');
+    }
+    shownUsers = online ? users : null;
   }
 
   function updCount() {
-    R.counter.textContent = textLen(R.input.value) + '/' + LIMIT.text;
+    const n = textLen(R.input.value);
+    R.counter.hidden = n < LIMIT.text - 100; // sayaç yalnız sınıra yaklaşınca
+    R.counter.textContent = n + '/' + LIMIT.text;
+  }
+
+  // ↑/↓ yazdıklarını geri getirir, Tab adı tamamlar. Dönen remember(satır) gönderileni hatırlar.
+  function inputKeys(input, names, changed) {
+    const sent = [];
+    let at = 0;
+    input.addEventListener('keydown', (e) => {
+      let line = null;
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && sent.length) {
+        at = Math.max(0, Math.min(sent.length, at + (e.key === 'ArrowUp' ? -1 : 1)));
+        line = sent[at] || '';
+      } else if (e.key === 'Tab' && !e.shiftKey) line = completeName(input.value, names());
+      if (line === null) return;
+      e.preventDefault();
+      input.value = line;
+      changed();
+    });
+    return { remember(line) { pushCapped(sent, line, 50); at = sent.length; } };
+  }
+
+  // "/join ad şifre": boş ad, kanal açma sayfasını getirir
+  function joinCommand(arg) {
+    const [, name, password] = /^(\S*)\s*(.*)$/.exec(arg);
+    channels().join(name, password);
+  }
+
+  function runCommand(cmd, arg) {
+    if (cmd === 'nick') { if (arg) rename(arg); else editName(true); }
+    else if (cmd === 'clear') { R.log.replaceChildren(R.logEmpty); lastFrom = { fp: '', ts: 0 }; }
+    else if (cmd === 'join' && channels()) joinCommand(arg);
+    else if (cmd === 'help') {
+      addInfo(tr('/nick yeni-ad · /clear ekranı temizler'));
+      addInfo(tr('/join kanal şifre · kanala katılır'));
+      addInfo(tr('↑ son mesajın · Tab adı tamamlar'));
+    }
+    else { note(tr('Bilinmeyen komut. Liste için /help yaz.')); return; }
+    R.input.value = '';
   }
 
   function onSend(e) {
     e.preventDefault();
-    const t = R.input.value.trim();
-    if (!t) return;
-    if (textLen(t) > LIMIT.text) { note(errorText('size')); return; }
+    const line = R.input.value.trim();
+    if (!line) return;
+    const { cmd, arg, text } = parseInput(line);
+    if (cmd) { runCommand(cmd, arg); return; }
+    if (textLen(text) > LIMIT.text) { note(errorText('size')); return; }
+    keys.remember(line);
     R.input.value = '';
     updCount();
-    cx('send', t).then((r) => {
+    atBottom = true;
+    R.log.scrollTop = R.log.scrollHeight;
+    cx('send', text).then((r) => {
       if (r === null || (r && r.ok === false)) {
-        if (!R.input.value) R.input.value = t;
+        if (!R.input.value) R.input.value = line;
         updCount();
         note((r && r.msg) || errorText(r && r.code));
       }
@@ -700,7 +825,7 @@
   // ---------- Olaylar ----------
   function onEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
-    if (ev.type === 'chat' && ev.msg) addLine(ev.msg);
+    if (ev.type === 'chat' && ev.msg) onChat(ev.msg);
     else if (ev.type === 'err') note(errorText(ev.code));
     else if (ev.type === 'bans') {
       if (snap) snap.bans = ev.bans;
@@ -713,13 +838,12 @@
     return cx('get').then((s) => {
       if (!s || typeof s !== 'object') return;
       snap = s;
-      paint();
+      if (chat) paint();
       paintModal();
     });
   }
 
   function paint() {
-    if (!R.badge) return;
     const s = snap || {};
     const cfg = s.config || {};
     const st = s.state || { status: 'off' };
@@ -727,9 +851,9 @@
     const users = sortUsers(s.users);
     const idn = s.identity || {};
 
-    R.badge.textContent = badgeText(status, users.length);
-    R.badge.className = 'lobi-badge ' + status;
-    if (R.consent.hidden) R.toggle.checked = !!cfg.visible;
+    chat.setStatus(badgeText(status, users.length));
+    R.toggle.checked = !!cfg.visible;
+    R.nick.textContent = cfg.name || tr('Takma adın');
 
     // Çevrimdışı / hata
     const err = status === 'error';
@@ -738,21 +862,18 @@
     if (err) {
       R.offlineText.textContent = ERR_UNREACH + (st.error ? ' (' + clipText(st.error, 160) + ')' : '');
     } else if (off) {
-      R.offlineText.textContent = !cfg.url
-        ? tr('Lobi adresi girilmedi. Aşağıdaki Ayarlar bölümünden adresi yaz.')
-        : cfg.visible && s.blocked
-          ? tr('Genel oda için Ayarlar > Sohbet’ten durumunu "Arkadaşlara çevrimiçi ol" yap.')
-          : tr('Herkes aynı genel odada buluşur; adres ya da parola gerekmez.');
+      R.offlineText.textContent = s.blocked
+        ? tr('Durumun "Çevrimdışı". Bağlanınca durumun çevrimiçi olur.')
+        : tr('Genel odaya bağlı değilsin.');
     }
     R.retry.hidden = !err;
-    R.join.hidden = !off || cfg.visible === true || !cfg.url || !R.consent.hidden;
-    if (cfg.url && !openedOnce) { openedOnce = true; doc.getElementById('lobiSec').open = true; }
+    R.join.hidden = !off;
 
-    // Genel oda girişi yalnız çevrimiçiyken açık
+    // Yazı alanı yalnız çevrimiçiyken açık
     const on = status === 'online';
     R.input.disabled = !on;
     R.send.disabled = !on;
-    R.chatHint.hidden = on;
+    R.input.placeholder = on ? tr('Genel odaya yaz…') : status === 'connecting' ? tr('Bağlanıyor…') : tr('Bağlı değil');
 
     // Ayar alanları: kullanıcı düzenlemiyorsa sunucudan gelen değerle eşitlenir
     if (!dirty) {
@@ -773,8 +894,8 @@
 
     renderList(users, !!s.admin, idn.fp || '');
     paintBans(s.bans);
-    loadHistory(s.history);
-    R.logEmpty.hidden = R.log.childElementCount > 0;
+    if (Array.isArray(s.history)) s.history.forEach(addLine);
+    trackUsers(users, status === 'online');
   }
 
   // ---------- Ayarlar penceresindeki Lobi bölümü ----------
@@ -785,7 +906,7 @@
     sec.id = 'lobiSettingsSec';
     sec.open = true;
     sec.appendChild(el('summary', 'lobi-sum2', tr('Lobi')));
-    sec.appendChild(el('p', 'lobi-hint', tr('Lobi adresi boşsa Lobi kapalıdır. Çevrimiçi görünmek için sohbet panelindeki Lobi bölümünü kullan.')));
+    sec.appendChild(el('p', 'lobi-hint', tr('Lobi adresi boşsa Lobi kapalıdır. Bağlantıyı sohbet panelindeki ⚙ düğmesinden açıp kapatırsın.')));
     const f = field(tr('Lobi adresi'), 'lobiModalUrl', 'wss://…workers.dev', 300);
     f.input.addEventListener('input', () => { mDirty = true; });
     const msg = el('div', 'lobi-status');
@@ -820,26 +941,19 @@
     R_m.url.value = cfg.url || '';
   }
 
-  // ---------- Başlangıç ----------
-  function ensurePanel() {
-    if (!panel || !R.sec) return;
-    if (R.sec.parentNode === panel) return;
-    const note0 = panel.querySelector(':scope > .chat-note');
-    if (note0) panel.insertBefore(R.sec, note0);
-    else panel.appendChild(R.sec);
-  }
+  // Kanal sayfaları (channel-ui.js) aynı parçaları kullanır
+  window.DCLobiKit = { el, btn, clear, say, note, confirmBtn, nickEditor, inputKeys, onMenu, toggleMenu, closeMenu, messageLine, joinCommand, users: () => (snap && snap.users) || [] };
 
+  // ---------- Başlangıç ----------
   // Kullanıcı menüsü dışına tıklanınca kapanır
   doc.addEventListener('click', (e) => {
     if (openMenu && !openMenu.li.contains(e.target)) closeMenu(false);
   });
 
   function init() {
-    if (panel) {
-      R.sec = buildSec();
-      ensurePanel();
-      // Sohbet paneli yeniden kurulursa bölümü yeniden ekle
-      new MutationObserver(ensurePanel).observe(panel, { childList: true });
+    if (chat) {
+      chat.publicHost().append(...buildRoom());
+      chat.settingsHost().append(buildRoomSettings());
     }
     buildModalSec();
     ensureModal();

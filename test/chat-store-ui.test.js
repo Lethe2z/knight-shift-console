@@ -123,7 +123,7 @@ test('ayarlar bölümü: "Sohbet" başlığı, kullanım metni, tercih ve yönet
   assert.match(src, /setPrefs/);
 });
 
-test('tercih penceresi: varsayılan Çevrimdışı görün; "Devam" decide çağırır; Esc kapatmaz', () => {
+test('tercih penceresi: varsayılan Arkadaşlara çevrimiçi ol; "Devam" decide çağırır; Esc kapatmaz', () => {
   const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /'Çevrimiçi durumun'/);
   assert.match(src, /Arkadaşlara çevrimiçi ol/);

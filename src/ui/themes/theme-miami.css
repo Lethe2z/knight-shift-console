@@ -129,12 +129,12 @@
 :root[data-theme="miami"] ::placeholder { color: #c9d6f5; }
 
 :root[data-theme="miami"] textarea,
-:root[data-theme="miami"] input[type=text],
+:root[data-theme="miami"] input:is([type=text], [type=password]),
 :root[data-theme="miami"] select,
 :root[data-theme="miami"] .prov-sel,
 :root[data-theme="miami"] .model-sel { background: var(--zem); color: var(--text); border: 1px solid transparent; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
 :root[data-theme="miami"] textarea:focus,
-:root[data-theme="miami"] input[type=text]:focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="miami"] input:is([type=text], [type=password]):focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
 :root[data-theme="miami"] .prov-sel { box-shadow: 0 -2px 0 var(--p1), 0 2px 0 var(--p1), -2px 0 0 var(--p1), 2px 0 0 var(--p1); }
 :root[data-theme="miami"] .slot-tag { border-radius: 0; border-color: #7c86d6; color: #eef7ff; font-weight: 700; margin-left: 4px; }
 :root[data-theme="miami"] .status,

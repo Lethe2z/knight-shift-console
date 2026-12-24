@@ -287,7 +287,8 @@ test('takeDirty: degisiklikten sonra true, sonra sifirlanir; markDirty geri koya
 
 test('setPrefs / decide: dogrulama ve karar bayragi', () => {
   const c = U.createStoreCore({});
-  assert.equal(c.state().prefs.decided, false);
+  assert.equal(c.state().prefs.decided, true);
+  assert.equal(c.state().prefs.presence, 'friends', 'secim yoksa herkes cevrimici baslar');
   assert.equal(c.setPrefs({ presence: 'vahşi' }).ok, false);
   assert.equal(c.setPrefs({ remember: 'evet' }).ok, false);
   assert.equal(c.decide({ presence: null, remember: true }).ok, false);
@@ -304,7 +305,7 @@ test('acilis: remember=true ve secim kayitliysa decided baslangicta true; rememb
   assert.equal(hatirlamadi.state().prefs.decided, false);
   assert.equal(hatirlamadi.state().prefs.presence, 'hidden');
   const bos = U.createStoreCore({ prefs: { presence: null, remember: true } });
-  assert.equal(bos.state().prefs.decided, false);
+  assert.equal(bos.state().prefs.decided, true, 'secim yoksa sorulmaz');
 });
 
 test('setPrefs: kismi guncelleme yalniz verilen alani degistirir', () => {

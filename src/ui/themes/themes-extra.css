@@ -944,7 +944,7 @@ canvas.theme-monster { image-rendering: pixelated; image-rendering: crisp-edges;
 /* Boş sahnede mesaj kabı da saydam: dağ/orman siluetleri ve fener karakterlerin arkasında görünür */
 :root[data-theme="ortadunya"] .panel:has(.empty) .messages { background: transparent; }
 :root[data-theme="ortadunya"] textarea,
-:root[data-theme="ortadunya"] input[type=text],
+:root[data-theme="ortadunya"] input:is([type=text], [type=password]),
 :root[data-theme="ortadunya"] select {
   background: #0f1914;
   color: #f2e8cf;

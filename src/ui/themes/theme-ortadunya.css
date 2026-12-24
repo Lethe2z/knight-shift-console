@@ -116,12 +116,12 @@
 :root[data-theme="ortadunya"] .input-row { gap: 12px; border-top: 0; }
 
 :root[data-theme="ortadunya"] textarea,
-:root[data-theme="ortadunya"] input[type=text],
+:root[data-theme="ortadunya"] input:is([type=text], [type=password]),
 :root[data-theme="ortadunya"] select,
 :root[data-theme="ortadunya"] .prov-sel,
 :root[data-theme="ortadunya"] .model-sel { background: var(--zem); color: var(--text); border: 1px solid transparent; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
 :root[data-theme="ortadunya"] textarea:focus,
-:root[data-theme="ortadunya"] input[type=text]:focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="ortadunya"] input:is([type=text], [type=password]):focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
 :root[data-theme="ortadunya"] .prov-sel { box-shadow: 0 -2px 0 var(--p1), 0 2px 0 var(--p1), -2px 0 0 var(--p1), 2px 0 0 var(--p1); }
 :root[data-theme="ortadunya"] .slot-tag { border-radius: 0; border-color: var(--ck2); color: var(--muted); margin-left: 4px; }
 :root[data-theme="ortadunya"] .status,
@@ -275,7 +275,7 @@
 :root[data-theme="ortadunya"] .model-sel,
 :root[data-theme="ortadunya"] .slot-tag,
 :root[data-theme="ortadunya"] textarea,
-:root[data-theme="ortadunya"] input[type=text],
+:root[data-theme="ortadunya"] input:is([type=text], [type=password]),
 :root[data-theme="ortadunya"] .btn.icon { border-radius: 3px; }
 :root[data-theme="ortadunya"] .pt-tab,
 :root[data-theme="ortadunya"] .st-tab,

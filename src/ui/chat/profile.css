@@ -38,7 +38,7 @@
 .profil-h { margin: 6px 0 0; font-size: 1.05em; color: var(--text); }
 .profil-grid {
   display: grid; gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 .profil-pose {
   display: flex; flex-direction: column; align-items: center; gap: 4px;

@@ -5,13 +5,14 @@ Lobi, Knight Shift'un isteğe bağlı genel odasıdır. Bu klasör, odayı çal�
 ## Dosyalar
 
 - `lobby-core.js`: Saf protokol ve oda mantığı (WebCrypto Ed25519, ağ/IO yok). Node 20+ ve Cloudflare Workers'ta aynı kod çalışır.
+- `channel-core.js`: Özel kanallar (kurma, şifre, davet, üyelik, mesaj, dosya aktarımı); `lobby-core.js` çağırır.
 - `worker.js`: HTTP/WebSocket girişi ve tek Durable Object (`LobiRoom`, ad: `lobi`).
 - `wrangler.toml`: Cloudflare yapılandırması (secret'lar burada değil).
 - `package.json`: ESM işaretçisi (`"type": "module"`); bağımlılık yok.
 
 ## API özeti
 
-- `wss://<adres>/lobi/ws`: WebSocket (JSON kareler, en fazla 2048 bayt). Kimlik `hello` ile kurulur; ardından `beat`, `chat`, `cmd` (yalnız yönetici), `bye`.
+- `wss://<adres>/lobi/ws`: WebSocket (JSON kareler, en fazla 2048 bayt). Kimlik `hello` ile kurulur; ardından `beat`, `chat`, `cmd` (yalnız yönetici), `ch` (özel kanal işlemi), `chf` (kanal dosya parçası, en fazla 360 KB), `bye`.
 - `GET /lobi/list`: Çevrimiçi kişiler (`{users:[…]}`). Sır içermez.
 - `GET /lobi/health`: `{ok:true}`.
 - Tarayıcı kaynaklı istekler (`Origin` başlığı olan) 403 alır.
@@ -25,6 +26,7 @@ Protokol ve sınırlar `lobby-core.js` içindedir.
 - **Tek bağlantı:** Aynı anahtar ikinci kez girerse eski bağlantı `replaced` ile kapatılır. Ad (büyük-küçük harf duyarsız) aynı anda tek kişiye aittir.
 - **Hız sınırları:** Sohbet 5 mesaj salvo, sonra 2 saniyede 1; hello/beat 10 saniyede 1; yönetici komutu 10 saniyede 2. Bağlantı sınırları: IP başına 5 eşzamanlı, dakikada 20 deneme; toplam 200.
 - **Yönetim:** Yalnızca `ADMIN_PK` secret'ı ile imzalanmış komutlar kabul edilir (kick, ban, unban). `ADMIN_PK` yoksa yönetim kapalıdır. Kodda sabit anahtar yoktur.
+- **Özel kanallar:** Kanal işlemleri imzalıdır; davet ve silme yalnız sahibindir. Kanal şifresi istemciden çıkmaz: `scrypt` ile türetilen özet gönderilir, sunucu bunun tuzlu SHA-256'sını saklar. IP başına 8 şifre denemesinden sonra 10 saniyede 1 deneme hakkı vardır.
 - **Engeller:** Parmak izi ve tuzlu IP karması olarak kalıcı depolamada tutulur. IP engeli NAT arkasındaki başka kullanıcıları da etkileyebilir.
 - **Gizlilik:** IP adresi kaydedilmez ya da loglanmaz; `console.log` yoktur. Sohbet yalnızca RAM'de 50 mesajla sınırlıdır.
 

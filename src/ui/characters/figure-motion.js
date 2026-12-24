@@ -288,15 +288,16 @@
   }
 
   // ---- Çizim ----
-  function paintKnight(sheet, fig, t, k, breath) {
-    const { n } = fig, p = gait('knight', k.mode, t), s = swing(k.mode, t);
+  function paintKnight(sheet, fig, t, k, breath, o) {
+    const { n } = fig, p = gait('knight', k.mode, t), hold = o.hold, s = hold ? { angle: hold.angle || 0, bend: hold.bend || 0, stretch: 0, strike: 0 } : swing(k.mode, t);
+    const crouch = Math.round((o.crouch || 0) * n);
     const bob = k.run || k.dance ? -Math.round(n * 0.9 * wave(Math.PI * p / 2)) : 0;
-    const dy = bob + breath, lunge = s.strike ? Math.round(n * 0.7 * Math.sin(Math.PI * s.strike)) : 0;
+    const dy = bob + breath + crouch, lunge = s.strike ? Math.round(n * 0.7 * Math.sin(Math.PI * s.strike)) : 0;
     const layers = fig.flicker && Math.sin(t * 9) > 0 ? fig.flicker : fig.layers;
     const cloth = (l) => l.name === 'cloth', head = (l) => l.name === 'head';
     const move = (l) => (cloth(l) ? clothMove(fig, l, t, dy, k) : head(l) ? headMove(fig, t, lunge, dy, k, 3 * n - fig.ground) : () => [lunge, dy]);
     for (const l of layers) if (!l.front) drawLayer(sheet, l, move(l));
-    drawLegs(sheet, fig, p, bob);
+    drawLegs(sheet, fig, p, bob + crouch);
     for (const l of layers) if (l.front && !head(l)) drawLayer(sheet, l, move(l));
     for (const l of layers) if (l.front && head(l)) drawLayer(sheet, l, move(l));
     sheet.closeGaps();
@@ -307,18 +308,21 @@
     }
     const armAngle = s.angle * 0.55 + (k.run ? 20 : 12) * RAD;
     const sx = 8 * n - fig.axis + lunge, sy = 8.6 * n - fig.ground + dy;
-    const hx = sx + Math.cos(armAngle) * s.reach * n, hy = sy + Math.sin(armAngle) * s.reach * n;
-    // Eşya kendi konturunu taşır: gövdenin üstünde de okunur.
-    const own = sheetOf(n, 'weapon');
-    drawWeapon(own, fig, hx, hy, s);
-    own.outline(fig.outline);
-    own.pasteBehind(sheet);
+    const hx = hold ? (hold.x + 0.5) * n - fig.axis : sx + Math.cos(armAngle) * s.reach * n;
+    const hy = hold ? (hold.y + 0.5) * n - fig.ground + dy : sy + Math.sin(armAngle) * s.reach * n;
+    if (!hold || !hold.empty) {
+      // Eşya kendi konturunu taşır: gövdenin üstünde de okunur.
+      const own = sheetOf(n, 'weapon');
+      drawWeapon(own, fig, hx, hy, s);
+      own.outline(fig.outline);
+      own.pasteBehind(sheet);
+    }
     drawArm(sheet, fig, sx, sy, hx, hy);
     sheet.outline(fig.outline);
     return trailOf(fig, hx, hy, s);
   }
 
-  function paintChicken(sheet, fig, t, k) {
+  function paintChicken(sheet, fig, t, k, o) {
     const { n } = fig, p = gait('chicken', k.mode, t), moving = k.run || k.dance;
     const dy = moving ? -Math.round(n * (k.dance ? 1.6 : 0.8) * wave(Math.PI * p / 2)) : Math.round(0.5 + 0.5 * Math.sin(t * 2.4)) ;
     const nod = moving ? Math.round(n * (1 + Math.cos(Math.PI * p / 2))) : Math.round(n * 0.4 * (1 + Math.sin(t * 1.3)));
@@ -331,17 +335,20 @@
     if (neck) for (let y = 3 * n; y < 4 * n; y++) for (let x = 5 * n; x < 6 * n + nod; x++) sheet.put(x - fig.axis, y - fig.ground + dy, neck.c);
     for (const l of fig.layers) if (l.front && l.name !== 'body') drawLayer(sheet, l, l.name === 'head' ? headMove(fig, t, nod, dy, k, n - fig.ground) : (x) => [0, dy + tail(x)]);
     sheet.closeGaps();
+    for (const q of o.hat || []) sheet.put(q.x + nod, q.y + dy, q.c); // başa takılan eşya kafayla gider
     sheet.outline(fig.outline);
     return [];
   }
 
   // o: { size 48|32, mode run|dance|idle, t, costume, headless, sword, mono, reduced }. (x, y) = alt-orta nokta.
+  // hold {x, y, angle, bend, empty}: sabit duruşta el hücresi ve eşya açısı (empty: boş el). crouch: çömelme (hücre).
+  // hat: tavuğun başındaki eşyanın pikselleri [{x, y, c}].
   // sword yoksa sağ kol gövdede durur (önizleme, savaş sahnesi). mono: tek renk siluet.
   function draw(HD, ctx, who, rs, x, y, o) {
     const mode = o.reduced ? 'idle' : o.mode || 'idle', t = o.reduced ? 0 : o.t || 0;
     const fig = figure(HD, who, rs, o), sheet = sheetOf(fig.n, 'figure'), k = { mode, run: mode === 'run', dance: mode === 'dance' };
     const breath = mode === 'idle' && !o.reduced ? Math.round(0.5 + 0.5 * Math.sin(t * 2.4)) : 0;
-    const trail = who === 'knight' ? paintKnight(sheet, fig, t, k, breath) : paintChicken(sheet, fig, t, k);
+    const trail = who === 'knight' ? paintKnight(sheet, fig, t, k, breath, o) : paintChicken(sheet, fig, t, k, o);
     const X = Math.round(x), Y = Math.round(y), alpha = ctx.globalAlpha;
     ctx.fillStyle = fig.weapon ? fig.weapon.glow : '#ffffff';
     for (const q of trail) { ctx.globalAlpha = q.alpha; ctx.fillRect(X + q.x, Y + q.y, 1, 1); }

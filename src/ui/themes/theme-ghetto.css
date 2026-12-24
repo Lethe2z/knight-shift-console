@@ -147,12 +147,12 @@
 :root[data-theme="ghetto"] ::placeholder { color: #e4d0c4; }
 
 :root[data-theme="ghetto"] textarea,
-:root[data-theme="ghetto"] input[type=text],
+:root[data-theme="ghetto"] input:is([type=text], [type=password]),
 :root[data-theme="ghetto"] select,
 :root[data-theme="ghetto"] .prov-sel,
 :root[data-theme="ghetto"] .model-sel { background: var(--zem); color: var(--text); border: 1px solid transparent; border-radius: 0; box-shadow: 0 -2px 0 var(--ck2), 0 2px 0 var(--ck2), -2px 0 0 var(--ck2), 2px 0 0 var(--ck2); }
 :root[data-theme="ghetto"] textarea:focus,
-:root[data-theme="ghetto"] input[type=text]:focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
+:root[data-theme="ghetto"] input:is([type=text], [type=password]):focus { border-color: transparent; box-shadow: 0 -2px 0 var(--ck), 0 2px 0 var(--ck), -2px 0 0 var(--ck), 2px 0 0 var(--ck); }
 :root[data-theme="ghetto"] .prov-sel { box-shadow: 0 -2px 0 var(--p1), 0 2px 0 var(--p1), -2px 0 0 var(--p1), 2px 0 0 var(--p1); }
 :root[data-theme="ghetto"] .slot-tag { border-radius: 0; border-color: #b87a58; color: #fff2e2; font-weight: 700; margin-left: 4px; }
 :root[data-theme="ghetto"] .status,

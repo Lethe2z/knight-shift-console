@@ -215,6 +215,10 @@ contextBridge.exposeInMainWorld('dc', {
     unban: (fp) => ipcRenderer.invoke('lobi:unban', String(fp)),
     banlist: () => ipcRenderer.invoke('lobi:banlist'),
     me: () => ipcRenderer.invoke('lobi:me'),
+    channel: (op, name, arg) => ipcRenderer.invoke('lobi:channel', String(op), String(name), String(arg == null ? '' : arg)),
+    channelFile: (o) => ipcRenderer.invoke('lobi:channelFile', { ch: String(o.ch), name: String(o.name), data: String(o.data) }),
+    channelGetFile: (id) => ipcRenderer.invoke('lobi:channelGetFile', String(id)),
+    channelSaveFile: (id) => ipcRenderer.invoke('lobi:channelSaveFile', String(id)),
     onEvent: (cb) => { if (typeof cb === 'function') ipcRenderer.on('lobi:event', (_e, ev) => cb(ev)); },
   },
   // Atari: ana pencere yalnız oyunu açar ve Ayarlar'daki rıza/ad alanlarını okur-yazar; skor gönderimi oyun penceresinde.

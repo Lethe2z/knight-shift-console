@@ -16,7 +16,8 @@
   const reduced = () => !!(RM && RM.matches);
   const LS_NAME = 'dc.chat.name';        // chat-ui.js LS.name ile aynı anahtar
   const DEFAULT_NAME = tr('Şövalye');
-  const FRAME_MS = 160;                  // ~6 kare/sn: pixel-art için yeterli
+  const FRAME_MS = 1000 / 60 - 1;        // akıcı pozlar; hızlı ekranlarda 60 kareyle sınırlı
+  const CLASSIC_FRAME_MS = 160;          // düşük grafik kalitesi: ~6 kare/sn
   const REASON = { pose_locked: tr('Bu poz henüz kilitli.'), bad_pose: tr('Geçersiz poz.'), bad_look: tr('Geçersiz görünüm.') };
 
   const S = { prog: null, vit: null, profile: PD.sanitizeProfile(null), loopId: 0, last: 0, msgTimer: 0 };
@@ -114,11 +115,14 @@
   }
   const fmtNum = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString(DCI18n.locale()) : '—');
 
-  function drawInto(canvas, poseId, look, t) {
-    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null;
-    if (ctx) PA.drawPose(ctx, poseId, look, t);
+  // want: akıcı çizimin ölçeği (kart 3, küçük resim 2)
+  function drawInto(canvas, poseId, look, t, want) {
+    const ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null, n = PA.detail(want);
+    if (!ctx) return;
+    if (canvas.width !== PA.W * n) { canvas.width = PA.W * n; canvas.height = PA.H * n; }
+    PA.drawPose(ctx, poseId, look, t, n);
   }
-  function drawCard(t) { drawInto(el.canvas, S.profile.pose, effLook(), reduced() ? 0 : t); }
+  function drawCard(t) { drawInto(el.canvas, S.profile.pose, effLook(), reduced() ? 0 : t, 3); }
 
   // ---- Görünüm: açık skin listeleri ----
   function skinChoices(who) {
@@ -164,7 +168,7 @@
       it.btn.classList.toggle('is-selected', sel);
       it.btn.classList.toggle('is-locked', !open);
       it.lock.textContent = open ? '' : tr('🔒 Seviye ') + it.level;
-      drawInto(it.cv, it.id, look, 0);
+      drawInto(it.cv, it.id, look, 0, 2);
     }
     fillSel(el.kSel, 'knight', S.profile.look.k);
     fillSel(el.cSel, 'chicken', S.profile.look.c);
@@ -236,7 +240,7 @@
   function frame(now) {
     S.loopId = 0;
     if (!isActive() || reduced()) return;
-    if (now - S.last >= FRAME_MS) { S.last = now; drawCard(now / 1000); }
+    if (now - S.last >= (PA.detail(3) > 1 ? FRAME_MS : CLASSIC_FRAME_MS)) { S.last = now; drawCard(now / 1000); }
     S.loopId = requestAnimationFrame(frame);
   }
   function startLoop() {
@@ -251,10 +255,10 @@
     if (isActive()) { fitCanvas(); refresh(); drawCard(0); startLoop(); } else stopLoop();
   }
 
-  // Kart boyutu: tam sayı ölçek (en çok 5x), dar ekranda 1x; 900px ve dikey ekranda taşmaz (CSS max-width).
+  // Kart boyutu: 64x56'nın 1, 3 ya da 6 katı (akıcı çizim 3 kat olduğundan pikseller eşit kalır); 900px ve dikey ekranda taşmaz (CSS max-width).
   function fitCanvas() {
     const avail = Math.max(PA.W, Math.min(root.clientWidth || window.innerWidth, window.innerWidth) - 96);
-    const sc = Math.max(1, Math.min(5, Math.floor(avail / PA.W)));
+    const sc = [6, 3, 1].find((v) => avail >= PA.W * v) || 1;
     el.canvas.style.width = (PA.W * sc) + 'px';
     el.canvas.style.height = (PA.H * sc) + 'px';
   }

@@ -30,7 +30,7 @@ It uses the CLIs you already have and the logins you already made. The app never
 | 🌿 **Git tab** | Changed files, diffs, commits and pushes through your own `gh` login. |
 | 🎵 **Music** | YouTube links and local files on a pixel gramophone. |
 | 🌐 **Browser** | Tabs next to your agents. Camera, microphone and location are always refused. |
-| 💬 **Chat** | A public room everyone shares, plus private rooms you host yourself with pasted pictures, files and voice notes. Off until you turn it on. |
+| 💬 **Chat** | A public room everyone shares, plus your own private channels: press **+**, name it (password optional), then right-click someone to invite them. Channels take pasted pictures, files and voice notes. Everyone lands in the public room automatically, IRC style; you can rename yourself, resize and restyle the chat, or turn the connection off in the chat settings. |
 | 🏆 **Levels** | Work earns XP. XP unlocks 60 outfits, furniture for your showroom and TV channels. All themes are free from level 1. |
 
 <p align="center"><img src="docs/images/showroom.webp" alt="The showroom: a pixel room with the knight, the chicken, a TV, a guitar and a telescope" width="600"><br>
@@ -413,7 +413,7 @@ Tests: `npm test`. To build the small version yourself: `python shell/build.py <
 - This is a hobby project and an early release. The small build is newer than the Electron one; its main flows were tested with stand-in agents, not with every real CLI.
 - In the small build, a web page hides for a moment while a menu is open on top of it.
 - Codex works in a workspace-write sandbox: it can only write to the folder you pick.
-- The chat is not end-to-end encrypted. Whoever hosts the room can read it.
+- The chat is not end-to-end encrypted. Whoever runs the room server can read it.
 
 ## Privacy
 

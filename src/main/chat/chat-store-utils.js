@@ -95,8 +95,10 @@ function createStoreCore(opts) {
   const now = typeof o.now === 'function' ? o.now : Date.now;
   let doc = sanitizeDoc(o.doc, now);
   let prefs = sanitizePrefs(o.prefs);
-  // Bu acilis icin karar: kayitli tercih varsa baslangicta verilmis sayilir.
-  let decided = prefs.remember && prefs.presence !== null;
+  // Kayitli secim yoksa sorulmaz: herkes cevrimici ve ortak genel odada baslar.
+  if (prefs.presence === null) prefs = { ...prefs, presence: 'friends', remember: true };
+  // Acilista yalniz "Her acilista sor" secilmisse sorulur.
+  let decided = prefs.remember;
   let dirty = false;
   let pending = [];      // { id, kind, label, msg } - yalniz bellekte, sirali
   let overflow = 0;

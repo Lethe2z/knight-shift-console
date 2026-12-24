@@ -14,7 +14,8 @@
   const SHADOW = 'rgba(0,0,0,0.35)';
   const MA = () => g.Mascots || null;
 
-  const rect = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  // Ölçekli tuval (scaled) kendi pikseline yuvarlar; klasik tuvalde tam hücreye yuvarlanır.
+  const rect = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; if (ctx.n) ctx.fillRect(x, y, w, h); else ctx.fillRect(Math.round(x), Math.round(y), w, h); };
   const dot = (ctx, x, y, c) => rect(ctx, x, y, 1, 1, c);
   const shadow = (ctx, x, w) => rect(ctx, x, GROUND, w, 1, SHADOW);
   // Çizgi (Bresenham benzeri, tam sayı adımlar).
@@ -264,12 +265,152 @@
   };
   const DEFAULT_POSE = 'destansi-bakis';
 
-  // Kare çizimi. t: animasyon zamanı (yalnız bob/yanıp sönme); t=0 ya da yok: sabit kare.
-  function drawPose(ctx, poseId, look, t) {
+  // ---- Akıcı pozlar (yüksek grafik kalitesi) ----
+  // Figürler figure-motion.js ile çizilir ve her karede hareket eder; koordinatlar yine 64x56 tuvale göredir.
+  // s: {n (ölçek 2|3), k, c, t, hd, p (n katı çizen tuval)}. x, y: figürün sol-üst hücresi (klasik pozlarla aynı).
+  const TAU = Math.PI * 2;
+  const wave = (t, sec, phase) => Math.sin((t / sec) * TAU + (phase || 0));
+  function figure(s, who, x, y, o) {
+    const A = s.hd.SRC.ANCHOR[who], opt = Object.assign({ mode: 'idle' }, o);
+    s.hd.draw(s.ctx, who, who === 'knight' ? s.k : s.c, Math.round((x + A.ax) * s.n), Math.round((y + A.bot + 1) * s.n),
+      Object.assign(opt, { size: s.n === 2 ? 32 : 48, t: s.t + (opt.lag || 0), smooth: true, reduced: false, sword: !!opt.hold }));
+  }
+  const spark = (p, x, y, power) => {
+    if (power <= 0.15) return;
+    dot(p, x, y, WHITE);
+    if (power > 0.45) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(p, x + a, y + b, YEL);
+  };
+  // Rüzgâr çizgisi: soldan sağa akar, kenarlarda kaybolur.
+  function gust(p, t, y, len, sec, phase) {
+    const u = (t / sec + phase) % 1, x = 30 + u * 34;
+    rect(p, x, y, Math.min(len, W - x), 1 / p.n, `rgba(198,192,180,${(0.7 * Math.sin(Math.PI * u)).toFixed(2)})`);
+  }
+  // Tacın pikselleri (tavuk kafasının üstü), figürün alt-orta noktasına göre.
+  function crownPixels(n, A) {
+    const out = [], ctx = { fillStyle: '', fillRect(x, y, w, h) {
+      for (let j = 0; j < h * n; j++) for (let i = 0; i < w * n; i++) out.push({ x: x * n + i - Math.round(A.ax * n), y: y * n + j - (A.bot + 1) * n, c: this.fillStyle });
+    } };
+    ITEMS.tac.draw(ctx, 6 - ITEMS.tac.grip.x, -1 - ITEMS.tac.grip.y);
+    return out;
+  }
+  const SMOOTH_DRAW = {
+    'tavuk-bindirme'(s) {
+      shadow(s.p, 18, 14);
+      const hop = Math.max(0, wave(s.t, 1.6)) * 1.2;
+      figure(s, 'knight', 20, 22, {});
+      figure(s, 'chicken', 21, 14 - hop, { lag: 0.4 });
+      spark(s.p, 34, 9, wave(s.t, 1.6)); spark(s.p, 18, 10, wave(s.t, 1.6, 2));
+    },
+    'selfie'(s) {
+      shadow(s.p, 4, 40);
+      const lift = 0.5 * wave(s.t, 3.2), hand = { x: 13, y: 6 + lift };
+      rect(s.p, 6 + hand.x - 1, 22 + hand.y - 5, 3, 6, '#8a93a8');
+      rect(s.p, 6 + hand.x - 1 + 1 / s.n, 22 + hand.y - 5 + 1 / s.n, 3 - 2 / s.n, 5, '#1a1a1f');
+      rect(s.p, 6 + hand.x + 1 - 1 / s.n, 22 + hand.y - 4, 1, 3, '#7fd3ff');
+      figure(s, 'knight', 6, 22, { hold: { ...hand, empty: true } });
+      figure(s, 'chicken', 30, 31, { lag: 0.7 });
+      const u = (s.t % 2.4) / 2.4;                         // flaş: patlar, söner
+      spark(s.p, 6 + hand.x, 22 + hand.y - 8, 1 - u * 4);
+      if (s.t && u < 0.1) rect(s.p, 0, 0, W, GROUND, `rgba(255,255,255,${(0.35 * (1 - u * 10)).toFixed(2)})`);
+    },
+    'yumurta-saskinligi'(s) {
+      shadow(s.p, 6, 36);
+      const u = (s.t % 1.8) / 1.8, jump = u < 0.3 ? Math.sin((u / 0.3) * Math.PI) * 3 : 0, tilt = u > 0.5 ? 0.4 * wave(s.t, 0.3) : 0;
+      figure(s, 'knight', 8, 22 - jump, {});
+      figure(s, 'chicken', 32, 30, { lag: 0.3 });
+      rect(s.p, 27 + tilt, 34, 2, 1, EGG); rect(s.p, 26 + tilt, 35, 4, 3, EGG); rect(s.p, 26 + tilt, 38, 4, 1, EGG_S);
+      const y = 11 - jump * 1.3;
+      rect(s.p, 14, y, 2, 5, RED); rect(s.p, 14, y + 6, 2, 2, RED);
+      rect(s.p, 20, 23 + u * 6, 1, 2, `rgba(127,211,255,${(1 - u).toFixed(2)})`);
+    },
+    'dans-ikilisi'(s) {
+      shadow(s.p, 4, 40);
+      figure(s, 'knight', 8 + 1.5 * wave(s.t, 1), 22 - 1.5 * Math.abs(wave(s.t, 1)), { mode: 'dance' });
+      figure(s, 'chicken', 32 - 1.5 * wave(s.t, 1), 30 - 2 * Math.abs(wave(s.t, 1, 1.6)), { mode: 'dance' });
+      [['#ff3b30', 18, 0], [YEL, 26, 0.33], ['#7fd3ff', 42, 0.66]].forEach(([c, x, ph]) => {
+        const u = (s.t / 2.6 + ph + 0.3) % 1;              // notalar süzülerek yükselir
+        note(s.p, x + 2 * wave(s.t, 1.3, ph * 6), 17 - u * 15, c);
+      });
+    },
+    'tavuk-kalkani'(s) {
+      shadow(s.p, 4, 26);
+      const shake = s.t ? Math.round(wave(s.t, 0.16)) / s.n : 0;
+      figure(s, 'knight', 5 + shake, 22, { crouch: 2 });
+      figure(s, 'chicken', 14, 30, { lag: 0.5 });
+      const puff = 0.6 + 0.6 * wave(s.t, 1.2);             // kabaran tüyler
+      for (const [x, y, a, b] of [[12, 33, -1, 0], [12, 36, -1, 0.4], [23, 33, 1, 0], [23, 36, 1, 0.4], [15, 28, -0.6, -1], [21, 28, 0.6, -1]]) dot(s.p, x + a * puff, y + b * puff, EGG);
+      spark(s.p, 27, 30, wave(s.t, 1.2));
+    },
+    'destansi-bakis'(s) {
+      const glow = 0.02 * wave(s.t, 4);
+      rect(s.p, 40 + wave(s.t, 9), 0, 3, GROUND, `rgba(255,210,58,${(0.12 + glow).toFixed(3)})`);
+      rect(s.p, 50 - wave(s.t, 11), 0, 2, GROUND, `rgba(255,210,58,${(0.1 - glow).toFixed(3)})`);
+      shadow(s.p, 4, 40);
+      gust(s.p, s.t, 10, 10, 2.6, 0.2); gust(s.p, s.t, 14, 8, 2, 0.55); gust(s.p, s.t, 18, 6, 3.1, 0.75);
+      figure(s, 'knight', 6, 22, { hold: { x: 12, y: 6, angle: Math.PI / 2 } });
+      figure(s, 'chicken', 28, 30, { lag: 0.6 });
+    },
+    'kilic-selami'(s) {
+      shadow(s.p, 4, 34);
+      const sway = 0.07 * wave(s.t, 3), nod = Math.max(0, wave(s.t, 3)) * 0.8;
+      figure(s, 'knight', 6, 22, { hold: { x: 11.5, y: 5.5, angle: -Math.PI / 2 + sway, bend: 0.5 * wave(s.t, 3, -0.8) } });
+      figure(s, 'chicken', 27 + nod, 30, { lag: 0.2 });
+      spark(s.p, 18 + sway * 12, 14, wave(s.t, 1.5)); spark(s.p, 25, 19, wave(s.t, 1.5, 2.4));
+    },
+    'ejderha-golgesi'(s) {
+      rect(s.p, 0, 0, W, 12, '#3a0d1a'); rect(s.p, 0, 12, W, 12, '#6b1d1f');
+      rect(s.p, 0, 24, W, 8, '#9a3a1a'); rect(s.p, 0, 32, W, 8, '#c4601f');
+      dragon(s.p, 36 + 1.5 * wave(s.t, 5), 3 + 1.2 * wave(s.t, 2.6));
+      for (let i = 0; i < 9; i++) {                        // yükselen kıvılcımlar
+        const u = (s.t / 3 + i * 0.37) % 1;
+        rect(s.p, (i * 23 + 7) % W + 2 * wave(s.t, 2, i), 38 - u * 34, 2 / s.n, 2 / s.n, `rgba(255,170,60,${(1 - u).toFixed(2)})`);
+      }
+      shadow(s.p, 2, 60);
+      figure(s, 'knight', 6, 22, { hold: { x: 11, y: 8, angle: -0.6 + 0.05 * wave(s.t, 2.6) } });
+      figure(s, 'chicken', 28, 30, { lag: 0.5 });
+    },
+    'tavuk-krali'(s) {
+      shadow(s.p, 8, 46);
+      figure(s, 'knight', 12, 22, { crouch: 2 + 0.4 * wave(s.t, 3.4) });
+      figure(s, 'chicken', 32, 30, { hat: crownPixels(s.n, s.hd.SRC.ANCHOR.chicken) });
+      spark(s.p, 43, 23, wave(s.t, 1.8)); spark(s.p, 32, 22, wave(s.t, 1.8, 2.6));
+    },
+    'son-savas'(s) {
+      const u = (s.t % 2.2) / 2.2, flash = !s.t || u < 0.09 || (u > 0.14 && u < 0.2);
+      if (flash) {
+        rect(s.p, 36, 0, 12, 24, 'rgba(255,255,200,0.12)');
+        bolt(s.p, [[46, 0], [43, 5], [47, 8], [42, 14], [45, 17], [40, 24]], WHITE);
+      }
+      shadow(s.p, 4, 42);
+      figure(s, 'knight', 8, 22, { hold: { x: 11.5, y: 5, angle: -1.25 + 0.16 * wave(s.t, 1.7), bend: 0.8 * wave(s.t, 1.7, -0.9) } });
+      figure(s, 'chicken', 30, 30, { lag: 0.8 });
+      if (flash) spark(s.p, 24, 13, 1);
+    },
+  };
+  // Tuval pikseline yuvarlayarak n kat büyük çizen küçük sarmal.
+  const scaled = (ctx, n) => ({
+    n,
+    get fillStyle() { return ctx.fillStyle; },
+    set fillStyle(v) { ctx.fillStyle = v; },
+    fillRect(x, y, w, h) { const X = Math.round(x * n), Y = Math.round(y * n); ctx.fillRect(X, Y, Math.max(1, Math.round((x + w) * n) - X), Math.max(1, Math.round((y + h) * n) - Y)); },
+  });
+  // Akıcı çizim ölçeği: istenen kat (2 ya da 3); düşük kalitede ya da HD yokken 1 (klasik 16 px çizim).
+  function detail(want) {
+    return g.DCSpritesHD && g.DCFigure && (!g.DCGfx || g.DCGfx.isHigh()) ? want : 1;
+  }
+
+  // Kare çizimi. t: animasyon zamanı; t=0 ya da yok: sabit kare. n: detail() ölçeği (tuval W*n x H*n); 1 ya da yok: klasik.
+  function drawPose(ctx, poseId, look, t, n) {
     if (!ctx) return;
     const fn = Object.prototype.hasOwnProperty.call(POSE_DRAW, poseId) ? POSE_DRAW[poseId] : POSE_DRAW[DEFAULT_POSE];
     const L = look && typeof look === 'object' ? look : {};
     const tt = Number.isFinite(t) && t > 0 ? t : 0;
+    if (n > 1) {
+      const draw = Object.prototype.hasOwnProperty.call(SMOOTH_DRAW, poseId) ? SMOOTH_DRAW[poseId] : SMOOTH_DRAW[DEFAULT_POSE];
+      ctx.clearRect(0, 0, W * n, H * n);
+      draw({ n, ctx, p: scaled(ctx, n), hd: g.DCSpritesHD, k: L.k || 'klasik', c: L.c || 'klasik', t: tt });
+      return;
+    }
     const bob = tt > 0 ? Math.floor(tt * 3) % 2 : 0;
     ctx.clearRect(0, 0, W, H);
     fn(ctx, { k: L.k || 'klasik', c: L.c || 'klasik', t: tt, bob });
@@ -310,7 +451,7 @@
     ctx.restore();
   }
 
-  const api = { W, H, GROUND, POSE_IDS: Object.keys(POSE_DRAW), drawPose, ITEMS, ARM, placeItem, holdItem, mountOnHead, sheet, debugAnchors };
+  const api = { W, H, GROUND, POSE_IDS: Object.keys(POSE_DRAW), drawPose, detail, ITEMS, ARM, placeItem, holdItem, mountOnHead, sheet, debugAnchors };
   if (isNode) module.exports = api;
   else g.DCProfileArt = api;
 })(typeof window !== 'undefined' ? window : globalThis);

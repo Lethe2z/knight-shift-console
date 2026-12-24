@@ -84,6 +84,9 @@ Adres yalnızca `wss://` (ya da `https://` otomatik çevrilir) ile başlayabilir
 | Takma ad, genel anahtar, parmak izi, durum | Bellek (RAM) | Bağlı olduğunuz sürece |
 | Oda adresi (yalnızca paylaşmayı seçtiyseniz) | Bellek | Bağlı olduğunuz sürece |
 | Genel odadaki son 50 mesaj | Bellek | Sunucu yeniden başlayana kadar |
+| Özel kanal kaydı: ad, sahibin ve üyelerin parmak izi, kanal takma adları, şifrenin tuzlu özeti | Kalıcı depolama | Sahibi silene ya da kanala 60 gün kimse girmeyene kadar |
+| Kanal başına son 50 mesaj | Bellek | Sunucu yeniden başlayana kadar |
+| Kanalda gönderilen dosyalar | **Tutulmaz**, o an kanalda olanlara aktarılır | — |
 | Engel listesi (parmak izi ve tuzlu IP karması) | Kalıcı depolama (Durable Object) | Siz kaldırana kadar |
 | IP adresi (ham hali) | **Tutulmaz, loglanmaz.** Yalnızca hız sınırı için RAM'de geçici tuzlu karma | — |
 | Sırlar ve yönetici anahtarı | Yalnızca Cloudflare secret'ı | — |

@@ -39,20 +39,20 @@ test('prefsPayload: offline dahil üç durum kaydedilir; "Her açılışta sor" 
   assert.equal(U.prefsPayload('xyz', false), null);
 });
 
-test('açılış penceresi: üç radyo (csPrefFriends/Hidden/Offline) ve varsayılan Çevrimdışı görün', () => {
+test('açılış penceresi: üç radyo (csPrefFriends/Hidden/Offline) ve varsayılan Arkadaşlara çevrimiçi ol', () => {
   const src = read('src/ui/chat/chat-store-ui.js');
   assert.match(src, /R\.prefOffline = radio\('csPrefOffline', 'csPref', 'offline'/);
   assert.match(src, /R\.prefHidden = radio\('csPrefHidden', 'csPref', 'hidden'/);
   assert.match(src, /R\.prefFriends = radio\('csPrefFriends', 'csPref', 'friends'/);
-  // Varsayılan: kayıt yoksa ya da "hidden" ise Çevrimdışı görün seçili
-  assert.match(src, /R\.prefHidden\.inp\.checked = p\.presence !== 'friends' && p\.presence !== 'offline';/);
+  // Varsayılan: kayıt yoksa ortak odada başlanır; kayıtlı gizli/çevrimdışı seçimi korunur
+  assert.match(src, /R\.prefFriends\.inp\.checked = p\.presence !== 'hidden' && p\.presence !== 'offline';/);
   assert.match(src, /Çevrimdışı görün/);
   assert.match(src, /'Çevrimiçi durumun'/);
 });
 
 test('açılış penceresinde seçim pickedPresence ile okunur (offline ayrı)', () => {
   const src = read('src/ui/chat/chat-store-ui.js');
-  assert.match(src, /function pickedPresence\(\)[\s\S]*?R\.prefOffline\.inp\.checked[\s\S]*?return 'hidden';/);
+  assert.match(src, /function pickedPresence\(\)[\s\S]*?R\.prefOffline\.inp\.checked[\s\S]*?return 'friends';/);
   assert.match(src, /const presence = pickedPresence\(\);/);
 });
 

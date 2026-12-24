@@ -285,6 +285,13 @@ Ekran görüntüsü almak için geliştirme modunda (`npm start` ya da `electron
 - **Sağ tık** (panel alanında): o panelin ajanı için ikinci beyni bağla/ayır (yalnız bizim işaretli bloğumuz eklenir/silinir, önizleme ve onay ile), özet modu, sekmelere git.
 - **Düzen:** üst çubuktaki "Düzeni düzenle" ile her hareketli katmanın yanında göz simgesi çıkar; göz katmanı gizlemez, yalnız durdurur (CPU harcamaz). Ayarlar > Düzen: tüm temalar ya da yalnız bu tema için Olduğu gibi / Sabitle / Gizle.
 
+## Özel kanallar
+
+- Sohbette **+** ile kanal açılır: ad ve isteğe bağlı şifre. Kanal sahibi, genel odada birine sağ tıklayıp **Davet et: #kanal** der.
+- Davet edilen kişide ✓ ve ✕ düğmeli bildirim çıkar; ✓ şifre sormadan, genel odadaki adıyla kanala sokar. Kanal içindeki ad, yazı alanının solundaki addan değiştirilir.
+- Davetsiz katılmak için **+ → Kanala katıl** ya da `/join kanal şifre`.
+- Kanallar oda sunucusunda yürür; sahibi programı kapatsa da kanal durur. 60 gün kimse girmezse silinir. Kişi başına 5 kanal açılabilir.
+
 ## Lobi (ortak rehber + genel oda)
 
 - `lobi/` klasörü, kendi Cloudflare hesabına yükleyeceğin bir Worker + Durable Object projesidir (ücretsiz katman hedeflenir). Kurulum adımları: `lobby-server/KURULUM.md`. Uygulama deploy etmez, hesap ya da token istemez.

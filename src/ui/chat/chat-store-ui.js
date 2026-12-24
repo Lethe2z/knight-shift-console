@@ -80,7 +80,7 @@
     offline: tr('Çevrimdışı ol')
   };
   const PRESENCE_DESC = {
-    friends: tr('Arkadaşların seni görebilir; Lobi bağlantısı ayarına göre kurulur.'),
+    friends: tr('Herkesin ortak genel odasında başlarsın: takma adın, durumun ve oraya yazdıkların odadakilere görünür.'),
     hidden: tr('Bağlı kalırsın, mesaj alıp gönderirsin; Lobi’ye bağlanılmaz, arkadaşlara durum/süre/müzik gitmez. Bir odadaysan oradakiler seni yine görür.'),
     offline: tr('Hiçbir bağlantı kurulmaz; mesaj gelmez. Geri dönünce yalnız daha önce alınıp okunmamış mesajların korunur.')
   };
@@ -309,21 +309,21 @@
     card.append(fs, R.prefRemember.w, R.prefMsg, row);
   }
 
-  // Seçili durum: friends | hidden | offline (varsayılan Çevrimdışı görün)
+  // Seçili durum: friends | hidden | offline (varsayılan Arkadaşlara çevrimiçi ol)
   function pickedPresence() {
-    if (R.prefFriends.inp.checked) return 'friends';
+    if (R.prefHidden.inp.checked) return 'hidden';
     if (R.prefOffline.inp.checked) return 'offline';
-    return 'hidden';
+    return 'friends';
   }
 
   function showPref() {
     const p = (st && st.prefs) || {};
-    R.prefFriends.inp.checked = p.presence === 'friends';
+    R.prefHidden.inp.checked = p.presence === 'hidden';
     R.prefOffline.inp.checked = p.presence === 'offline';
-    R.prefHidden.inp.checked = p.presence !== 'friends' && p.presence !== 'offline';
+    R.prefFriends.inp.checked = p.presence !== 'hidden' && p.presence !== 'offline';
     R.prefRemember.inp.checked = true;
     setText(R.prefMsg, '');
-    openModal(R.pref, R.prefHidden.inp);
+    openModal(R.pref, R.prefFriends.inp);
   }
 
   function closePref() {

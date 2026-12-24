@@ -64,7 +64,8 @@ function identityFixture() {
 
 function setup(o = {}) {
   CountWS.instances.length = 0;
-  const store = o.store || memStore(o.files || {});
+  const cfg = path.join('C:/sahte/lobi-veri', CONFIG_FILE);
+  const store = o.store || memStore(o.files || (o.firstRun ? {} : { [cfg]: { v: 2, url: '', name: '', visible: false, shareRoom: false } }));
   const identity = o.identity || identityFixture();
   const events = [];
   const main = createLobiMain({
@@ -74,6 +75,8 @@ function setup(o = {}) {
     identityLoader: () => identity,
     WebSocket: CountWS,
     roomAddress: o.roomAddress,
+    allowConnect: o.allowConnect,
+    onLegacyJoin: o.onLegacyJoin,
     // Test: zamanlayicilar sahte; gercek setTimeout surec canli tutup sonsuz yeniden denemeye yol acmasin.
     setTimer: () => 1,
     clearTimer: () => {},
@@ -82,19 +85,19 @@ function setup(o = {}) {
   return { main, store, identity, events, cfgFile };
 }
 
-test('sanitizeConfig: varsayilan kapali, gecersiz alanlar sifirlanir', () => {
-  assert.deepEqual(sanitizeConfig(null), { v: 1, url: '', name: '', visible: false, shareRoom: false });
+test('sanitizeConfig: bozuk ayar kapali sayilir, gecersiz alanlar sifirlanir', () => {
+  assert.deepEqual(sanitizeConfig(null), { v: 2, url: '', name: '', visible: false, shareRoom: false });
   assert.deepEqual(
     sanitizeConfig({ url: 'ws://evil.example.com', name: 'a', visible: 'evet', shareRoom: true }),
-    { v: 1, url: '', name: '', visible: false, shareRoom: true },
+    { v: 2, url: '', name: '', visible: false, shareRoom: true },
   );
   assert.deepEqual(
     sanitizeConfig({ url: 'https://lobi.example.dev/', name: 'Ayşe', visible: true }),
-    { v: 1, url: 'wss://lobi.example.dev', name: 'Ayşe', visible: true, shareRoom: false },
+    { v: 2, url: 'wss://lobi.example.dev', name: 'Ayşe', visible: true, shareRoom: false },
   );
 });
 
-test('varsayilan: gorunur degil, hic baglanti acilmaz', () => {
+test('gorunur kapali kayitliysa hic baglanti acilmaz', () => {
   const env = setup();
   assert.equal(env.main.get().config.visible, false);
   assert.equal(env.main.get().state, 'off');
@@ -118,7 +121,7 @@ test('visible true: baglanir, ayar kalici yazilir', () => {
   assert.equal(CountWS.instances.length, 1);
   assert.equal(CountWS.instances[0].url, 'wss://lobi.example.dev/lobi/ws');
   const saved = env.store.read(env.cfgFile, null);
-  assert.deepEqual(saved, { v: 1, url: 'wss://lobi.example.dev', name: 'Ayşe', visible: true, shareRoom: false });
+  assert.deepEqual(saved, { v: 2, url: 'wss://lobi.example.dev', name: 'Ayşe', visible: true, shareRoom: false });
 });
 
 test('visible false: baglanti kapanir ve durum off olur', () => {
@@ -211,7 +214,7 @@ test('kimlik dosyasi bicimi chat-identity ile uyumlu; bozuksa yeniden uretilmez'
 });
 
 test('kimlik bozukken Lobi kapali: islemler hata doner, yapilandirma kaydedilmez', () => {
-  const env = setup({ identity: { ok: false, error: 'Kimlik dosyası bozuk' } });
+  const env = setup({ firstRun: true, identity: { ok: false, error: 'Kimlik dosyası bozuk' } });
   assert.equal(env.main.get().state, 'off');
   assert.equal(env.main.setConfig({ name: 'Ayşe' }).ok, false);
   assert.equal(env.store.read(env.cfgFile, null), null);
@@ -268,4 +271,42 @@ test('banlist: karsilama (welcome) gelmeden kare gonderilmez', async () => {
   const r = env.main.banlist();
   assert.equal(r.ok, false);
   assert.equal(CountWS.instances[0].sentRaw.filter((f) => f.t === 'cmd').length, 0);
+});
+
+test('ilk acilis: hazir takma adla ortak genel odaya baglanir; ad kalicidir', () => {
+  const env = setup({ firstRun: true });
+  assert.equal(CountWS.instances.length, 1);
+  assert.equal(CountWS.instances[0].url, 'wss://lobi.lobi.workers.dev/lobi/ws');
+  const { name, visible, shareRoom } = env.main.get().config;
+  assert.match(name, /^Şövalye-\d{4}$/);
+  assert.deepEqual([visible, shareRoom], [true, false]);
+  assert.equal(setup({ store: env.store }).main.get().config.name, name);
+});
+
+test('ilk acilis: cevrimici karari verilmeden baglanmaz, verilince baglanir', () => {
+  let ok = false;
+  const env = setup({ firstRun: true, allowConnect: () => ok });
+  assert.equal(CountWS.instances.length, 0);
+  ok = true;
+  env.main.refresh();
+  assert.equal(CountWS.instances.length, 1);
+});
+
+test('eski surumde odaya katilmis ama gizli kalmis kullanici bir kez duzeltilir; sonraki gizli secimi korunur', () => {
+  const file = path.join('C:/sahte/lobi-veri', CONFIG_FILE);
+  const store = memStore({ [file]: { v: 1, url: '', name: 'Ayşe', visible: true, shareRoom: false } });
+  let presence = 'hidden', calls = 0;
+  const o = { store, allowConnect: () => presence === 'friends', onLegacyJoin: () => { calls++; presence = 'friends'; } };
+  setup(o);
+  assert.equal(CountWS.instances.length, 1);
+  presence = 'hidden';
+  setup(o);
+  assert.deepEqual([calls, CountWS.instances.length], [1, 0]);
+});
+
+test('eski surumde odayi kapatmis kullanici kapali kalir', () => {
+  const file = path.join('C:/sahte/lobi-veri', CONFIG_FILE);
+  let calls = 0;
+  setup({ store: memStore({ [file]: { v: 1, url: '', name: 'Ayşe', visible: false, shareRoom: false } }), onLegacyJoin: () => calls++ });
+  assert.deepEqual([calls, CountWS.instances.length], [0, 0]);
 });

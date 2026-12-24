@@ -4,6 +4,7 @@
 // Ag, dosya ve kimlik disaridan enjekte edilebilir (test icin).
 
 const { tr } = require('../../shared/i18n');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { readJson, writeJsonAtomic } = require('../json-store');
@@ -11,12 +12,13 @@ const { createLobiClient, normalizeLobiUrl, validRoom } = require('./lobby-clien
 const { generateIdentity, fingerprint, fpDisplay, sign, verify } = require('./chat-identity');
 const { isPublicKey, validateName } = require('./chat-protocol');
 
+const CONFIG_VERSION = 2; // 2: acilista genel odaya otomatik baglanma
 const CONFIG_FILE = 'lobi-config.json';
 const IDENTITY_FILE = 'chat-identity.json';
 // Herkesin ortak genel odası (lobby-server/). Ayarlar'daki Lobi adresi bunun yerine geçer.
 const DEFAULT_URL = 'wss://lobi.lobi.workers.dev';
 
-// Ayar dosyasini sinar. Varsayilan KAPALI (visible false, shareRoom false).
+// Ayar dosyasini sinar. Bozuk alan KAPALI sayilir (visible false, shareRoom false).
 function sanitizeConfig(raw) {
   const o = raw && typeof raw === 'object' ? raw : {};
   let url = '';
@@ -29,7 +31,12 @@ function sanitizeConfig(raw) {
     const nm = validateName(o.name);
     if (nm.ok) name = nm.name;
   }
-  return { v: 1, url, name, visible: o.visible === true, shareRoom: o.shareRoom === true };
+  return { v: CONFIG_VERSION, url, name, visible: o.visible === true, shareRoom: o.shareRoom === true };
+}
+
+// Ilk acilis: herkes ortak genel odada baslar; ad sonradan degistirilebilir. Baglanti yine allowConnect kapisindan gecer.
+function firstConfig() {
+  return { ...sanitizeConfig(null), name: tr('Şövalye') + '-' + crypto.randomInt(1000, 10000), visible: true };
 }
 
 // Kimlik dosyasini sinar ve kendini imzayla dogrular (chat-manager parseIdentity ile ayni kural).
@@ -89,7 +96,9 @@ function createLobiMain(opts) {
   const defaultUrl = typeof o.defaultUrl === 'string' ? o.defaultUrl : DEFAULT_URL;
   const configPath = path.join(o.dir, CONFIG_FILE);
 
-  let cfg = sanitizeConfig(store.read(configPath, null));
+  const saved = store.read(configPath, null);
+  const isFirstRun = !saved && !(typeof store.exists === 'function' ? store.exists(configPath) : fs.existsSync(configPath));
+  let cfg = isFirstRun ? firstConfig() : sanitizeConfig(saved);
 
   const identity = typeof o.identityLoader === 'function'
     ? o.identityLoader(o.dir)
@@ -127,6 +136,11 @@ function createLobiMain(opts) {
     else client.disconnect();
   }
 
+  if (client && (isFirstRun || (saved && saved.v !== CONFIG_VERSION))) {
+    // Eski surumde odaya katilmis ama "Cevrimdisi gorun" secimi yuzunden hic baglanamamis olabilir: bir kez haber verilir.
+    if (!isFirstRun && cfg.visible && typeof o.onLegacyJoin === 'function') o.onLegacyJoin();
+    save();
+  }
   if (client) applyConfig();
 
   // Kapi kosulu degisince (ornegin sohbet tercihi verildi) baglanti durumunu yeniden uygular.
@@ -137,7 +151,7 @@ function createLobiMain(opts) {
   }
 
   function get() {
-    const s = client ? client.state() : { state: 'off', error: idError, users: [], history: [], bans: [], you: null };
+    const s = client ? client.state() : { state: 'off', error: idError, users: [], history: [], bans: [], you: null, channels: { supported: false, list: [], invites: [] } };
     return {
       config: { ...cfg, url: cfg.url || defaultUrl },
       state: s.state,
@@ -145,6 +159,7 @@ function createLobiMain(opts) {
       users: s.users,
       history: s.history,
       bans: s.bans || [],
+      channels: s.channels,
       identity: client
         ? { fp: identity.fp, publicKey: identity.publicKey }
         : null,
@@ -185,7 +200,7 @@ function createLobiMain(opts) {
     }
     if (!client) return fail(idError);
     const shareChanged = next.shareRoom !== cfg.shareRoom;
-    cfg = { v: 1, ...next };
+    cfg = { ...next, v: CONFIG_VERSION };
     save();
     applyConfig();
     if (shareChanged && cfg.visible && client) client.restart();
@@ -217,6 +232,19 @@ function createLobiMain(opts) {
     return need() || client.banlist();
   }
 
+  // Ozel kanallar (channel-client.js): op create/join/leave/delete/invite/accept/decline/nick/msg
+  async function channel(op, name, arg) {
+    return need() || client.channel(op, name, arg);
+  }
+
+  async function channelFile(id, name, data) {
+    return need() || client.channelFile(id, name, data);
+  }
+
+  function channelGetFile(id) {
+    return need() || client.channelGetFile(id);
+  }
+
   // Kimligim: parmak izi (goruntu bicimi dahil) ve GENEL anahtar. Ozel anahtar asla cikmaz.
   function me() {
     if (!client) return fail(idError);
@@ -228,7 +256,7 @@ function createLobiMain(opts) {
     return { ok: true };
   }
 
-  return { get, setConfig, send, kick, ban, unban, banlist, me, refresh, shutdown };
+  return { get, setConfig, send, kick, ban, unban, banlist, me, refresh, shutdown, channel, channelFile, channelGetFile };
 }
 
 module.exports = { createLobiMain, sanitizeConfig, parseIdentity, defaultIdentityLoader, CONFIG_FILE, IDENTITY_FILE };

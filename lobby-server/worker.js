@@ -175,10 +175,13 @@ export class LobiRoom {
     this.scoreSweepAt = -Infinity;
     this.ready = ctx.blockConcurrencyWhile(async () => {
       const saved = await ctx.storage.get('bans');
+      const channels = await ctx.storage.get('channels');
       this.room = new LobbyRoom({
         adminPk: typeof env.ADMIN_PK === 'string' && env.ADMIN_PK.length > 0 ? env.ADMIN_PK : null,
         bans: typeof saved === 'string' ? saved : null,
         persist: (json) => ctx.storage.put('bans', json),
+        channels,
+        persistChannels: (json) => ctx.storage.put('channels', json),
         now: Date.now,
       });
       // Skor tablosu yuklemesi WebSocket yolunu bozmasin: hata olursa bos tabloyla devam.

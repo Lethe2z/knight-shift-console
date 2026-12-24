@@ -201,7 +201,7 @@ test('kota dolu: silme/ekleme islemi hicbir zaman mesaj silmez, otomatik temizli
 
 test('decide: karar bu acilis icin gecerli; remember=true yeniden acilista hatirlanir', () => {
   const env = setup();
-  assert.equal(env.cs.get().state.prefs.decided, false);
+  assert.equal(env.cs.get().state.prefs.decided, true, 'ilk acilista soru yok');
   assert.equal(env.cs.decide({ presence: 'friends', remember: true }).ok, true);
   assert.equal(env.cs.get().state.prefs.decided, true);
   env.cs.shutdown();
@@ -227,7 +227,7 @@ test('decide dogrulamasi: gecersiz secim reddedilir, durum degismez', () => {
   const env = setup();
   assert.equal(env.cs.decide({ presence: 'herkes', remember: true }).ok, false);
   assert.equal(env.cs.decide(null).ok, false);
-  assert.equal(env.cs.get().state.prefs.decided, false);
+  assert.equal(env.cs.get().state.prefs.presence, 'friends');
 });
 
 test('setPrefs: remember kapatilinca kayitli karar yeniden acilista sorulur', () => {
@@ -376,7 +376,7 @@ test('bozuk prefs dosyasi: varsayilan tercih, yedek olusturmaz, cokmez', () => {
   try {
     fs.writeFileSync(path.join(dir, PREFS_FILE), '{{{', 'utf8');
     const cs = createChatStore({ dir, store: realStore(), setTimer: () => 0, clearTimer: () => {} });
-    assert.deepEqual(cs.get().state.prefs, { presence: null, remember: false, shareSession: true, shareMusic: false, decided: false });
+    assert.deepEqual(cs.get().state.prefs, { presence: 'friends', remember: true, shareSession: true, shareMusic: false, decided: true });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

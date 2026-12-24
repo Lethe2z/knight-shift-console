@@ -880,6 +880,15 @@ function getChat() {
   }
   return chatMgr;
 }
+// Kanal daveti: pencere arkadaysa Windows bildirimi de çıkar; ✓ ve ✕ programın içindeki karttadır.
+function notifyInvite(invite) {
+  if (!isWinAway() || !Notification.isSupported()) return;
+  const n = new Notification({ title: tr('Kanal daveti'), body: tr`${invite.from} seni #${invite.name} kanalına davet ediyor.`, silent: true });
+  liveNotes.add(n);
+  n.on('click', () => { liveNotes.delete(n); if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+  n.on('close', () => liveNotes.delete(n));
+  n.show();
+}
 // ---- Lobi (ortak rehber + genel oda): istemci ana süreçte; renderer ağa çıkmaz ----
 let lobiMain = null;
 function getLobi() {
@@ -887,9 +896,16 @@ function getLobi() {
     const { createLobiMain } = require('./chat/lobby-main');
     lobiMain = createLobiMain({
       dir: app.getPath('userData'),
-      emit: (ev) => sendToWin('lobi:event', ev),
+      emit: (ev) => {
+        sendToWin('lobi:event', ev);
+        if (ev.type === 'invites' && ev.fresh) notifyInvite(ev.fresh);
+      },
       // Sohbet tercihi verilmeden (ve "gizli" seçilmeden) Lobi’ye bağlanılmaz.
       allowConnect: () => lobiMayConnect(),
+      // Odaya katılmak "Arkadaşlara çevrimiçi" durumunu da seçer; eski sürümler bunu yapmıyordu (tek seferlik düzeltme).
+      onLegacyJoin: () => {
+        if (getChatStore().prefsGet().presence === 'hidden') getChatStore().setPrefs({ presence: 'friends' });
+      },
       // Oda adresi: yalnız açık tünel adresi ve yalnız kullanıcı paylaşmayı seçtiyse gönderilir.
       roomAddress: async () => {
         try {
@@ -923,6 +939,10 @@ handleSecure('lobi:ban', (_e, fp) => getLobi().ban(typeof fp === 'string' ? fp.s
 handleSecure('lobi:unban', (_e, fp) => getLobi().unban(typeof fp === 'string' ? fp.slice(0, 40) : ''), lobiFail);
 handleSecure('lobi:banlist', () => getLobi().banlist(), lobiFail);
 handleSecure('lobi:me', () => getLobi().me(), lobiFail);
+handleSecure('lobi:channel', (_e, op, name, arg) => getLobi().channel(str(op, 20), str(name, 40), str(arg, 2000)), lobiFail);
+handleSecure('lobi:channelFile', (_e, o) => getLobi().channelFile(str(o && o.ch, 40), str(o && o.name, 300), Buffer.from(str(o && o.data, 15e6), 'base64')), lobiFail);
+handleSecure('lobi:channelGetFile', (_e, id) => getLobi().channelGetFile(str(id, 40)), lobiFail);
+handleSecure('lobi:channelSaveFile', (_e, id) => saveChatFile(getLobi().channelGetFile(str(id, 40))), lobiFail);
 
 // ---- Atari (vitrin kabini oyunu): pencere ve skor verisi ana süreçte; oyun penceresi yalnız bu kapılardan konuşur ----
 let atariMgr = null;
@@ -1008,12 +1028,14 @@ handleSecure('chat:sendPm', (_e, to, t) => getChat().sendPm(str(to, 40), str(t, 
 handleSecure('chat:sendFile', (_e, o) => getChat().sendFile({ name: str(o && o.name, 300), to: str(o && o.to, 40), data: Buffer.from(str(o && o.data, 15e6), 'base64') }), chatFail);
 handleSecure('chat:getFile', (_e, id) => getChat().getFile(str(id, 40)), chatFail);
 handleSecure('chat:saveFile', async (_e, id) => {
-  const file = await getChat().getFile(str(id, 40));
+  return saveChatFile(await getChat().getFile(str(id, 40)));
+}, chatFail);
+function saveChatFile(file) {
   if (!file.ok) return file;
   const saved = saveDownload(app.getPath('downloads'), file.name, file.data);
   shell.showItemInFolder(saved); // dosya asla kendiliğinden açılmaz
   return { ok: true, name: path.basename(saved) };
-}, chatFail);
+}
 handleSecure('chat:nudge', (_e, to) => getChat().nudge(str(to, 40)), chatFail);
 handleSecure('chat:mute', (_e, name, on) => getChat().mute(str(name, 40), on === true), chatFail);
 handleSecure('chat:tunnelInfo', () => getChat().tunnelInfo(), chatFail);
@@ -1129,7 +1151,7 @@ function getChatStore() {
   }
   return chatStore;
 }
-// Lobi kapısı: açılış kararı verilmiş ve tercih "arkadaşlara çevrimiçi" ise bağlanılabilir.
+// Lobi kapısı: seçim yapılmamışsa açıktır; açılışta sorulması istenmişse karar beklenir, tercih "arkadaşlara çevrimiçi" ise bağlanılabilir.
 function lobiMayConnect() {
   const p = getChatStore().prefsGet();
   return p.decided === true && p.presence === 'friends';

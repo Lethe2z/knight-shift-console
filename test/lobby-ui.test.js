@@ -11,7 +11,7 @@ test('ad rengi: aynı anahtar aynı ton, ton 0..359, biçim hsl()', () => {
     const h = U.hueOf(k);
     assert.ok(Number.isInteger(h) && h >= 0 && h < 360, 'ton aralığı: ' + k);
   }
-  assert.match(U.nameColor('x'), /^hsl\(\d+, 65%, 62%\)$/);
+  assert.match(U.nameColor('x'), /^hsl\(\d+, 75%, 74%\)$/);
   assert.notEqual(U.hueOf('ali'), U.hueOf('veli'));
 });
 

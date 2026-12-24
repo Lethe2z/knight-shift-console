@@ -1463,12 +1463,13 @@
     const PA = window.DCProfileArt;
     if (s.po && PA && typeof PA.drawPose === 'function') {
       const cv = document.createElement('canvas');
-      cv.width = 64; cv.height = 56;
+      const n = PA.detail(2);
+      cv.width = PA.W * n; cv.height = PA.H * n;
       cv.className = 'vt-prof-pose';
       cv.setAttribute('role', 'img');
       cv.setAttribute('aria-label', tr('Poz: ') + s.po);
       const cx = cv.getContext ? cv.getContext('2d') : null;
-      if (cx) PA.drawPose(cx, s.po, { k: s.sk.k, c: s.sk.c }, 0);
+      if (cx) PA.drawPose(cx, s.po, { k: s.sk.k, c: s.sk.c }, 0, n);
       prof.body.appendChild(cv);
     }
     prof.body.appendChild(sceneHost);

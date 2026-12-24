@@ -14,6 +14,7 @@ const {
   isFingerprint,
   isPublicKey,
 } = require('./chat-protocol');
+const { createChannels } = require('./channel-client');
 
 const LOBI_PATH = '/lobi/ws';
 const BEAT_MS = 25 * 1000;            // tasarim: 25 sn'de bir beat (sunucu: >= 10 sn aralik)
@@ -22,7 +23,7 @@ const RECONNECT_STEPS_MS = [2000, 4000, 8000, 16000, 32000, 60000];
 const STATUSES = ['online', 'away', 'busy'];
 const MAX_TEXT = 500;
 const MAX_FRAME_OUT = 2048;           // sunucunun istemci -> sunucu kare siniri (bayt)
-const MAX_FRAME_IN = 256 * 1024;      // sunucudan gelen kare ust siniri (welcome gecmisi dahil)
+const MAX_FRAME_IN = 512 * 1024;      // sunucudan gelen kare ust siniri (welcome gecmisi ve dosya parcasi dahil)
 const MAX_USERS = 1000;
 const MAX_HISTORY = 50;
 const MAX_LOG = 200;                  // genel oda gecmisi (yalniz bellek, diske yazilmaz); ust sinir chat-store-utils PUBLIC_MAX ile ayni (200)
@@ -162,6 +163,21 @@ function createLobiClient(opts) {
     return { ok: false, error };
   }
 
+  const channels = createChannels({
+    emit, fp, now, setTimer, clearTimer,
+    isReady: () => wsOpen(conn) && conn.welcomed,
+    send(op, ch, a, r) {
+      const ts = now();
+      const nonce = rng();
+      const sig = sign(priv, `dc-lobi-v1|ch|${fp}|${ts}|${nonce}|${JSON.stringify([op, ch, a, r])}`);
+      return safeSend(conn, { t: 'ch', op, ch, a, r, ts, nonce, sig });
+    },
+    sendRaw(frame) {
+      try { conn.ws.send(JSON.stringify(frame)); } catch { return fail(tr('Bağlantı koptu; yeniden dene.')); }
+      return { ok: true };
+    },
+  });
+
   function setState(state, error) {
     st.state = state;
     st.error = error || null;
@@ -232,6 +248,7 @@ function createLobiClient(opts) {
   }
 
   function cleanupConn(c) {
+    if (c.welcomed && !c.dead) channels.lost();
     c.dead = true;
     if (c.connTimer) clearTimer(c.connTimer);
     if (c.beatTimer) clearTimer(c.beatTimer);
@@ -298,6 +315,7 @@ function createLobiClient(opts) {
       : [];
     setState('online', null);
     emit({ type: 'users', users: st.users.slice() });
+    channels.welcome(msg.channels);
     scheduleBeat(c);
     // Yonetici ise engel listesini hemen ister (yalniz kendi baglantisina).
     if (st.you.admin) requestBans(c);
@@ -375,6 +393,9 @@ function createLobiClient(opts) {
         break;
       case 'chat':
         if (c.welcomed) onChat(msg);
+        break;
+      case 'ch':
+        if (c.welcomed) channels.onFrame(msg);
         break;
       case 'banlist':
         onBanlist(c, msg);
@@ -568,6 +589,7 @@ function createLobiClient(opts) {
       users: st.users.slice(),
       history: st.history.slice(),
       bans: st.bans.slice(),
+      channels: channels.state(),
     };
   }
 
@@ -587,6 +609,9 @@ function createLobiClient(opts) {
     ban: (target) => command('ban', target),
     unban: (target) => command('unban', target),
     banlist,
+    channel: channels.run,
+    channelFile: channels.sendFile,
+    channelGetFile: channels.getFile,
     state,
     shutdown,
     // Test ve ust katman icin: ayni fp'yi ve genel anahtari dondurur.

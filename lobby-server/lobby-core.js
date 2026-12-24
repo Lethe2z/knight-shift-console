@@ -2,6 +2,8 @@
 // Yalniz WebCrypto (crypto.subtle), TextEncoder, atob/btoa kullanir: Node 20+ ve Cloudflare Workers'ta ayni kod.
 // Sir, anahtar ya da IP ASLA kaydedilmez ya da loglanmaz. Yonetici anahtari disaridan (ADMIN_PK) gelir; kodda sabit yok.
 
+import { ChannelBook, CHANNEL_LIMITS } from './channel-core.js';
+
 export const LIMITS = Object.freeze({
   MAX_FRAME: 2048,            // bayt; asilirsa baglanti kapanir (4009)
   MAX_TEXT: 500,              // karakter (kod noktasi)
@@ -211,7 +213,7 @@ async function ed25519Verify(pkB64, sigB64, message) {
   }
 }
 
-const SIGNED_TIPS = ['hello', 'beat', 'chat', 'cmd'];
+const SIGNED_TIPS = ['hello', 'beat', 'chat', 'cmd', 'ch'];
 
 // Imzali kareyi dogrular. frame.t tipi; hello icin anahtar frame.pk, digerleri icin opts.pk (baglantinin anahtari).
 // yukOf(frame) -> imzalanan yuk metni (null/gecersiz ise 'format').
@@ -511,6 +513,8 @@ function newRec(id, ipKey, ipHash, t, now) {
     hb: new TokenBucket(1, 1000 / LIMITS.BEAT_GAP, now),
     chat: new TokenBucket(LIMITS.CHAT_BURST, LIMITS.CHAT_PER_SEC, now),
     cmd: new TokenBucket(LIMITS.CMD_BURST, LIMITS.CMD_PER_SEC, now),
+    ch: new TokenBucket(CHANNEL_LIMITS.OP_BURST, CHANNEL_LIMITS.OP_PER_SEC, now),
+    chunk: new TokenBucket(CHANNEL_LIMITS.CHUNK_BURST, CHANNEL_LIMITS.CHUNK_PER_SEC, now),
   };
 }
 
@@ -542,6 +546,14 @@ export class LobbyRoom {
     this.ipCount = new Map();     // ipKey -> acik baglanti sayisi
     this.ipAttempts = new Map();  // ipKey -> [zaman]
     this.nonces = new ReplayGuard();
+    this.channels = new ChannelBook({
+      now: this.now,
+      saved: opts.channels,
+      persist: (json) => this._write(opts.persistChannels, json),
+      conn: (fp) => this.conns.get(this.byFp.get(fp)) || null,
+      nameOwner: (name) => this.byName.get(nameKey(name)),
+      validName, nameKey, cleanText, isFingerprint, Bucket: TokenBucket,
+    });
     this.dirty = false;
     this.lastUsersAt = -Infinity;
     this.lastSweep = this.now();
@@ -568,12 +580,19 @@ export class LobbyRoom {
   }
 
   async onFrame(connId, raw) {
+    const acts = await this._frame(connId, raw);
+    return acts.concat(this.channels.flush());
+  }
+
+  async _frame(connId, raw) {
     try {
       await this.ready;
       const rec = this.conns.get(connId);
       if (!rec) return [];
       if (typeof raw !== 'string') return this._bad(rec, 'format', 'Metin kare bekleniyor');
-      if (enc.encode(raw).byteLength > LIMITS.MAX_FRAME) return this._end(connId, 'size');
+      // Yalniz dogrulanmis baglantinin dosya parcasi buyuk olabilir
+      const chunk = rec.authed && raw.startsWith('{"t":"chf",');
+      if (enc.encode(raw).byteLength > (chunk ? CHANNEL_LIMITS.CHUNK_FRAME : LIMITS.MAX_FRAME)) return this._end(connId, 'size');
       let m;
       try {
         m = JSON.parse(raw);
@@ -590,6 +609,10 @@ export class LobbyRoom {
           return await this._chat(rec, m);
         case 'cmd':
           return await this._cmd(rec, m);
+        case 'ch':
+          return await this._channel(rec, m);
+        case 'chf':
+          return rec.authed ? this.channels.relayChunk(rec, m) : this._bad(rec, 'format', 'Once hello gerekli');
         case 'bye':
           this._drop(connId);
           return [{ close: connId, code: CLOSE.NORMAL, reason: 'bye' }];
@@ -609,7 +632,7 @@ export class LobbyRoom {
   onClose(connId) {
     if (!this.conns.has(connId)) return [];
     this._drop(connId);
-    return this._usersActs(this.now());
+    return this._usersActs(this.now()).concat(this.channels.flush());
   }
 
   // Zamanlayici: el sikisma zaman asimi, listeden dusenler, sayac temizligi, kullanici listesi toplu gonderimi.
@@ -628,13 +651,14 @@ export class LobbyRoom {
         else this.presence.remove(fp);
       }
       this.nonces.prune(now);
+      this.channels.sweep(now);
       for (const [k, arr] of this.ipAttempts) {
         const left = arr.filter((x) => now - x < 60000);
         if (left.length) this.ipAttempts.set(k, left);
         else this.ipAttempts.delete(k);
       }
     }
-    acts.push(...this._usersActs(now));
+    acts.push(...this._usersActs(now), ...this.channels.flush());
     return acts;
   }
 
@@ -688,8 +712,9 @@ export class LobbyRoom {
     this._good(rec);
     acts.push({
       to: rec.id,
-      frame: { t: 'welcome', you: { fp, admin }, users: this.users(), history: this.history.slice(), now: t },
+      frame: { t: 'welcome', you: { fp, admin }, users: this.users(), history: this.history.slice(), now: t, channels: this.channels.idsOf(fp) },
     });
+    acts.push(...this.channels.online(fp));
     acts.push(...this._usersActs(t));
     return acts;
   }
@@ -729,6 +754,19 @@ export class LobbyRoom {
     if (this.history.length > LIMITS.HISTORY_MAX) this.history.splice(0, this.history.length - LIMITS.HISTORY_MAX);
     this._good(rec);
     return this._all(frame);
+  }
+
+  // Ozel kanal istegi (channel-core.js)
+  async _channel(rec, m) {
+    if (!rec.authed) return this._bad(rec, 'format', 'Once hello gerekli');
+    const yuk = ChannelBook.payload(m);
+    if (yuk === null) return this._bad(rec, 'format', 'Kanal istegi gecersiz');
+    const v = await verifyFrame(m, () => yuk, { now: this.now, pk: rec.pk });
+    if (this.conns.get(rec.id) !== rec || !rec.authed) return [];
+    if (!v.ok) return this._bad(rec, v.code);
+    if (!this.nonces.check(rec.fp, m.nonce, this.now())) return this._bad(rec, 'replay');
+    this._good(rec);
+    return this.channels.run(rec, m);
   }
 
   async _cmd(rec, m) {
@@ -853,6 +891,7 @@ export class LobbyRoom {
       this.byFp.delete(rec.fp);
       if (this.byName.get(rec.nameKey) === rec.fp) this.byName.delete(rec.nameKey);
       this.presence.remove(rec.fp);
+      this.channels.offline(rec.fp);
       this.dirty = true;
     }
   }
@@ -873,12 +912,16 @@ export class LobbyRoom {
   }
 
   _persist() {
-    if (!this.persist) return;
+    this._write(this.persist, JSON.stringify(this.bans.toJSON()));
+  }
+
+  _write(persist, json) {
+    if (typeof persist !== 'function') return;
     try {
-      const r = this.persist(JSON.stringify(this.bans.toJSON()));
+      const r = persist(json);
       if (r && typeof r.catch === 'function') r.catch(() => {});
     } catch {
-      /* kalici yazim hatasi: bellekteki engel yine gecerli */
+      /* kalici yazim hatasi: bellekteki kayit yine gecerli */
     }
   }
 }

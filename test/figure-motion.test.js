@@ -78,3 +78,36 @@ test('kilitli önizleme tek renk ve aynı siluet', () => {
 test('toz: geriye sürüklenir ve solar', () => {
   for (const p of FM.dust(0.4, 3)) { assert.ok(p.x < 0 && p.y < 0); assert.ok(p.alpha >= 0 && p.alpha <= 0.8); }
 });
+
+// ---- Profil pozları ----
+globalThis.DCFigure = FM;
+const PA = require('../src/ui/chat/profile-art.js');
+function pose(id, look, t, n) {
+  const out = new Map();
+  const ctx = { globalAlpha: 1, fillStyle: '', clearRect() {}, fillRect(x, y, w, h) {
+    assert.ok([x, y, w, h].every(Number.isInteger), `${id}: tam piksel`);
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) out.set(i + ',' + j, this.fillStyle);
+  } };
+  PA.drawPose(ctx, id, look, t, n);
+  return out;
+}
+
+test('profil pozları: 10 poz iki ölçekte akıcı çizilir, aynı an aynı kare, her pozda hareket var', () => {
+  assert.equal(PA.detail(3), 3);
+  for (const id of PA.POSE_IDS) for (const n of [2, 3]) {
+    assert.ok(same(pose(id, null, 0, n), pose(id, null, 0, n)), id);
+    let moved = 0;
+    for (let i = 1; i <= 30; i++) if (!same(pose(id, null, (i - 1) / 30, n), pose(id, null, i / 30, n))) moved++;
+    assert.ok(moved >= 5, `${id} x${n}: ${moved} kare değişti`);
+  }
+});
+
+test('profil pozları: 30 görünümün hepsi her pozda çizilir', () => {
+  const { knight, chicken } = globalThis.DCSkins;
+  knight.forEach((k, i) => { for (const id of PA.POSE_IDS) assert.ok(pose(id, { k: k.id, c: chicken[i % chicken.length].id }, 0.5, 2).size > 150, `${id} ${k.id}`); });
+});
+
+test('profil pozları: düşük kalitede klasik çizime düşer', () => {
+  globalThis.DCGfx = { isHigh: () => false };
+  try { assert.equal(PA.detail(3), 1); } finally { delete globalThis.DCGfx; }
+});

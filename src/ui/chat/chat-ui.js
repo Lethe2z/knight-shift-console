@@ -28,8 +28,8 @@
   const NUDGE_WAIT = 10;    // sn; sunucu gönderen başına 10 sn bekletir
   // Ad kuralı (sunucu da doğrular): 2-20 karakter, harf/rakam/_ . -
   const NAME_RE = /^[\p{L}\p{N}_.\-]{2,20}$/u;
-  const SAFE_NOTE = tr('Mesajlar uçtan uca şifreli DEĞİL; sunucuyu çalıştıran kişi ve tünel sağlayıcısı (Cloudflare) görebilir. ') +
-    tr('Sunucu kapanınca her şey silinir; mesajlar diske yazılmaz. Yazı, resim, dosya ve ses taşınır; komut taşınmaz. Dosyayı ancak sen isteyince indirir. ') +
+  const SAFE_WARN = tr('Mesajlar uçtan uca şifreli DEĞİL; sunucuyu çalıştıran kişi ve tünel sağlayıcısı (Cloudflare) görebilir. ');
+  const SAFE_NOTE = tr('Sunucu kapanınca her şey silinir; mesajlar diske yazılmaz. Yazı, resim, dosya ve ses taşınır; komut taşınmaz. Dosyayı ancak sen isteyince indirir. ') +
     tr('Şifreyi yalnızca güvendiğin kişilerle paylaş.');
   const GUIDE_TEXT = tr('cloudflared.exe bulunamadı. Resmi kaynak: github.com/cloudflare/cloudflared/releases. ') +
     tr('Dosyayı indirdikten sonra SHA-256 özetini hesapla, (yayımlanmışsa) resmi özetle karşılaştır ve ') +
@@ -199,7 +199,12 @@
 
   // ---------- Durum ----------
   let st = null;               // ChatState (sunucudan)
-  let view = 'connect';        // 'connect' | 'talk'
+  let view = 'connect';        // özel oda sayfası: 'connect' | 'talk'
+  let page = window.dc && window.dc.lobi ? 'public' : 'private'; // 'public' (ortak genel oda) | 'private' | 'settings'
+  let channels = null;         // özel kanal arayüzü (channel-ui.js)
+  let channelId = '+';
+  let settingsReturn = page;   // ayarlar kapanınca dönülecek sayfa
+  let publicUnread = 0;        // genel odada okunmamış mesaj
   let talkShown = false;       // sohbet ekranı DOM'da görünür mü (renderAll'da güncellenir)
   let isOpen = false;
   let closeTimer = 0;
@@ -414,32 +419,92 @@
     panel.textContent = '';
     panel.setAttribute('aria-label', tr('Sohbet'));
 
+    const look = window.DCChatLook.create(panel);
+
     // Üst çubuk
     const head = el('div', 'chat-head');
     head.appendChild(el('span', 'chat-title', tr('Sohbet')));
-    refs.connInfo = el('span', 'chat-conninfo', tr('Bağlı değil'));
-    const gl = el('label', 'chat-gmute');
-    refs.gmute = el('input');
-    refs.gmute.type = 'checkbox';
-    gl.append(refs.gmute, document.createTextNode(tr(' Titreşimleri sessize al')));
-    refs.gmute.addEventListener('change', () => lsSet(LS.nudgeOff, refs.gmute.checked ? '1' : '0'));
-    refs.gear = iconBtn('⚙', tr('Sohbet ayarları'), onGear);
-    refs.gear.setAttribute('aria-pressed', 'false');
+    refs.connInfo = el('span', 'chat-conninfo');
+    refs.gear = iconBtn('⚙', tr('Sohbet ayarları'), toggleSettings);
     refs.close = iconBtn('✕', tr('Paneli kapat'), () => closePanel());
-    head.append(refs.connInfo, gl, refs.gear, refs.close);
+    head.append(refs.connInfo, look.maxButton, refs.gear, refs.close);
+
+    refs.tabs = el('div', 'chat-tabs');
+    refs.tabs.setAttribute('role', 'tablist');
+    refs.tabs.setAttribute('aria-label', tr('Sohbet sekmeleri'));
+    refs.tabs.addEventListener('keydown', onTabKey);
 
     refs.name = buildNameInput();
     refs.dlg = buildDialog();
     refs.connScr = el('div', 'chat-screen chat-connscr');
-    refs.backToTalk = btn(tr('← Sohbete dön'), 'primary', onGear);
-    refs.connScr.append(refs.backToTalk, buildOpen(), buildJoin(), buildOwner(), buildAdvanced(buildTunnel()));
+    refs.backToTalk = btn(tr('← Sohbete dön'), 'primary', onRoomInfo);
+    refs.connScr.append(refs.backToTalk, el('p', 'chat-note', SAFE_WARN), buildOpen(), buildJoin(), buildAdvanced(), el('p', 'chat-hint', SAFE_NOTE));
 
     refs.talkScr = buildTalk();
     refs.talkScr.hidden = true;
 
-    const note = el('p', 'chat-note', SAFE_NOTE);
-    panel.append(head, refs.connScr, refs.talkScr, note, refs.dlg, buildForget());
+    refs.publicScr = el('div', 'chat-screen chat-publicscr'); // içini lobby-ui.js doldurur
+    refs.chanScr = el('div', 'chat-screen chat-chanscr');     // özel kanallar: channel-ui.js doldurur
+    refs.setScr = el('div', 'chat-screen chat-setscr');
+    refs.setScr.append(btn(tr('← Sohbete dön'), 'ghost', toggleSettings), look.section, buildNudgeSetting());
+
+    panel.append(look.grip, head, refs.tabs, refs.publicScr, refs.chanScr, refs.connScr, refs.talkScr, refs.setScr, refs.dlg, buildForget());
   }
+
+  function buildNudgeSetting() {
+    const sec = el('section', 'chat-sec');
+    const label = el('label', 'chat-check');
+    refs.gmute = el('input');
+    refs.gmute.type = 'checkbox';
+    refs.gmute.addEventListener('change', () => lsSet(LS.nudgeOff, refs.gmute.checked ? '1' : '0'));
+    label.append(refs.gmute, document.createTextNode(tr(' Titreşimleri sessize al')));
+    sec.append(el('h3', 'chat-h', tr('Özel oda')), label);
+    return sec;
+  }
+
+  // ---------- Sayfalar: genel oda, özel oda, ayarlar ----------
+  function showPage(next, id) {
+    page = next;
+    if (id !== undefined) channelId = id;
+    if (page === 'public') publicUnread = 0;
+    renderAll();
+  }
+
+  function toggleSettings() {
+    if (page === 'settings') { showPage(settingsReturn); return; }
+    settingsReturn = page;
+    showPage('settings');
+  }
+
+  // Genel oda (lobby-ui.js) bu köprüyle panele yerleşir.
+  window.DCChatPanel = {
+    // Özel kanallar: { host(öğe), tabs() -> [{id,label,unread}], show(id), info(id) }. '+' kanal açma ve katılma sayfasıdır.
+    attachChannels(c) { channels = c; c.host(refs.chanScr); renderAll(); },
+    channelsChanged: () => renderAll(),
+    showChannel(id) {
+      if (!isOpen) setOpen(true, false);
+      showPage(id === null ? 'public' : 'channel', id === null ? undefined : id);
+    },
+    channelVisible: (id) => isOpen && page === 'channel' && channelId === id,
+    showOwnRoom() { view = 'connect'; showPage('private'); },
+    publicHost: () => refs.publicScr,
+    settingsHost: () => refs.setScr,
+    setStatus(text) { refs.publicStatus = text; refs.connInfo.textContent = connInfoText(); },
+    // Genel odaya mesaj geldi; ekranda değilse okunmamış sayılır
+    publicMessage() {
+      if (isOpen && page === 'public') return;
+      publicUnread++;
+      renderTabs();
+    },
+    openPrivate(address) {
+      refs.addr.value = address;
+      view = 'connect';
+      if (!isOpen) setOpen(true, false);
+      showPage('private');
+      refs.pass.input.focus();
+    },
+    buzz,
+  };
 
   function pwRow(id, readonly) {
     const row = el('div', 'chat-pwrow');
@@ -466,7 +531,7 @@
     const sec = el('form', 'chat-sec');
     sec.noValidate = true;
     sec.addEventListener('submit', onJoin);
-    sec.appendChild(el('h3', 'chat-h', tr('Bağlantı')));
+    sec.appendChild(el('h3', 'chat-h', tr('Bir odaya katıl')));
 
     refs.addr = el('input');
     refs.addr.type = 'text';
@@ -611,7 +676,7 @@
     const sec = el('form', 'chat-sec chat-open');
     sec.noValidate = true;
     sec.addEventListener('submit', onOpenNet);
-    sec.appendChild(el('h3', 'chat-h', tr('Sohbeti aç')));
+    sec.appendChild(el('h3', 'chat-h', tr('Kendi odanı aç')));
 
     refs.openNet = btn(tr('🌐 Sohbeti aç (internet)'), 'primary');
     refs.openNet.type = 'submit';
@@ -686,13 +751,11 @@
     return d;
   }
 
-  // Gelişmiş (elle tünel seçimi ve iki adımlı onay) katlanır bölümde
-  function buildAdvanced(tunnelSec) {
+  // Sunucu bilgisi ve elle tünel seçimi katlanır bölümde; sunucu çalışınca kendiliğinden açılır
+  function buildAdvanced() {
     const det = el('details', 'chat-adv');
     refs.advDet = det;
-    det.addEventListener('toggle', () => { if (refs.gear && (S().client || {}).status !== 'on') refs.gear.setAttribute('aria-pressed', String(det.open)); });
-    det.appendChild(el('summary', 'chat-advsum', tr('Sohbet ayarları (gelişmiş)')));
-    det.appendChild(tunnelSec);
+    det.append(el('summary', 'chat-advsum', tr('Sunucu ve tünel ayarları')), buildOwner(), buildTunnel());
     return det;
   }
 
@@ -718,18 +781,14 @@
       el('div', 'chat-fsub', tr('Arkadaşlar')), refs.frFr,
       (refs.frBlH = el('div', 'chat-fsub', tr('Engellenenler'))), refs.frBl
     );
+    refs.frBody.append(el('p', 'chat-fnote', FRIEND_NOTE));
     det.append(refs.frSum, refs.frBody);
-    wrap.append(det, el('p', 'chat-fnote', FRIEND_NOTE));
+    wrap.append(det);
     return wrap;
   }
 
   function buildTalk() {
     const scr = el('div', 'chat-screen chat-talkscr');
-
-    refs.tabs = el('div', 'chat-tabs');
-    refs.tabs.setAttribute('role', 'tablist');
-    refs.tabs.setAttribute('aria-label', tr('Sohbet sekmeleri'));
-    refs.tabs.addEventListener('keydown', onTabKey);
 
     refs.body = el('div', 'chat-body');
 
@@ -767,9 +826,10 @@
     refs.input.autocomplete = 'off';
     refs.input.spellcheck = false;
     refs.input.setAttribute('aria-label', tr('Mesaj yaz'));
-    refs.input.placeholder = tr('Herkese yaz (# genel)…');
+    refs.input.placeholder = tr('Odaya yaz…');
     refs.input.addEventListener('input', updateCount);
-    refs.count = el('span', 'chat-count', '0/' + MAX_TEXT);
+    refs.count = el('span', 'chat-count');
+    refs.count.hidden = true;
     refs.sendBtn = btn(tr('Gönder'), 'primary');
     refs.sendBtn.type = 'submit';
     refs.composer.append(refs.input, refs.count, refs.sendBtn);
@@ -783,8 +843,10 @@
     }) : null;
 
     refs.main.append(refs.pmBar, refs.log, refs.composer, refs.talkMsg);
-    refs.body.append(refs.usersBox, refs.main);
-    scr.append(refs.tabs, buildFriends(), refs.body);
+    refs.body.append(refs.main, refs.usersBox);
+    const bar = el('div', 'chat-roombar');
+    bar.append(btn(tr('Oda bilgisi ve ayrılma'), 'ghost', onRoomInfo));
+    scr.append(bar, buildFriends(), refs.body);
     return scr;
   }
 
@@ -793,7 +855,7 @@
   function setSrvMsg(t) { if (refs.srvMsg) refs.srvMsg.textContent = t || ''; }
   function setTalkMsg(t) { if (refs.talkMsg) refs.talkMsg.textContent = t || ''; }
   function showStatus(t) {
-    if (view === 'talk' && (S().client || {}).status === 'on') setTalkMsg(t);
+    if (talkShown) setTalkMsg(t);
     else setConnMsg(t);
   }
 
@@ -814,6 +876,8 @@
     const s = S().server || {};
     const c = S().client || {};
     if (isOffline()) return tr('Çevrimdışısın');
+    if (page === 'channel') return channels.info(channelId);
+    if (page !== 'private') return refs.publicStatus || '';
     if (c.status === 'on') return tr('Bağlı · ') + (c.users || []).length + tr(' kişi');
     if (c.status === 'connecting') return tr('Bağlanıyor…');
     if (s.running) return tr('Sunucu çalışıyor · ') + (s.clients || 0) + tr(' istemci');
@@ -822,18 +886,22 @@
 
   function renderAll() {
     const c = S().client || {};
-    const showTalk = c.status === 'on' && view === 'talk';
+    const showTalk = page === 'private' && c.status === 'on' && view === 'talk';
+    refs.publicScr.hidden = page !== 'public';
+    refs.setScr.hidden = page !== 'settings';
+    refs.chanScr.hidden = page !== 'channel';
+    if (page === 'channel') channels.show(channelId);
     refs.talkScr.hidden = !showTalk;
-    refs.connScr.hidden = showTalk;
+    refs.connScr.hidden = page !== 'private' || showTalk;
     refs.backToTalk.hidden = c.status !== 'on';
-    refs.gear.setAttribute('aria-pressed', String(showTalk ? false : (c.status === 'on' ? true : !!(refs.advDet && refs.advDet.open))));
+    refs.gear.setAttribute('aria-pressed', String(page === 'settings'));
     refs.connInfo.textContent = connInfoText();
     refs.gmute.checked = nudgeOff();
     renderConn();
     renderServer();
     renderTunnel();
+    renderTabs();
     if (showTalk) {
-      renderTabs();
       renderUsers();
       renderFriends();
       renderPmBar();
@@ -884,6 +952,7 @@
     refs.srvBtn.disabled = starting;
     refs.srvBtn.className = 'btn sm' + (running ? '' : ' primary');
     refs.lan.disabled = running || starting;
+    if (running && refs.srvInfo.hidden) refs.advDet.open = true;
     refs.srvInfo.hidden = !running;
     refs.srvClients.textContent = running ? tr('Bağlı istemci: ') + (s.clients || 0) : '';
     refs.localUrl.textContent = s.localUrl || '—';
@@ -940,23 +1009,46 @@
     });
   }
 
-  // Sekmeler: tr('# genel') ve açık özel mesaj sekmeleri
+  // Sekme çubuğu: genel oda, özel oda ve açık özel mesajlar
+  function tabButton({ key, label, selected, unread, onClick }) {
+    const b = el('button', 'btn sm chat-tab' + (selected ? ' primary' : ''), label);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(selected));
+    b.tabIndex = selected ? 0 : -1;
+    b.dataset.fk = 'tab:' + key;
+    if (unread > 0) b.appendChild(el('span', 'chat-tbadge', unread > 99 ? '99+' : String(unread)));
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function ownRoomInUse() {
+    const c = S().client || {};
+    return page === 'private' || (c.status && c.status !== 'off') || !!(S().server || {}).running;
+  }
+
   function renderTabs() {
+    const connected = (S().client || {}).status === 'on';
     keepFocus(refs.tabs, () => {
       refs.tabs.textContent = '';
-      for (const t of tabs.values()) {
+      if (window.dc && window.dc.lobi) {
         const wrap = el('div', 'chat-tabwrap');
-        const b = el('button', 'chat-tab');
-        b.type = 'button';
-        b.setAttribute('role', 'tab');
-        const sel = t.id === activeTab;
-        b.setAttribute('aria-selected', String(sel));
-        b.tabIndex = sel ? 0 : -1;
+        wrap.appendChild(tabButton({ key: 'public', label: tr('# genel'), selected: page === 'public', unread: publicUnread, onClick: () => showPage('public') }));
+        refs.tabs.appendChild(wrap);
+      }
+      for (const t of channels ? channels.tabs() : []) {
+        const wrap = el('div', 'chat-tabwrap');
+        wrap.appendChild(tabButton({ key: 'ch:' + t.id, label: '# ' + t.label, selected: page === 'channel' && channelId === t.id, unread: t.unread, onClick: () => showPage('channel', t.id) }));
+        refs.tabs.appendChild(wrap);
+      }
+      for (const t of tabs.values()) {
+        if (t.kind === 'pm' && !connected) continue; // özel mesajlar odaya bağlıyken yazılır
+        // Kendi bilgisayarından açılan oda: yalnız kullanılırken sekmesi durur (yolu "+" sayfasında)
+        if (t.kind !== 'pm' && channels && !ownRoomInUse()) continue;
+        const wrap = el('div', 'chat-tabwrap');
+        const label = t.kind === 'pm' ? '@ ' + t.peer : (connected ? '' : '+ ') + tr('Özel oda');
+        const b = tabButton({ key: t.id, label, selected: page === 'private' && (t.id === activeTab || !connected), unread: t.unread, onClick: () => setActive(t.id, false) });
         b.dataset.tab = t.id;
-        b.dataset.fk = 'tab:' + t.id;
-        b.textContent = t.kind === 'group' ? tr('# genel') : '@ ' + t.peer;
-        if (t.unread > 0) b.appendChild(el('span', 'chat-tbadge', t.unread > 99 ? '99+' : String(t.unread)));
-        b.addEventListener('click', () => setActive(t.id, false));
         b.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           openTabMenu(t.id, b, e.clientX, e.clientY);
@@ -970,6 +1062,14 @@
           x.addEventListener('click', (e) => { e.stopPropagation(); closeTab(t.id); });
           wrap.appendChild(x);
         }
+        refs.tabs.appendChild(wrap);
+      }
+      if (channels) {
+        const plus = tabButton({ key: 'ch:+', label: '+', selected: page === 'channel' && channelId === '+', onClick: () => showPage('channel', '+') });
+        plus.title = tr('Özel kanal aç ya da katıl');
+        plus.setAttribute('aria-label', plus.title);
+        const wrap = el('div', 'chat-tabwrap');
+        wrap.appendChild(plus);
         refs.tabs.appendChild(wrap);
       }
     });
@@ -1086,7 +1186,7 @@
     const pm = !!t && t.kind === 'pm';
     refs.pmBar.hidden = !pm;
     if (pm) refs.pmPeer.textContent = tr('Özel: ') + t.peer;
-    refs.input.placeholder = pm ? t.peer + tr(' kişisine yaz…') : tr('Herkese yaz (# genel)…');
+    refs.input.placeholder = pm ? t.peer + tr(' kişisine yaz…') : tr('Odaya yaz…');
     refs.input.setAttribute('aria-label', pm ? t.peer + tr(' kişisine mesaj yaz') : tr('Mesaj yaz'));
     refreshNudgeUi();
   }
@@ -1263,11 +1363,13 @@
   }
 
   function updateCount() {
+    refs.count.hidden = refs.input.value.length < MAX_TEXT - 100; // sayaç yalnız sınıra yaklaşınca
     refs.count.textContent = refs.input.value.length + '/' + MAX_TEXT;
   }
 
   function updateBadge() {
-    let n = 0;
+    let n = publicUnread;
+    for (const t of channels ? channels.tabs() : []) n += t.unread;
     for (const t of tabs.values()) n += t.unread;
     for (const v of storeUnread.values()) n += v;
     badgeEl.textContent = n > 99 ? '99+' : String(n);
@@ -1439,22 +1541,15 @@
     return id;
   }
 
-  function focusTab(id) {
-    const n = Array.from(refs.tabs.querySelectorAll('.chat-tab')).find((b) => b.dataset.tab === id);
-    if (n) n.focus();
-  }
-
   function setActive(id, focusInput) {
     if (!tabs.has(id)) return;
     activeTab = id;
-    resetUnread(tabs.get(id));
-    if (talkShown) {
-      renderTabs();
-      renderLog();
-      renderPmBar();
-    } else {
-      updateBadge();
+    if ((S().client || {}).status === 'on') {
+      view = 'talk';
+      resetUnread(tabs.get(id));
     }
+    talkShown = false; // günlük yeni sekme için yeniden çizilsin
+    showPage('private');
     if (focusInput && refs.input) refs.input.focus();
   }
 
@@ -1507,7 +1602,7 @@
     // Klavyeyle bağlam menüsü: ContextMenu tuşu ya da Shift+F10 (sekme odaktaysa)
     if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
       const tb = e.target && e.target.closest ? e.target.closest('.chat-tab') : null;
-      const id = tb && tb.dataset.tab ? tb.dataset.tab : activeTab;
+      const id = tb ? tb.dataset.tab : activeTab; // genel oda sekmesinin menüsü yok
       const anchor = tb || Array.from(refs.tabs.querySelectorAll('.chat-tab')).find((x) => x.dataset.tab === id) || null;
       if (anchor && tabs.has(id)) {
         e.preventDefault();
@@ -1519,11 +1614,10 @@
     const btns = Array.from(refs.tabs.querySelectorAll('.chat-tab'));
     if (!btns.length) return;
     const i = btns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
-    const next = btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length];
+    const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
     e.preventDefault();
-    const id = next.dataset.tab;
-    setActive(id, false);
-    focusTab(id);
+    btns[next].click();
+    refs.tabs.querySelectorAll('.chat-tab')[next].focus();
   }
 
   async function onSend(e) {
@@ -1847,22 +1941,11 @@
     setSrvMsg(r && r.ok === false ? (errOf(r).text || tr('Tünel başlatılamadı.')) : '');
   }
 
-  function onGear() {
-    if ((S().client || {}).status !== 'on') {
-      // Bağlı değilken bağlantı ekranı zaten açık: dişli "Sohbet ayarları" bölümünü açıp kapatır.
-      view = 'connect';
-      if (refs.advDet) {
-        refs.advDet.open = !refs.advDet.open;
-        if (refs.advDet.open) { refreshTunnelInfo(); if (refs.advDet.scrollIntoView) refs.advDet.scrollIntoView({ block: 'nearest' }); }
-      }
-      renderAll();
-      return;
-    }
+  // Özel oda: mesajlar ile oda bilgisi (adres, parola, ayrılma) arasında geçiş
+  function onRoomInfo() {
     view = view === 'talk' ? 'connect' : 'talk';
-    if (view === 'connect' && refs.advDet) refs.advDet.open = true;
     if (view === 'connect') refreshTunnelInfo();
     renderAll();
-    if (view === 'talk' && talkShown) renderLog();
   }
 
   // ---------- Sohbeti aç (internet) ve tünel kurulumu ----------
@@ -2157,8 +2240,7 @@
   // ---------- Açma / kapama ----------
   function layoutCheck() {
     const w = panel.getBoundingClientRect().width;
-    const portrait = !!(portraitMq && portraitMq.matches);
-    panel.classList.toggle('chat-wide', !portrait && w >= 360);
+    panel.classList.toggle('chat-wide', w >= 360);
   }
 
   function setOpen(next, instant) {
@@ -2181,11 +2263,12 @@
         panel.classList.remove('opening');
         panel.classList.add('open');
       }
-      resetUnread(tabs.get(activeTab));
+      if (page === 'public') publicUnread = 0;
+      if (page === 'private') resetUnread(tabs.get(activeTab));
       if (view === 'connect') refreshTunnelInfo();
       renderAll();
       // Açıkken birikmiş mesajları göster
-      if (view === 'talk' && (S().client || {}).status === 'on') renderLog();
+      if (talkShown) renderLog();
     } else {
       panel.classList.remove('open');
       if (anim) {
@@ -2275,5 +2358,5 @@
     refreshStore(true);
   }
 
-  setOpen(lsGet(LS.open) === '1', true);
+  setOpen(lsGet(LS.open) !== '0', true); // ilk açılışta sohbet açık gelir
 })();

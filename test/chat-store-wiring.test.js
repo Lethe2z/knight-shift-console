@@ -98,6 +98,8 @@ test('refresh: kapi acilinca baglanir; tekrar kapaninca baglanti kapanir', () =>
 
 test('allowConnect yoksa varsayilan: eski davranis (visible true baglanir)', () => {
   const env = lobi({ noGate: true });
+  env.main.setConfig({ visible: false });
+  CountWS.instances.length = 0;
   env.main.setConfig({ url: 'wss://lobi.example.dev', name: 'Ayşe', visible: true });
   assert.equal(CountWS.instances.length, 1);
   assert.equal(env.main.get().blocked, false);

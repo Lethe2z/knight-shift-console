@@ -20,6 +20,7 @@
   const drafts = {}; // bildirim kimliği -> yazılmakta olan cevap { opt, text }; yeniden çizimde kaybolmaz
   const badge = bell.querySelector('.soc-badge');
   const installs = () => (g.DCCliInstall ? g.DCCliInstall.active() : []); // indirilen/kurulan CLI'lar
+  const extras = new Map(); // başka parçaların kartları (ör. kanal daveti): kimlik -> kart kuran işlev
   const soc = () => g.DCSocialUI || {};
   const social = () => (soc().inbox ? soc().inbox() : []);
 
@@ -189,7 +190,7 @@
 
   function paintBell() {
     const q = notes.filter((n) => !n.read && (n.kind === 'question' || n.kind === 'perm')).length;
-    const c = U.unreadCount(notes) + social().filter((n) => !n.read).length + (g.DCCliInstall ? g.DCCliInstall.waiting() : 0);
+    const c = U.unreadCount(notes) + social().filter((n) => !n.read).length + (g.DCCliInstall ? g.DCCliInstall.waiting() : 0) + extras.size;
     badge.textContent = c > 99 ? '99+' : String(c);
     badge.hidden = c === 0;
     bell.classList.toggle('an-wait', q > 0);
@@ -206,8 +207,9 @@
     head.append(...[h('strong', { text: tr('Bildirimler') }), h('span', { class: 'dw-gap' }),
       gr.unread.length || other.some((n) => !n.read) ? hb(tr('Tümünü okundu yap'), tr('Hepsini okundu say'), () => { api.readAll(); if (soc().readAllInbox) soc().readAllInbox(); }) : null,
       gr.read.length ? hb(tr('Okunanları temizle'), tr('Sabitlenmemiş okunmuş bildirimleri sil'), () => api.clearRead()) : null].filter(Boolean)); // append(null) "null" yazar
+    for (const make of extras.values()) body.appendChild(make());
     for (const id of installs()) body.appendChild(g.DCCliInstall.card(id));
-    if (!notes.length && !other.length && !installs().length) body.appendChild(h('p', { class: 'an-empty', text: tr('Bildirim yok. Bir ajan işini bitirince ya da sana soru sorunca burada görünür.') }));
+    if (!notes.length && !other.length && !installs().length && !extras.size) body.appendChild(h('p', { class: 'an-empty', text: tr('Bildirim yok. Bir ajan işini bitirince ya da sana soru sorunca burada görünür.') }));
     const sec = (title, list) => { if (list.length) { body.appendChild(h('h4', { class: 'an-h', text: title })); for (const n of list) body.appendChild(card(n)); } };
     sec(tr('Yeni'), gr.unread);
     sec(tr('Sabitlenenler'), gr.pinned);
@@ -263,6 +265,13 @@
       if (panel.hidden && installs().includes(id)) showToast(h('div', { class: 'an-toast', 'data-install': id }, [g.DCCliInstall.card(id)]), TOAST_LONG_MS);
     }
   }
+  // Kart ekler (sağ üstte belirir, zilde durur); make null ise kaldırır.
+  function setExtra(id, make) {
+    for (const t of Array.from(toasts.children)) if (t.dataset.install === id) { clearTimeout(t._t); t.remove(); }
+    if (make) extras.set(id, make); else extras.delete(id);
+    paint();
+    if (make && panel.hidden) showToast(h('div', { class: 'an-toast', 'data-install': id }, [make()]), 60000);
+  }
   // Kullanıcı zaten o oturuma bakıyorsa düz bir yanıt için kart çıkarılmaz (içerik, soru ve hata yine çıkar).
   function watching(n) {
     const st = g.DCSessionTabs && g.DCSessionTabs._state();
@@ -303,7 +312,7 @@
   if (modal) new MutationObserver(mountSettings).observe(modal, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
   api.settings().then((v) => { allowRun = !!(v && v.allowRun); chk.checked = allowRun; paint(); }).catch(() => {});
 
-  g.DCNotesUI = { paint, installsChanged, toggle, _toast: toast, _notes: () => notes };
+  g.DCNotesUI = { paint, setExtra, installsChanged, toggle, _toast: toast, _notes: () => notes };
   api.list().then((l) => { notes = Array.isArray(l) ? l : []; paint(); }).catch(() => {});
   paintBell();
 })(window);

@@ -41,16 +41,16 @@ test('eski chat-prefs.json (yalniz presence+remember) bozulmadan okunur; yeni al
   assert.equal(p.shareMusic, false, 'shareMusic varsayilan FALSE');
 });
 
-test('varsayilanlar: tercih yok -> presence null, shareSession true, shareMusic false, karar yok', () => {
+test('varsayilanlar: tercih yok -> sorulmadan cevrimici, shareSession true, shareMusic false', () => {
   const cs = store({});
-  assert.deepEqual(cs.prefsGet(), { presence: null, remember: false, shareSession: true, shareMusic: false, decided: false });
+  assert.deepEqual(cs.prefsGet(), { presence: 'friends', remember: true, shareSession: true, shareMusic: false, decided: true });
 });
 
-test('gecersiz presence (ornek: public) null sayilir; paylasim alanlari varsayilanda kalir', () => {
+test('gecersiz presence (ornek: public) secim yok sayilir; paylasim alanlari varsayilanda kalir', () => {
   const cs = store({ [PFILE]: { v: 1, presence: 'public', remember: true, shareSession: 'evet', shareMusic: 'evet' } });
   const p = cs.prefsGet();
-  assert.equal(p.presence, null);
-  assert.equal(p.decided, false);
+  assert.equal(p.presence, 'friends');
+  assert.equal(p.decided, true);
   assert.equal(p.shareSession, true, 'boolean olmayan shareSession varsayilana doner');
   assert.equal(p.shareMusic, false, 'yalniz acik true shareMusic acar');
 });
@@ -72,7 +72,7 @@ test('setPrefs ve decide shareSession/shareMusic alanlarini alir ve dondurur', (
   assert.equal(c.setPrefs({ shareMusic: 'evet' }).ok, false);
   assert.equal(c.setPrefs({ shareSession: 1 }).ok, false);
   const r = c.setPrefs({ presence: 'friends' });
-  assert.deepEqual(r.prefs, { presence: 'friends', remember: false, shareSession: false, shareMusic: true, decided: false });
+  assert.deepEqual(r.prefs, { presence: 'friends', remember: true, shareSession: false, shareMusic: true, decided: true });
   const d = c.decide({ presence: 'hidden', remember: true });
   assert.equal(d.ok, true);
   assert.equal(d.prefs.shareSession, false, 'decide paylasim verilmezse mevcudu korur');
