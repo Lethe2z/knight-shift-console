@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { promisify } = require('util');
+const { tr } = require('../shared/i18n');
 
 const REPO = 'Lethe2z/knight-shift-console';
 const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
@@ -30,13 +31,13 @@ function isNewer(candidate, current) {
   return i >= 0 && a[i] > b[i];
 }
 
-// GitHub yanıtı -> { version, url, sha256 } ya da null (paket eksikse ya da özeti yoksa).
+// GitHub yanıtı -> { version, url, sha256, size } ya da null (paket eksikse ya da özeti yoksa).
 function parseRelease(release) {
   const assets = release && Array.isArray(release.assets) ? release.assets : [];
   const asset = assets.find((a) => a && a.name === ASSET_NAME);
   const digest = asset && /^sha256:([0-9a-f]{64})$/.exec(asset.digest);
   if (!digest || !parseVersion(release.tag_name) || !String(asset.browser_download_url).startsWith(ASSET_PREFIX)) return null;
-  return { version: release.tag_name.replace(/^v/, ''), url: asset.browser_download_url, sha256: digest[1] };
+  return { version: release.tag_name.replace(/^v/, ''), url: asset.browser_download_url, sha256: digest[1], size: asset.size };
 }
 
 // Önceki güncellemeden kalan geçici klasörler (kurulum sırasında kendi node.exe'si çalıştığı için o an silinemez).
@@ -47,7 +48,7 @@ function removeOldDownloads() {
 }
 
 // installDir: hafif sürümün klasörü; kaynaktan çalışırken null olur ve yalnızca sürüm sayfası açılır.
-function createUpdater({ fetch, currentVersion, installDir, openExternal, quit }) {
+function createUpdater({ fetch, currentVersion, installDir, openExternal, quit, onProgress }) {
   let release = null;
   let installing = false;
   if (installDir) removeOldDownloads();
@@ -63,7 +64,16 @@ function createUpdater({ fetch, currentVersion, installDir, openExternal, quit }
   async function download(dir) {
     const res = await fetch(release.url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = Buffer.from(await res.arrayBuffer());
+    const chunks = [];
+    let received = 0;
+    let shown = -1;
+    for await (const chunk of res.body) {
+      chunks.push(chunk);
+      received += chunk.length;
+      const percent = Math.min(99, Math.floor((received / release.size) * 100));
+      if (percent > shown) onProgress(shown = percent);
+    }
+    const data = Buffer.concat(chunks);
     if (crypto.createHash('sha256').update(data).digest('hex') !== release.sha256) throw new Error('SHA-256');
     const zip = path.join(dir, ASSET_NAME);
     fs.writeFileSync(zip, data);
@@ -84,13 +94,15 @@ function createUpdater({ fetch, currentVersion, installDir, openExternal, quit }
     if (!release || installing) return { ok: false };
     if (!installDir) {
       await openExternal(RELEASES_PAGE);
-      return { ok: true };
+      return { ok: true, page: true };
     }
     installing = true;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), TEMP_PREFIX));
     try {
       fs.accessSync(installDir, fs.constants.W_OK);
-      const source = await extract(await download(dir), dir);
+      const zip = await download(dir);
+      onProgress(100);
+      const source = await extract(zip, dir);
       startSwap(dir, source);
       quit();
       return { ok: true };
@@ -104,7 +116,8 @@ function createUpdater({ fetch, currentVersion, installDir, openExternal, quit }
   function startSwap(dir, source) {
     const script = path.join(dir, 'update-swap.js');
     fs.copyFileSync(path.join(__dirname, 'update-swap.js'), script);
-    const args = [script, source, installDir, EXE_NAME, `${process.pid},${process.ppid}`];
+    const args = [script, source, installDir, EXE_NAME, `${process.pid},${process.ppid}`,
+      tr`Knight Shift ${release.version} kuruluyor…`, tr('Birkaç saniye sürer. Program kendiliğinden açılacak.')];
     spawn(path.join(source, 'node.exe'), args, { cwd: dir, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
   }
 

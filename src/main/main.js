@@ -117,7 +117,9 @@ const updater = createUpdater({
   installDir: findInstallDir(),
   openExternal: (url) => shell.openExternal(url),
   quit: () => app.quit(),
+  onProgress: (percent) => sendToWin('update:progress', percent),
 });
+handleSecure('update:current', () => app.getVersion(), '');
 handleSecure('update:check', () => updater.check().catch(() => null), null);
 handleSecure('update:install', () => updater.install(), { ok: false });
 

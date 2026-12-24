@@ -17,7 +17,9 @@ contextBridge.exposeInMainWorld('dc', {
     dismiss: (id) => ipcRenderer.invoke('cliInstall:dismiss', String(id)),
     onChanged: subscribe('cliInstall:changed'),
   },
-  update: { check: () => ipcRenderer.invoke('update:check'), install: () => ipcRenderer.invoke('update:install') },
+  update: { check: () => ipcRenderer.invoke('update:check'), install: () => ipcRenderer.invoke('update:install'),
+    current: () => ipcRenderer.invoke('update:current'),
+    onProgress: (cb) => { if (typeof cb === 'function') ipcRenderer.on('update:progress', (_e, percent) => cb(percent)); } },
   detectCli: (force) => ipcRenderer.invoke('cli:detect', force === true),
   cliStatus: () => ipcRenderer.invoke('cli:status'),
   // Gönderme: yalnızca bilinen alanlar geçer (panel = yuva 'left'|'right', provider = 'claude'|'gemini'|'gpt').

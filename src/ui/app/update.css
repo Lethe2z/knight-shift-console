@@ -1,0 +1,64 @@
+/* Güncelleme düğmesi, bekleme ekranı ve "güncellendi" bildirimi (update-ui.js). Kırmızı neon her temada aynıdır. */
+#topbar #updateBtn,
+.upd-screen { --upd: #ff2b4e; }
+#topbar #updateBtn:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 6px 12px;
+  color: #fff;
+  background: #a3102b;
+  border: 2px solid var(--upd);
+  box-shadow: 0 0 8px var(--upd), 0 0 20px color-mix(in srgb, var(--upd) 70%, transparent);
+  text-shadow: 0 0 6px var(--upd);
+  font-weight: 700;
+}
+/* Dar üst çubuk diğer etiketleri gizler; bu yazı hep görünür */
+#topbar #updateBtn .lbl { display: inline !important; }
+@media (prefers-reduced-motion: no-preference) {
+  #topbar #updateBtn { animation: upd-glow 1.4s ease-in-out infinite alternate; }
+}
+@keyframes upd-glow {
+  to { background: #d3173b; box-shadow: 0 0 14px var(--upd), 0 0 36px var(--upd); }
+}
+
+.upd-screen {
+  width: min(460px, calc(100vw - 40px));
+  box-sizing: border-box;
+  padding: 28px;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--upd);
+  border-radius: 12px;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--upd) 45%, transparent);
+  text-align: center;
+}
+.upd-screen::backdrop { background: rgb(0 0 0 / 78%); }
+.upd-title { margin: 0 0 10px; font-size: 21px; }
+.upd-text { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.upd-bar { width: 100%; height: 14px; margin-top: 18px; accent-color: var(--upd); }
+.upd-bar[hidden] { display: none; }
+.upd-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+.upd-actions:empty { display: none; }
+
+.upd-done {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  z-index: 460;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  color: #fff;
+  background: #12633a;
+  border: 2px solid #38e08a;
+  border-radius: 10px;
+  box-shadow: 0 0 18px #38e08a88;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Piksel temaların genel düğme simgesi yerine her temada yukarı ok */
+#topbar #updateBtn::before,
+#topbar #updateBtn::after { display: none !important; }
+#topbar #updateBtn .ico-e { display: inline !important; width: auto; margin: 0; font-size: 15px; background: none; }

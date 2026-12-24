@@ -33,6 +33,7 @@ static class Program {
   static int Main(string[] args) {
     Application.EnableVisualStyles();
     Application.SetCompatibleTextRenderingDefault(false);
+    if (args.Length == 5 && args[0] == "--update-splash") { Application.Run(new UpdateSplash(int.Parse(args[1]), args[2], args[3], args[4])); return 0; }
     string kok = AppDomain.CurrentDomain.BaseDirectory;
     AppDir = Path.Combine(kok, "app");
     UserData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "dual-console-hafif");
