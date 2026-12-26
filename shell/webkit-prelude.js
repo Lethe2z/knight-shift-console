@@ -15,6 +15,10 @@
   addEventListener('DOMContentLoaded', () => {
     const stil = document.createElement('style');
     stil.textContent = '@font-face { font-family: Consolas; src: local("Menlo"), local("Menlo-Regular"), local("DejaVu Sans Mono"), local("Liberation Mono"); }';
+    // Linux'ta açılır kutular masaüstünün açık rengini alıp okunmaz olur; temanın kendi rengi kalsın, ok işareti elle çizilsin.
+    if (navigator.userAgent.includes('Linux')) {
+      stil.textContent += 'select { appearance: none; padding-right: 20px !important; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%) !important; background-size: 5px 5px !important; background-position: right 11px center, right 6px center !important; background-repeat: no-repeat !important; }';
+    }
     document.head.append(stil);
   });
 

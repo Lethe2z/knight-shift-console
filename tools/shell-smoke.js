@@ -40,7 +40,7 @@ function inside() {
       size: [innerWidth, innerHeight], overflow: document.querySelector('#topbar').scrollWidth - document.querySelector('#topbar').clientWidth, mic: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), webm: window.MediaRecorder ? MediaRecorder.isTypeSupported('audio/webm') : null, agent: navigator.userAgent }`);
     result.cli = await ask('return dc.detectCli(true)');
     shot('1-console');
-    for (const theme of ['ortadunya', 'miami']) { win.webContents.send('ui:theme', theme); await sleep(2500); shot('2-' + theme); }
+    for (const theme of ['ortadunya', 'miami']) { win.webContents.send('ui:theme', theme); await sleep(3500); assert.equal(await js('document.documentElement.dataset.theme'), theme); shot('2-' + theme); }
     win.webContents.send('ui:theme', 'gece');
     result.storage = await ask("localStorage.setItem('ks', '1'); return localStorage.getItem('ks')");
 
@@ -92,6 +92,7 @@ async function tryApp(source, out, pack, work) {
   const profile = path.join(work, 'profil');
   fs.mkdirSync(profile);
   fs.writeFileSync(path.join(profile, 'lobi-config.json'), LOBBY);
+  fs.writeFileSync(path.join(profile, 'auth-helper.json'), JSON.stringify({ v: 1, dismissed: true })); // kurulum yardımcısı görüntüyü kapatmasın
   const app = spawn(path.join(dir, pack.exe), ['--user-data-dir=' + profile], { stdio: 'inherit', env: { ...process.env, KS_OUT: out, KS_SHELL: shell } });
   let code = null;
   app.on('exit', (c) => { code = c; });

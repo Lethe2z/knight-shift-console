@@ -337,8 +337,11 @@ class Shell:
         server.close()
         shutil.rmtree(directory, ignore_errors=True)
         self.connection = connection
-        for line in connection.makefile('r', encoding='utf-8', newline='\n'):
-            GLib.idle_add(self.receive, line.rstrip('\n'), priority=GLib.PRIORITY_DEFAULT)
+        try:
+            for line in connection.makefile('r', encoding='utf-8', newline='\n'):
+                GLib.idle_add(self.receive, line.rstrip('\n'), priority=GLib.PRIORITY_DEFAULT)
+        except OSError:
+            pass  # Node kapandı
 
     def send(self, line):
         try:

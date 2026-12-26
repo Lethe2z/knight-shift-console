@@ -108,6 +108,7 @@ final class Host: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate
   private var kids: [Int: Kid] = [:]
   private var places: [Int: Obj] = [:]
   private var normalFrame: NSRect?
+  private var wantFull = false, moving = false // tam ekran geçişi sürerken gelen istek, geçiş bitince uygulanır
   var lastMouseDown: NSEvent?
 
   init(id: Int, options o: Obj) {
@@ -218,6 +219,15 @@ final class Host: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate
     state()
   }
 
+  private func applyFull() {
+    if !moving, wantFull != isFull { window.toggleFullScreen(nil) }
+  }
+  private func fullChanged() {
+    moving = false
+    state()
+    DispatchQueue.main.async { self.applyFull() }
+  }
+
   func run(_ c: String, _ m: Obj, _ done: @escaping (Any?, String?) -> Void) {
     switch c {
     case "show": NSApp.activate(ignoringOtherApps: true); window.makeKeyAndOrderFront(nil)
@@ -227,7 +237,7 @@ final class Host: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate
     case "restore": window.deminiaturize(nil)
     case "maximize": maximize(true)
     case "unmaximize": maximize(false)
-    case "full": if (m["on"] as? Bool ?? false) != isFull { window.toggleFullScreen(nil) }
+    case "full": wantFull = m["on"] as? Bool ?? false; applyFull()
     case "close": window.close()
     case "size": window.setContentSize(NSSize(width: num(m, "x"), height: num(m, "y")))
     case "pos": window.setFrameTopLeftPoint(NSPoint(x: num(m, "x"), y: NSScreen.screens[0].frame.maxY - num(m, "y")))
@@ -251,8 +261,11 @@ final class Host: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate
   func windowDidResignKey(_: Notification) { state() }
   func windowDidMiniaturize(_: Notification) { state() }
   func windowDidDeminiaturize(_: Notification) { state() }
-  func windowDidEnterFullScreen(_: Notification) { state() }
-  func windowDidExitFullScreen(_: Notification) { state() }
+  // Mac'in kendi kısayolu da buradan geçer; o zaman istenen durum yeni duruma eşitlenir.
+  func windowWillEnterFullScreen(_: Notification) { moving = true; wantFull = true }
+  func windowWillExitFullScreen(_: Notification) { moving = true; wantFull = false }
+  func windowDidEnterFullScreen(_: Notification) { fullChanged() }
+  func windowDidExitFullScreen(_: Notification) { fullChanged() }
   func windowDidEndLiveResize(_: Notification) { normalFrame = nil; state() }
   func windowWillClose(_: Notification) {
     for k in kids.values { k.close() }
