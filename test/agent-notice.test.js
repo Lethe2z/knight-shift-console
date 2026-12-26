@@ -45,18 +45,20 @@ test('yollar: bağlantı, kod ve Windows yolu bulunur; web adresi alınmaz', () 
 });
 test('çalıştırma: varsayılan açık, ayar kapanınca ana süreç de reddeder ve seçim kalıcıdır', async () => {
   const ran = [];
+  // Sistemin kendi açtığı, terminalde çalışan iki tür ve hiç çalışmayanlar
+  const [open, python, script, refused] = process.platform === 'win32' ? ['oyun.exe', 'python', ['b.bat', ''], ['x&y.bat', 'not.txt']] : ['oyun.jar', 'python3', ['b.sh', 'sh'], ['oyun.exe', 'not.txt']];
   const s = setup({ runConsole: async (p, via) => { ran.push([path.basename(p), via]); return ''; } });
   try {
     const run = s.notes.begin(T(s));
-    for (const f of ['oyun.exe', 'a.py', 'b.bat', 'x&y.bat', 'not.txt']) fs.writeFileSync(path.join(s.cwd, f), 'x');
+    for (const f of [open, 'a.py', script[0], ...refused]) fs.writeFileSync(path.join(s.cwd, f), 'x');
     const n = await run.finish({ code: 0, reply: '' });
     const ix = (name) => s.notes.list()[0].files.find((f) => f.rel === name).index;
     assert.equal(s.notes.settings().allowRun, true);
     assert.equal((await s.notes.fileInfo(n.id, ix('a.py'))).canRun, true);
-    for (const f of ['oyun.exe', 'a.py', 'b.bat']) assert.equal((await s.notes.runFile(n.id, ix(f))).ok, true, f);
-    assert.deepEqual(s.opened.map((p) => path.basename(p)), ['oyun.exe']);
-    assert.deepEqual(ran, [['a.py', 'python'], ['b.bat', '']]);
-    for (const f of ['x&y.bat', 'not.txt']) assert.equal((await s.notes.runFile(n.id, ix(f))).ok, false, f);
+    for (const f of [open, 'a.py', script[0]]) assert.equal((await s.notes.runFile(n.id, ix(f))).ok, true, f);
+    assert.deepEqual(s.opened.map((p) => path.basename(p)), [open]);
+    assert.deepEqual(ran, [['a.py', python], script]);
+    for (const f of refused) assert.equal((await s.notes.runFile(n.id, ix(f))).ok, false, f);
     s.notes.setAllowRun(false);
     assert.equal((await s.notes.runFile(n.id, ix('a.py'))).ok, false);
     assert.equal((await s.notes.fileInfo(n.id, ix('a.py'))).canRun, false);
