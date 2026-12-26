@@ -9,24 +9,34 @@ const path = require('path');
 const { execFile } = require('child_process');
 const { promisify } = require('util');
 const { pipeline } = require('stream/promises');
+const { IS_WIN } = require('./os-utils');
 
 const REQUEST_TIMEOUT_MS = 20 * 1000;
 const STALL_TIMEOUT_MS = 60 * 1000; // bu kadar süre hiç veri gelmezse indirme bırakılır
 const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
 const CLAUDE_BASE = 'https://downloads.claude.ai/claude-code-releases';
-const AGY_MANIFEST = 'https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json';
+const AGY_MANIFESTS = 'https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/';
 const AGY_PREFIX = 'https://storage.googleapis.com/antigravity-public/';
 const CODEX_API = 'https://api.github.com/repos/openai/codex/releases/latest';
 const CODEX_PREFIX = 'https://github.com/openai/codex/releases/download/';
-const CODEX_ASSET = 'codex-package-x86_64-pc-windows-msvc.tar.gz';
+// Üreticilerin bu bilgisayar için kullandığı adlar. Listede olmayan sistemde indirme "bilgi okunamadı" der.
+const NAMES = {
+  'win32-x64': { claude: 'win32-x64', agy: 'windows_amd64', codex: 'x86_64-pc-windows-msvc' },
+  'darwin-arm64': { claude: 'darwin-arm64', agy: 'darwin_arm64', codex: 'aarch64-apple-darwin' },
+  'darwin-x64': { claude: 'darwin-x64', agy: 'darwin_amd64', codex: 'x86_64-apple-darwin' },
+  'linux-x64': { claude: 'linux-x64', agy: 'linux_amd64', codex: 'x86_64-unknown-linux-musl' },
+}[`${process.platform}-${process.arch}`] || {};
+const EXE = IS_WIN ? '.exe' : '';
+const TAR = IS_WIN ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
 
 // CLI'ların kurulduğu yerler. Kurulumdan sonra PATH yenilenmeden de bulunabilsinler diye main.js buralara da bakar.
 function installPaths(userData) {
-  const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+  const localBin = path.join(os.homedir(), '.local', 'bin');
+  const agyDir = IS_WIN ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'agy', 'bin') : localBin;
   return {
-    claude: path.join(os.homedir(), '.local', 'bin', 'claude.exe'),
-    gemini: path.join(local, 'agy', 'bin', 'agy.exe'),
-    gpt: path.join(userData, 'cli', 'codex', 'bin', 'codex.exe'),
+    claude: path.join(localBin, 'claude' + EXE),
+    gemini: path.join(agyDir, 'agy' + EXE),
+    gpt: path.join(userData, 'cli', 'codex', 'bin', 'codex' + EXE),
   };
 }
 
@@ -39,24 +49,28 @@ function checked(source, prefix) {
 // Her sağlayıcı: find -> { url, algorithm, digest }, install(indirilen dosya, hedef exe, çalıştırıcı).
 const SOURCES = {
   claude: {
-    file: 'claude.exe',
+    file: 'claude' + EXE,
     async find(get) {
       const version = (await (await get(CLAUDE_BASE + '/latest')).text()).trim();
       if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(tr('Resmî sürüm bilgisi okunamadı.'));
       const manifest = await (await get(`${CLAUDE_BASE}/${version}/manifest.json`)).json();
-      return checked({ url: `${CLAUDE_BASE}/${version}/win32-x64/claude.exe`, algorithm: 'sha256', digest: manifest.platforms['win32-x64'].checksum }, CLAUDE_BASE);
+      return checked({ url: `${CLAUDE_BASE}/${version}/${NAMES.claude}/claude${EXE}`, algorithm: 'sha256', digest: manifest.platforms[NAMES.claude].checksum }, CLAUDE_BASE);
     },
-    install: (file, target, run) => run(file, ['install', 'latest']),
+    install(file, target, run) {
+      fs.chmodSync(file, 0o755);
+      return run(file, ['install', 'latest']);
+    },
   },
   gemini: {
-    file: 'agy.exe',
+    file: IS_WIN ? 'agy.exe' : 'agy.tar.gz',
     async find(get) {
-      const manifest = await (await get(AGY_MANIFEST)).json();
+      const manifest = await (await get(`${AGY_MANIFESTS}${NAMES.agy}.json`)).json();
       return checked({ url: manifest.url, algorithm: 'sha512', digest: String(manifest.sha512).toLowerCase() }, AGY_PREFIX);
     },
     async install(file, target, run) {
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.copyFileSync(file, target);
+      if (!IS_WIN) await run(TAR, ['-xzf', file, '-C', path.dirname(file), 'antigravity']);
+      fs.copyFileSync(IS_WIN ? file : path.join(path.dirname(file), 'antigravity'), target);
       await run(target, ['install']).catch(() => {}); // PATH ayarı; resmî kurulum da bu adımın hatasını yok sayar
     },
   },
@@ -64,14 +78,14 @@ const SOURCES = {
     file: 'codex.tar.gz',
     async find(get) {
       const release = await (await get(CODEX_API)).json();
-      const asset = release.assets.find((a) => a.name === CODEX_ASSET);
+      const asset = release.assets.find((a) => a.name === `codex-package-${NAMES.codex}.tar.gz`);
       return checked({ url: asset.browser_download_url, algorithm: 'sha256', digest: String(asset.digest).replace('sha256:', '') }, CODEX_PREFIX);
     },
     async install(file, target, run) {
       const root = path.dirname(path.dirname(target));
       fs.rmSync(root, { recursive: true, force: true });
       fs.mkdirSync(root, { recursive: true });
-      await run(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', file, '-C', root]);
+      await run(TAR, ['-xf', file, '-C', root]);
     },
   },
 };
@@ -168,4 +182,4 @@ function createCliInstaller({ fetch, send, onInstalled, dir, targets, sources = 
   return { states: () => states, download, dismiss, install };
 }
 
-module.exports = { createCliInstaller, installPaths, SOURCES };
+module.exports = { createCliInstaller, installPaths, SOURCES, NAMES };

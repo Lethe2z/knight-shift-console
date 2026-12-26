@@ -6,7 +6,7 @@ const { tr } = require('../shared/i18n');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { spawn, execFile, execFileSync } = require('child_process');
+const { spawn } = require('child_process');
 const { pathToFileURL } = require('url');
 const crypto = require('crypto');
 const StreamParser = require('./agents/claude-parser');
@@ -36,6 +36,7 @@ const { createChatManager } = require('./chat/chat-manager');
 const { saveDownload } = require('./chat/chat-files');
 const AUTH = require('../shared/auth-utils');
 const { createAuth, makeSpawnRunner } = require('./auth-main');
+const { IS_WIN, findCommand, killTree, killTreeSync } = require('./os-utils');
 const { createUpdater, findInstallDir } = require('./updater');
 const { createCliInstaller, installPaths } = require('./cli-installer');
 
@@ -124,21 +125,8 @@ handleSecure('update:check', () => updater.check().catch(() => null), null);
 handleSecure('update:install', () => updater.install(), { ok: false });
 
 // ---- CLI tespiti ----
-function findCli(name) {
-  return new Promise((resolve) => {
-    execFile('where.exe', [name], { windowsHide: true }, (err, stdout) => {
-      if (err || !stdout) return resolve(null);
-      const lines = stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      const found = ['.exe', '.cmd', '.bat']
-        .map((ext) => lines.find((l) => l.toLowerCase().endsWith(ext)))
-        .find(Boolean);
-      resolve(found || lines[0] || null);
-    });
-  });
-}
-
 async function detectClis() {
-  const find = async (id, command) => (await findCli(command)) || (fs.existsSync(CLI_PATHS[id]) ? CLI_PATHS[id] : null);
+  const find = async (id, command) => (await findCommand(command)) || (fs.existsSync(CLI_PATHS[id]) ? CLI_PATHS[id] : null);
   cliPaths.claude = await find('claude', 'claude');
   cliPaths.gemini = await find('gemini', 'agy'); // Antigravity CLI
   cliPaths.gpt = await find('gpt', 'codex'); // OpenAI Codex CLI
@@ -158,7 +146,7 @@ function quoteArg(a) {
 }
 
 function spawnCli(bin, args, cwd) {
-  const opts = { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] };
+  const opts = { cwd, windowsHide: true, detached: !IS_WIN, stdio: ['pipe', 'pipe', 'pipe'] };
   if (/\.(cmd|bat)$/i.test(bin)) {
     // npm .cmd sarmalayıcıları cmd.exe üzerinden. Yol güvenli karakter içermeli.
     if (/[%"&|<>^]/.test(bin)) throw new Error(tr('CLI yolu cmd.exe için güvensiz karakter içeriyor (% " & | < > ^)'));
@@ -218,23 +206,6 @@ function resolveCwd(raw) {
 function stderrDetail(tail) {
   const lines = tail.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   return lines.slice(-3).join('\n').slice(-400);
-}
-
-function killTree(pid) {
-  return new Promise((resolve) => {
-    execFile('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, (err) => {
-      if (err) resolve({ ok: false, error: tr('Süreç durdurulamadı: ') + String(err.message).split(/\r?\n/)[0] });
-      else resolve({ ok: true });
-    });
-  });
-}
-
-function killTreeSync(pid) {
-  try {
-    execFileSync('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-  } catch (e) {
-    /* süreç zaten bitmiş olabilir */
-  }
 }
 
 const fail = (error) => ({ ok: false, error });
@@ -596,9 +567,13 @@ handleSecure('cli:stop', async (_e, slot, sid) => {
   const c = st.proc;
   if (!c || !c.pid) return { ok: false, error: tr('Çalışan süreç yok') };
   st.stopRequested = true;
-  const r = await killTree(c.pid);
-  if (!r.ok) st.stopRequested = false;
-  return r;
+  try {
+    await killTree(c.pid);
+    return { ok: true };
+  } catch (e) {
+    st.stopRequested = false;
+    return fail(tr('Süreç durdurulamadı: ') + String(e.message).split(/\r?\n/)[0]);
+  }
 }, () => fail(tr('Yetkisiz istek')));
 
 // ayrac: sağlayıcı değişti gibi durumlarda ekran kalır, yalnız konuşma bağı kopar ve araya bu yazı girer.

@@ -1,6 +1,6 @@
 'use strict';
-// Yeni sürüm denetimi ve kurulumu. Kaynak yalnızca bu deponun GitHub sürümleridir; indirilen zip'in SHA-256 özeti tutmazsa kurulmaz.
-// Kurulum: zip geçici klasöre açılır, program kapanınca update-swap.js dosyaları yerine koyar ve programı yeniden açar.
+// Yeni sürüm denetimi ve kurulumu. Kaynak yalnızca bu deponun GitHub sürümleridir; indirilen paketin SHA-256 özeti tutmazsa kurulmaz.
+// Kurulum: paket geçici klasöre açılır, program kapanınca update-swap.js dosyaları yerine koyar ve programı yeniden açar.
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -8,13 +8,13 @@ const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { promisify } = require('util');
 const { tr } = require('../shared/i18n');
+const { current: PACKAGE } = require('./releases');
 
 const REPO = 'Lethe2z/knight-shift-console';
 const LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`;
-const ASSET_NAME = 'Knight-Shift-Console-win-x64.zip';
+const ASSET_NAME = PACKAGE ? PACKAGE.asset : '';
 const ASSET_PREFIX = `https://github.com/${REPO}/releases/download/`;
-const EXE_NAME = 'Knight Shift.exe';
 const TEMP_PREFIX = 'knight-shift-update-';
 const CHECK_TIMEOUT_MS = 15000;
 const DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
@@ -83,11 +83,11 @@ function createUpdater({ fetch, currentVersion, installDir, openExternal, quit, 
   async function extract(zip, dir) {
     const out = path.join(dir, 'new');
     fs.mkdirSync(out);
-    const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
     await promisify(execFile)(tar, ['-xf', zip, '-C', out], { windowsHide: true });
-    const exe = fs.readdirSync(out).map((name) => path.join(out, name)).find((p) => fs.existsSync(path.join(p, EXE_NAME)));
-    if (!exe) throw new Error(EXE_NAME);
-    return exe;
+    const source = path.join(out, PACKAGE.root);
+    if (!fs.existsSync(path.join(source, PACKAGE.exe))) throw new Error(PACKAGE.exe);
+    return source;
   }
 
   async function install() {
@@ -116,18 +116,22 @@ function createUpdater({ fetch, currentVersion, installDir, openExternal, quit, 
   function startSwap(dir, source) {
     const script = path.join(dir, 'update-swap.js');
     fs.copyFileSync(path.join(__dirname, 'update-swap.js'), script);
-    const args = [script, source, installDir, EXE_NAME, `${process.pid},${process.ppid}`,
+    const args = [script, source, installDir, PACKAGE.exe, `${process.pid},${process.ppid}`,
       tr`Knight Shift ${release.version} kuruluyor…`, tr('Birkaç saniye sürer. Program kendiliğinden açılacak.')];
-    spawn(path.join(source, 'node.exe'), args, { cwd: dir, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
+    spawn(path.join(source, PACKAGE.node), args, { cwd: dir, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
   }
 
   return { check, install };
 }
 
-// Hafif sürüm paketinde node.exe, programın yanında durur.
+// Hafif sürüm, paketteki node ile çalışır; paketin kökü onun yerinden bulunur. Yazılamayan klasör (Mac'te Finder'ın
+// indirilen programı geçici olarak açtığı yer gibi) kendini güncelleyemez: null döner, sürüm sayfası açılır.
 function findInstallDir() {
-  const dir = path.dirname(process.execPath);
-  return fs.existsSync(path.join(dir, EXE_NAME)) && fs.existsSync(path.join(dir, 'shell', 'start.js')) ? dir : null;
+  if (!PACKAGE || !process.execPath.endsWith(path.sep + path.normalize(PACKAGE.node))) return null;
+  const dir = process.execPath.slice(0, -PACKAGE.node.length - 1);
+  if (!fs.existsSync(path.join(dir, PACKAGE.exe))) return null;
+  try { fs.accessSync(dir, fs.constants.W_OK); } catch (e) { return null; }
+  return dir;
 }
 
 module.exports = { createUpdater, findInstallDir, parseRelease, isNewer, ASSET_NAME, ASSET_PREFIX };

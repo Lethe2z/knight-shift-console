@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { createCliInstaller, SOURCES } = require('../src/main/cli-installer');
+const { createCliInstaller, SOURCES, NAMES } = require('../src/main/cli-installer');
 
 const DATA = Buffer.alloc(300000, 'k');
 const sha256 = crypto.createHash('sha256').update(DATA).digest('hex');
@@ -87,5 +87,5 @@ test('kaynaklar: resmî olmayan adres ve bozuk özet reddedilir', async () => {
   assert.equal((await SOURCES.gemini.find(get({ url: agy, sha512: 'A'.repeat(128) }))).digest, 'a'.repeat(128));
   await assert.rejects(SOURCES.gemini.find(get({ url: 'https://example.com/cli.exe', sha512: 'a'.repeat(128) })));
   await assert.rejects(SOURCES.gemini.find(get({ url: agy, sha512: 'kısa' })));
-  await assert.rejects(SOURCES.claude.find(get({ platforms: { 'win32-x64': { checksum: '' } } })));
+  await assert.rejects(SOURCES.claude.find(get({ platforms: { [NAMES.claude]: { checksum: '' } } })));
 });

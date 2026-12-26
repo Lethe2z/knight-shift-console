@@ -1,5 +1,6 @@
 'use strict';
-// main.js'in kullandığı Electron parçalarının karşılığı. Pencere işlerini Knight Shift.exe'ye (Program.cs) adlı kanaldan yaptırır.
+// main.js'in kullandığı Electron parçalarının karşılığı. Pencere işlerini kabuğa yaptırır:
+// Windows'ta Program.cs, Mac'te mac/main.swift, Linux'ta linux/knight-shift. Aradaki kanal: adlı kanal ya da Unix soketi, satır başına bir JSON.
 const { EventEmitter } = require('node:events');
 const net = require('node:net');
 const fs = require('node:fs');
@@ -10,7 +11,8 @@ for (const k of ['DC_KABUK_PIPE', 'DC_KABUK_APP', 'DC_KABUK_DATA']) delete proce
 
 const bekleyen = new Map(), pencereler = new Map(), kapilar = new Map(), notlar = new Map();
 let sira = 0, bitti = false;
-const boru = net.connect('\\\\.\\pipe\\' + PIPE);
+const WINDOWS = process.platform === 'win32';
+const boru = net.connect(WINDOWS ? '\\\\.\\pipe\\' + PIPE : PIPE);
 boru.setEncoding('utf8');
 const yaz = (s) => { if (!boru.destroyed) boru.write(s + '\n'); };
 const komut = (c, o) => new Promise((ok, ret) => { const i = ++sira; bekleyen.set(i, [ok, ret]); yaz(JSON.stringify({ ...o, i, c })); });
@@ -138,7 +140,12 @@ const app = Object.assign(new EventEmitter(), {
   },
   getVersion: () => require(path.join(APP, 'package.json')).version,
   setAppUserModelId() {},
-  whenReady: () => komut('init', { prelude: fs.readFileSync(path.join(__dirname, 'prelude.js'), 'utf8') }),
+  async whenReady() {
+    const oku = (ad) => fs.readFileSync(path.join(__dirname, ad), 'utf8');
+    if (WINDOWS) return komut('init', { prelude: oku('prelude.js') });
+    const adres = await require('./youtube-relay.js').baslat();
+    return komut('init', { prelude: oku('webkit-prelude.js').replace('/*YOUTUBE*/', () => adres) + oku('prelude.js') });
+  },
   quit() {
     if (bitti) return;
     bitti = true;
@@ -168,7 +175,7 @@ module.exports = {
     openPath: (p) => komut('openPath', { path: p }), openExternal: (url) => komut('openExternal', { url }),
     showItemInFolder: (p) => sessiz('reveal', { path: p }), trashItem: (p) => komut('trash', { path: p }),
   },
-  // İzinleri ve YouTube Referer başlığını kabuk kendisi uygular (Program.cs).
+  // İzinleri kabuk kendisi uygular. YouTube'un istediği Referer: Windows'ta Program.cs, diğerlerinde youtube-relay.js.
   session: { defaultSession: bosOturum, fromPartition: () => bosOturum },
   Menu: { setApplicationMenu() {} },
   net: { fetch: (...a) => fetch(...a) },

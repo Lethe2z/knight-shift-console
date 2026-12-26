@@ -12,6 +12,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile, spawn } = require('child_process');
 const JS = require('./json-store');
+const { IS_WIN, openPosixTerminal } = require('./os-utils');
 const G = require('../shared/git-utils');
 
 const TIMEOUT = 120000;
@@ -28,10 +29,10 @@ function defaultExec(file, args, opts) {
     });
   });
 }
-// Gerçek terminal penceresi (kullanıcı görür, kendisi yazar). Yalnız Windows; başka sistemde false.
+// Gerçek terminal penceresi (kullanıcı görür, kendisi yazar). Açılamazsa false.
 function defaultTerminal(cmdArgs, cwd) {
-  if (process.platform !== 'win32') return false;
   try {
+    if (!IS_WIN) return openPosixTerminal(cmdArgs, cwd);
     const p = spawn('cmd.exe', ['/c', 'start', 'Knight Shift Git', ...(cwd ? ['/D', cwd] : []), 'cmd.exe', '/k', ...cmdArgs], { windowsHide: false, detached: true, stdio: 'ignore' });
     p.on('error', () => {});
     p.unref();

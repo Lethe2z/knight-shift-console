@@ -198,7 +198,7 @@
         h('span', { class: 'dw-msg', role: 'status' }), h('span', { class: 'dw-gap' }),
         ok && r.canRun ? pxBtn('▶', 'play', tr('Çalıştır'), tr('Bu programı ya da betiği şimdi çalıştır'), () => act(win, 'run', note, i), 'primary') : null,
         ok && r.canOpen ? btn(tr('Programla aç'), tr('Bilgisayardaki varsayılan programla aç'), () => act(win, 'open', note, i)) : null,
-        ok ? btn(tr('Klasörde göster'), tr('Dosyayı Windows Gezgini içinde göster'), () => act(win, 'reveal', note, i)) : null,
+        ok ? btn(tr('Klasörde göster'), tr('Dosyayı bulunduğu klasörde göster'), () => act(win, 'reveal', note, i)) : null,
         ok ? btn(tr('Sil'), tr('Dosyayı Geri Dönüşüm Kutusu\'na taşı (Delete)'), () => trash(win, note, [i]), 'dw-del') : null,
       ]) if (c) win.foot.appendChild(c);
       const none = (t) => win.body.appendChild(h('div', { class: 'dw-none' }, [h('span', { class: 'dw-big', text: ICON[kind], 'data-px': kind, 'aria-hidden': 'true' }), h('p', { text: t })]));
@@ -326,7 +326,7 @@
       win.foot.appendChild(h('span', { class: 'dw-dim', text: items + tr(' öğe, toplam ') + note.files.length + tr(' dosya') + (note.files.length >= U.LIMITS.files ? tr(' (ilk ') + U.LIMITS.files + ')' : '') }));
       win.foot.appendChild(h('span', { class: 'dw-msg', role: 'status' }));
       win.foot.appendChild(h('span', { class: 'dw-gap' }));
-      if (first) win.foot.appendChild(btn(tr('Klasörde göster'), tr('Klasörü Windows Gezgini içinde göster'), () => act(win, 'reveal', note, first.index)));
+      if (first) win.foot.appendChild(btn(tr('Klasörde göster'), tr('Klasörü dosya yöneticisinde göster'), () => act(win, 'reveal', note, first.index)));
     };
     // Ok tuşlarıyla gezinme (satırlar gerçek yerleşimden okunur).
     win.body.addEventListener('keydown', (e) => {

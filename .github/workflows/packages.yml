@@ -1,0 +1,50 @@
+# Builds the macOS and Linux packages, opens each one on a real machine and keeps the archives as artifacts.
+# The Windows package is built with the same script on Windows: python shell/build.py <folder>
+name: packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: [mac-linux]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: mac-apple-silicon, os: macos-15, folder: Knight Shift.app, archive: Knight-Shift-Console-mac-apple-silicon.zip }
+          - { target: mac-intel, os: macos-15-intel, folder: Knight Shift.app, archive: Knight-Shift-Console-mac-intel.zip }
+          - { target: linux-x64, os: ubuntu-24.04, folder: Knight Shift, archive: Knight-Shift-Console-linux-x64.tar.gz }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 26.13.0 }
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-notify-0.7 gstreamer1.0-libav gstreamer1.0-plugins-good libatomic1 xvfb openbox dbus-x11 imagemagick
+      - name: Unit tests
+        run: node --require ./test/setup.js --test
+      - name: Build
+        run: python3 shell/build.py "out/${{ matrix.folder }}" ${{ matrix.target }}
+      - name: Pack (macOS)
+        if: runner.os == 'macOS'
+        run: ditto -c -k --norsrc --keepParent "out/${{ matrix.folder }}" ${{ matrix.archive }}
+      - name: Pack (Linux)
+        if: runner.os == 'Linux'
+        run: tar -czf ${{ matrix.archive }} -C out "${{ matrix.folder }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: '${{ matrix.target }}', path: '${{ matrix.archive }}', compression-level: 0, if-no-files-found: ignore }
+      - name: Open it and try it
+        run: |
+          smoke="node tools/shell-smoke.js"
+          if [ "$RUNNER_OS" = Linux ]; then smoke="dbus-run-session -- xvfb-run -a -s '-screen 0 1600x1000x24' sh -c 'openbox & exec node tools/shell-smoke.js \"\$@\"' sh"; fi
+          eval "$smoke" '"out/${{ matrix.folder }}"' ${{ matrix.archive }} shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.target }}', path: shots, if-no-files-found: ignore }
