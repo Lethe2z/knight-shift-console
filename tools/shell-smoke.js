@@ -16,7 +16,9 @@ const LOBBY = JSON.stringify({ v: 2, url: 'ws://127.0.0.1:8799', name: 'Knight-4
 
 // ---- Program içinde çalışan bölüm: start.js'in yerine geçen dosya bunu yükler ----
 function inside() {
+  const appDir = process.env.DC_KABUK_APP;
   const shim = require(path.join(process.env.KS_SHELL, 'electron-shim.js'));
+  process.env.DC_KABUK_APP = appDir; // electron-shim.js siler, start.js'e de gerekir
   const out = process.env.KS_OUT, result = {};
   const load = shim.BrowserWindow.prototype.loadFile;
   shim.BrowserWindow.prototype.loadFile = function (f) { this.webContents.once('did-finish-load', () => run(this).catch((e) => { result.error = e.stack; }).finally(finish)); return load.call(this, f); };
