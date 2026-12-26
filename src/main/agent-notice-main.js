@@ -9,6 +9,7 @@ const { spawn } = require('child_process');
 const { pathToFileURL } = require('url');
 const U = require('../shared/agent-notice-utils');
 const JS = require('./json-store');
+const { IS_WIN, openPosixTerminal } = require('./os-utils');
 
 const SKIP = new Set(['node_modules', '.git', '.svn', '.hg', '.claude', '.dc-beyin', '.godot', '.venv', 'venv', '__pycache__', '.cache', '.next', '.idea', '.vscode']);
 const SCAN = { entries: 8000, depth: 7, ms: 4000 };
@@ -54,6 +55,7 @@ async function statFile(p, since) {
 // Betiği kendi görünür konsol penceresinde çalıştırır; pencere bitince açık kalır ki çıktı okunabilsin.
 // Yol ve program ortam değişkeniyle geçer: komut metnine hiçbir dosya adı eklenmez.
 function runInConsole(p, via) {
+  if (!IS_WIN) return Promise.resolve(openPosixTerminal(via ? [via, p] : [p], path.dirname(p)) ? '' : tr('Terminal açılamadı.'));
   const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const cmd = 'if ($env:DC_RUN_VIA) { & $env:DC_RUN_VIA $env:DC_RUN_FILE } else { & $env:DC_RUN_FILE }';
   return new Promise((resolve) => {
@@ -168,7 +170,7 @@ function createAgentNotes(deps) {
     try { st = await fsp.stat(f.p); } catch (e) { return { ok: false, error: tr('Dosya artık yerinde değil; silinmiş ya da taşınmış.') }; }
     if (!st.isFile()) return { ok: false, error: tr('Bu bir dosya değil.') };
     const mode = U.previewMode(f.p);
-    const res = { ok: true, mode, path: f.p, size: st.size, canOpen: U.canOpen(f.p), canRun: allowRun && !!U.runPlan(f.p) };
+    const res = { ok: true, mode, path: f.p, size: st.size, canOpen: U.canOpen(f.p), canRun: allowRun && !!U.runPlan(f.p, !IS_WIN) };
     if (mode === 'text') {
       const fh = await fsp.open(f.p, 'r');
       try {
@@ -189,7 +191,7 @@ function createAgentNotes(deps) {
   }
   async function runFile(id, i) {
     const f = fileOf(id, i);
-    const plan = f && U.runPlan(f.p);
+    const plan = f && U.runPlan(f.p, !IS_WIN);
     if (!plan) return { ok: false, error: tr('Bu dosya çalıştırılamaz.') };
     if (!allowRun) return { ok: false, error: tr('Program çalıştırma Ayarlar bölümünden kapatılmış.') };
     try { if (!(await fsp.stat(f.p)).isFile()) throw new Error(tr('dosya değil')); } catch (e) { return { ok: false, error: tr('Dosya artık yerinde değil; silinmiş ya da taşınmış.') }; }

@@ -4,7 +4,7 @@
 Run any two of Claude Code, Gemini (Antigravity) and OpenAI Codex in one window,<br>while a pixel knight chases a chicken across 33 animated themes.</p>
 
 <p align="center">
-  <a href="https://github.com/Lethe2z/knight-shift-console/releases/latest"><b>⬇ Download for Windows</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Lethe2z/knight-shift-console/releases/latest"><b>⬇ Download for Windows, macOS or Linux</b></a> &nbsp;·&nbsp;
   <a href="#-33-themes"><b>🎨 See the themes</b></a> &nbsp;·&nbsp;
   <a href="README.tr.md"><b>🇹🇷 Türkçe</b></a>
 </p>
@@ -384,7 +384,7 @@ It uses the CLIs you already have and the logins you already made. The app never
 
 ## Install
 
-**You need:** Windows 10 or 11 (64-bit), and at least one of these CLIs, already signed in:
+**You need:** at least one of these CLIs, already signed in:
 
 | Agent | Command | Sign in |
 |---|---|---|
@@ -392,7 +392,18 @@ It uses the CLIs you already have and the logins you already made. The app never
 | Gemini (Antigravity CLI) | `agy` | run `agy` once |
 | OpenAI Codex | `codex` | `codex login` |
 
-**Download:** take the zip from [Releases](https://github.com/Lethe2z/knight-shift-console/releases/latest), unpack it and open `Knight Shift.exe`. There is no installer. It is about 41 MB because it uses the WebView2 engine that Windows already has instead of shipping a whole browser. The file is not signed, so Windows SmartScreen may warn you the first time.
+**Download** the file for your computer. There is no installer, and each package uses the browser engine the system already has instead of shipping a whole browser.
+
+| System | File | Start it |
+|---|---|---|
+| Windows 10 or 11 (64-bit) | [win-x64.zip](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-win-x64.zip) | Unpack, open `Knight Shift.exe` |
+| Mac with an M chip (macOS 13.5+) | [mac-apple-silicon.zip](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-mac-apple-silicon.zip) | Unpack, move `Knight Shift.app` to Applications, open it |
+| Mac with an Intel chip (macOS 13.5+) | [mac-intel.zip](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-mac-intel.zip) | Same as above |
+| Linux (64-bit, GTK 3 and WebKitGTK 4.1) | [linux-x64.tar.gz](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-linux-x64.tar.gz) | Unpack, run `./knight-shift` |
+
+The app is not signed with a paid certificate, so the system warns you the first time. **Windows:** More info > Run anyway. **Mac:** close the warning, then System Settings > Privacy & Security > **Open Anyway**.
+
+On Ubuntu or Debian, install the system parts first: `sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-notify-0.7 gstreamer1.0-libav gstreamer1.0-plugins-good libatomic1`. On other distributions the app tells you what is missing.
 
 **Or run from source** (this uses Electron):
 
@@ -403,7 +414,7 @@ npm install
 npm start
 ```
 
-Tests: `npm test`. To build the small version yourself: `python shell/build.py <new folder>` (needs the .NET SDK).
+Tests: `npm test`. To build the small version yourself: `python shell/build.py <new folder>` on Windows (needs the .NET SDK); add `mac-apple-silicon`, `mac-intel` or `linux-x64` as the second argument on macOS and Linux.
 
 ## Good to know
 

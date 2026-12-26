@@ -835,7 +835,7 @@
     'Programla aç': 'Open with app',
     'Bilgisayardaki varsayılan programla aç': 'Open with the computer\'s default app',
     'Klasörde göster': 'Show in folder',
-    'Dosyayı Windows Gezgini içinde göster': 'Show the file in Windows Explorer',
+    'Dosyayı bulunduğu klasörde göster': 'Show the file in its folder',
     'Dosyayı Geri Dönüşüm Kutusu\'na taşı (Delete)': 'Move file to Recycle Bin (Delete)',
     'Dosya açılamadı.': 'Couldn\'t open file.',
     'Bu dosya burada gösterilemiyor.': 'This file can\'t be shown here.',
@@ -852,7 +852,7 @@
     'Üst klasör': 'Parent folder',
     'Aç': 'Open',
     ' öğe, toplam ': ' item(s), total ',
-    'Klasörü Windows Gezgini içinde göster': 'Show the folder in Windows Explorer',
+    'Klasörü dosya yöneticisinde göster': 'Show the folder in the file manager',
     // ui/app/panel-tabs.js
     'Hatırlatıcılar': 'Reminders',
     'Örnek (silik yazı; kendi kurallarını yaz, boş bırakırsan hiçbir şey gönderilmez):': 'Example (faded text; write your own rules, nothing is sent if left empty):',

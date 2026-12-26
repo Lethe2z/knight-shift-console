@@ -4,7 +4,7 @@
 Claude Code, Gemini (Antigravity) ve OpenAI Codex'ten istediğin ikisini tek pencerede çalıştır;<br>o sırada piksel bir şövalye 33 hareketli temada tavuk kovalasın.</p>
 
 <p align="center">
-  <a href="https://github.com/Lethe2z/knight-shift-console/releases/latest"><b>⬇ Windows için indir</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Lethe2z/knight-shift-console/releases/latest"><b>⬇ Windows, Mac ya da Linux için indir</b></a> &nbsp;·&nbsp;
   <a href="#-33-tema"><b>🎨 Temalara bak</b></a> &nbsp;·&nbsp;
   <a href="README.md"><b>🇬🇧 English</b></a>
 </p>
@@ -384,7 +384,7 @@ Zaten kurulu olan CLI'ları ve yaptığın girişleri kullanır. Uygulama senden
 
 ## Kurulum
 
-**Gerekenler:** Windows 10 ya da 11 (64 bit) ve girişi yapılmış en az bir CLI:
+**Gerekenler:** Girişi yapılmış en az bir CLI:
 
 | Ajan | Komut | Giriş |
 |---|---|---|
@@ -392,7 +392,18 @@ Zaten kurulu olan CLI'ları ve yaptığın girişleri kullanır. Uygulama senden
 | Gemini (Antigravity CLI) | `agy` | bir kez `agy` çalıştır |
 | OpenAI Codex | `codex` | `codex login` |
 
-**İndir:** [Releases](https://github.com/Lethe2z/knight-shift-console/releases/latest) sayfasındaki zip'i al, klasöre çıkar, `Knight Shift.exe`'yi aç. Kurulum yok. Koca bir tarayıcı taşımak yerine Windows'ta zaten bulunan WebView2'yi kullandığı için yaklaşık 41 MB. Dosya imzalı değil; Windows SmartScreen ilk açılışta uyarabilir.
+**Bilgisayarına uygun dosyayı indir.** Kurulum yok; her paket koca bir tarayıcı taşımak yerine sistemde zaten bulunan tarayıcı motorunu kullanır.
+
+| Sistem | Dosya | Açılışı |
+|---|---|---|
+| Windows 10 ya da 11 (64 bit) | [win-x64.zip](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-win-x64.zip) | Klasöre çıkar, `Knight Shift.exe`'yi aç |
+| M çipli Mac (macOS 13.5+) | [mac-apple-silicon.zip](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-mac-apple-silicon.zip) | Çıkar, `Knight Shift.app`'i Uygulamalar'a taşı, aç |
+| Intel çipli Mac (macOS 13.5+) | [mac-intel.zip](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-mac-intel.zip) | Yukarıdakiyle aynı |
+| Linux (64 bit, GTK 3 ve WebKitGTK 4.1) | [linux-x64.tar.gz](https://github.com/Lethe2z/knight-shift-console/releases/latest/download/Knight-Shift-Console-linux-x64.tar.gz) | Çıkar, `./knight-shift` çalıştır |
+
+Program ücretli bir sertifikayla imzalı değil, bu yüzden sistem ilk açılışta uyarır. **Windows:** Ek bilgi > Yine de çalıştır. **Mac:** uyarıyı kapat, sonra Sistem Ayarları > Gizlilik ve Güvenlik > **Yine de Aç**.
+
+Ubuntu ya da Debian'da önce sistem parçalarını kur: `sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-notify-0.7 gstreamer1.0-libav gstreamer1.0-plugins-good libatomic1`. Diğer dağıtımlarda program eksik olanı söyler.
 
 **Ya da kaynaktan çalıştır** (bu yol Electron kullanır):
 
@@ -403,7 +414,7 @@ npm install
 npm start
 ```
 
-Testler: `npm test`. Küçük sürümü kendin derlemek için: `python shell/build.py <yeni klasör>` (.NET SDK ister).
+Testler: `npm test`. Küçük sürümü kendin derlemek için: Windows'ta `python shell/build.py <yeni klasör>` (.NET SDK ister); Mac ve Linux'ta ikinci değer olarak `mac-apple-silicon`, `mac-intel` ya da `linux-x64` ekle.
 
 ## Bilmen iyi olur
 

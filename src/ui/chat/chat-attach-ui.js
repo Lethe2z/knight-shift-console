@@ -8,7 +8,7 @@
   const SIGNATURES = [
     ['image/png', /^\x89PNG/], ['image/jpeg', /^\xff\xd8\xff/], ['image/gif', /^GIF8/], ['image/webp', /^RIFF.{4}WEBP/s],
     ['audio/webm', /^\x1a\x45\xdf\xa3/], ['audio/ogg', /^OggS/], ['audio/mpeg', /^(ID3|\xff[\xfb\xf3\xf2])/],
-    ['audio/wav', /^RIFF.{4}WAVE/s], ['audio/mp4', /^.{4}ftypM4A/s],
+    ['audio/wav', /^RIFF.{4}WAVE/s], ['audio/mp4', /^.{4}ftyp/s],
   ];
   const PREVIEW_NAME = /\.(png|jpe?g|gif|webp|webm|ogg|mp3|wav|m4a)$/i;
 
@@ -101,7 +101,9 @@
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return say(tr('Mikrofon açılamadı')); }
       const chunks = [];
-      recorder = new MediaRecorder(stream);
+      const webm = MediaRecorder.isTypeSupported('audio/webm'); // Safari motorunun eski sürümleri yalnız m4a yazar
+      const type = webm ? 'audio/webm' : 'audio/mp4';
+      recorder = new MediaRecorder(stream, { mimeType: type });
       const limit = setTimeout(() => recorder.stop(), MAX_RECORD_MS);
       recorder.addEventListener('dataavailable', (e) => chunks.push(e.data));
       recorder.addEventListener('stop', () => {
@@ -111,7 +113,7 @@
         record.textContent = '🎤';
         record.classList.remove('on');
         say('');
-        add([new File(chunks, tr('ses') + '.webm', { type: 'audio/webm' })]);
+        add([new File(chunks, tr('ses') + (webm ? '.webm' : '.m4a'), { type })]);
       });
       recorder.start();
       record.textContent = '⏹';

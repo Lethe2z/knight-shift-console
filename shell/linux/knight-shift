@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""Knight Shift hafif kabuğu (Linux): pencere + sistemin WebKitGTK motoru. Windows karşılığı: ../Program.cs.
+
+Uygulama mantığı Node'da (main.js) çalışır; electron-shim.js bu programla Unix soketi üzerinden konuşur (satır başına bir JSON).
+"""
+import ctypes
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+from urllib.parse import unquote, urlparse
+
+NEEDS = '''Knight Shift needs GTK 3, WebKitGTK 4.1 for Python and libatomic. Install them and start it again:
+  Ubuntu, Debian, Mint:  sudo apt install python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-notify-0.7 gstreamer1.0-libav gstreamer1.0-plugins-good libatomic1
+  Fedora:                sudo dnf install python3-gobject gtk3 webkit2gtk4.1 libnotify libatomic
+  Arch:                  sudo pacman -S python-gobject gtk3 webkit2gtk-4.1 libnotify gst-libav gst-plugins-good'''
+
+
+def missing(reason):
+    """Terminalden açılmadıysa eksik parça uyarısı bir pencerede de görünsün."""
+    print(NEEDS, reason, sep='\n\n', file=sys.stderr)
+    for tool in (['zenity', '--error', '--no-markup', '--text'], ['kdialog', '--error'], ['xmessage']):
+        if shutil.which(tool[0]):
+            subprocess.run([*tool, NEEDS], check=False)
+            break
+    sys.exit(2)
+
+
+try:
+    ctypes.CDLL('libatomic.so.1')  # paketteki Node bunu ister
+    import gi
+    gi.require_version('Gtk', '3.0')
+    gi.require_version('Gdk', '3.0')
+    gi.require_version('WebKit2', '4.1')
+    from gi.repository import Gdk, Gio, GLib, Gtk, WebKit2
+except (ImportError, ValueError, OSError) as error:
+    missing(error)
+try:
+    gi.require_version('Notify', '0.7')
+    from gi.repository import Notify
+except (ImportError, ValueError):
+    Notify = None  # bildirimsiz sürer
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+APP = os.path.join(HERE, 'app')
+
+
+def is_web(url):
+    return url.lower().startswith(('https://', 'http://', 'about:blank'))
+
+
+class Kid:
+    """Tarayıcı sekmesindeki gömülü sayfa."""
+
+    def __init__(self, host, key, url):
+        self.host, self.key = host, key
+        self.web = WebKit2.WebView(web_context=host.shell.browser_context(), settings=WebKit2.Settings(media_playback_requires_user_gesture=False))
+        self.web.connect('load-changed', self.on_load)
+        self.web.connect('notify::title', lambda *_: self.tell('page-title-updated', title=self.web.get_title() or ''))
+        self.web.connect('notify::uri', lambda *_: self.moved('did-navigate-in-page'))
+        self.web.connect('decide-policy', self.on_policy)
+        self.web.connect('create', self.on_create)
+        self.web.connect('permission-request', lambda _w, r: r.deny() or True)
+        self.web.get_back_forward_list().connect('changed', lambda *_: self.moved('gecmis'))
+        self.web.load_uri(url)
+
+    def tell(self, kind, **data):
+        self.host.post(json.dumps({**data, 'wv': self.key, 't': kind}))
+
+    def moved(self, kind):
+        self.tell(kind, url=self.web.get_uri() or '', isMainFrame=True, geri=self.web.can_go_back(), ileri=self.web.can_go_forward())
+
+    def on_load(self, _web, event):
+        if event == WebKit2.LoadEvent.STARTED:
+            self.tell('did-start-loading')
+        elif event == WebKit2.LoadEvent.COMMITTED:
+            self.moved('did-navigate')
+        elif event == WebKit2.LoadEvent.FINISHED:
+            self.tell('did-stop-loading')
+
+    def on_policy(self, _web, decision, kind):
+        if kind == WebKit2.PolicyDecisionType.NAVIGATION_ACTION and not is_web(decision.get_navigation_action().get_request().get_uri()):
+            decision.ignore()
+            return True
+        if kind == WebKit2.PolicyDecisionType.RESPONSE and not decision.is_mime_type_supported():
+            decision.ignore()  # indirme kapalı
+            return True
+        return False
+
+    def on_create(self, _web, action):
+        self.host.shell.event(self.host.id, 'webview-open', action.get_request().get_uri())
+
+
+class Host:
+    """Bir uygulama penceresi."""
+
+    def __init__(self, shell, id_, options):
+        self.shell, self.id = shell, id_
+        self.kids, self.places = {}, {}
+        self.flags = Gdk.WindowState(0)
+        self.last_press = None
+        self.closed = False
+        transparent = options.get('transparent', False)
+        resizable = options.get('resizable', True)
+        self.window = Gtk.Window(title=options.get('title', 'Knight Shift'), resizable=resizable)
+        area = self.monitor_area()
+        width, height = min(area.width, options.get('width', 1200)), min(area.height, options.get('height', 800))
+        self.window.set_default_size(width, height)
+        self.window.set_position(Gtk.WindowPosition.CENTER)
+        if options.get('frame', True):
+            self.window.set_titlebar(Gtk.Box())  # görünmeyen başlık: çubuk temadan gelir, kenardan boyutlandırma sistemde kalır
+        else:
+            self.window.set_decorated(False)
+        self.web = WebKit2.WebView(web_context=shell.context(), user_content_manager=WebKit2.UserContentManager(), settings=WebKit2.Settings(
+            media_playback_requires_user_gesture=False, enable_media_stream=True, enable_back_forward_navigation_gestures=False,
+            allow_file_access_from_file_urls=False, allow_universal_access_from_file_urls=False))
+        self.web.set_size_request(min(width, options.get('minWidth', width)), min(height, options.get('minHeight', height)))
+        color = Gdk.RGBA(0, 0, 0, 0)
+        if transparent:
+            visual = self.window.get_screen().get_rgba_visual()
+            if visual:
+                self.window.set_visual(visual)
+            self.window.set_app_paintable(True)
+        else:
+            color.parse(options.get('backgroundColor', '#07060b'))
+        self.web.set_background_color(color)
+        overlay = Gtk.Overlay()
+        overlay.add(self.web)
+        self.layer = Gtk.Fixed()  # tarayıcı sekmeleri sayfanın üstünde, verilen yerde durur
+        self.layer.set_halign(Gtk.Align.START)
+        self.layer.set_valign(Gtk.Align.START)
+        overlay.add_overlay(self.layer)
+        overlay.set_overlay_pass_through(self.layer, True)
+        self.window.add(overlay)
+        overlay.show_all()
+        self.window.connect('destroy', self.on_destroy)
+        self.window.connect('window-state-event', self.on_state)
+        self.window.connect('notify::is-active', lambda *_: self.state())
+        self.window.connect('key-press-event', self.on_key)
+        self.web.connect('button-press-event', self.on_press)
+        self.web.connect('load-changed', self.on_load)
+        self.web.connect('load-failed', lambda *_: self.shell.event(self.id, 'did-fail-load'))
+        self.web.connect('web-process-terminated', lambda *_: self.web.reload())
+        self.web.connect('decide-policy', self.on_policy)
+        self.web.connect('permission-request', self.on_permission)
+        self.web.connect('context-menu', lambda *_: True)
+        self.web.connect('close', lambda *_: self.window.close())
+
+    def monitor_area(self):
+        display = Gdk.Display.get_default()
+        return (display.get_primary_monitor() or display.get_monitor(0)).get_workarea()
+
+    def start(self, preload, file):
+        self.path = os.path.join(APP, file)
+        manager = self.web.get_user_content_manager()
+        manager.connect('script-message-received::dc', lambda _m, r: self.page(r.get_js_value().to_string()))
+        manager.register_script_message_handler('dc')
+        manager.add_script(WebKit2.UserScript(self.shell.prelude.replace('/*PRELOAD*/', preload), WebKit2.UserContentInjectedFrames.TOP_FRAME,
+                                              WebKit2.UserScriptInjectionTime.START, None, None))
+        self.web.load_uri(GLib.filename_to_uri(self.path, None))
+
+    def js(self, code, done=None):
+        self.web.evaluate_javascript(code, -1, None, None, None, done)
+
+    def post(self, text):
+        if not self.closed:
+            self.js('window.__dcAl(%s)' % json.dumps(text))
+
+    def page(self, text):
+        # "wv" iletileri (gömülü tarayıcı sekmeleri, pencere hareketi) burada işlenir, gerisi Node'a aynen gider.
+        if not text.startswith('{"wv":'):
+            self.shell.send('{"w":%d,"e":"page","d":%s}' % (self.id, text))
+            return
+        m = json.loads(text)
+        key, op, kid = m['wv'], m['op'], self.kids.get(m['wv'])
+        if op == 'ac':
+            self.shell.event(self.id, 'attach-webview', {'k': key, 'src': m.get('src', '')})
+        elif op == 'yer':
+            self.places[key] = m
+            self.place(key)
+        elif op == 'pencereyi-kapat':
+            self.window.close()
+        elif op == 'surukle' and self.last_press:
+            self.window.begin_move_drag(*self.last_press)
+        elif op == 'buyut':
+            (self.window.unmaximize if self.flags & Gdk.WindowState.MAXIMIZED else self.window.maximize)()
+        elif not kid:
+            return
+        elif op == 'git' and is_web(m['src']):
+            kid.web.load_uri(m['src'])
+        elif op == 'geri':
+            kid.web.go_back()
+        elif op == 'ileri':
+            kid.web.go_forward()
+        elif op == 'yenile':
+            kid.web.reload()
+        elif op == 'kapat':
+            del self.kids[key]
+            self.places.pop(key, None)
+            kid.web.destroy()
+
+    def open_kid(self, key, url):
+        if not is_web(url) or key in self.kids:
+            return
+        kid = self.kids[key] = Kid(self, key, url)
+        self.layer.put(kid.web, 0, 0)
+        self.place(key)
+
+    def place(self, key):
+        kid, m = self.kids.get(key), self.places.get(key)
+        if not kid or not m:
+            return
+        kid.web.set_size_request(round(m['g']), round(m['h']))
+        self.layer.move(kid.web, round(m['x']), round(m['y']))
+        kid.web.set_visible(m['gor'])
+
+    def run(self, command, m, done):
+        w = self.window
+        if command == 'js':
+            def finished(web, result):
+                try:
+                    value = web.evaluate_javascript_finish(result)
+                    done(value.to_json(0) or 'null', None)
+                except GLib.Error as e:
+                    done(None, e.message)
+            self.js(m['js'], finished)
+            return
+        actions = {
+            'show': w.present, 'showInactive': lambda: (w.set_focus_on_map(False), w.show()), 'focus': w.present,
+            'minimize': w.iconify, 'restore': w.deiconify, 'maximize': w.maximize, 'unmaximize': w.unmaximize, 'close': w.close,
+            'full': lambda: (w.fullscreen if m['on'] else w.unfullscreen)(), 'size': lambda: w.resize(m['x'], m['y']), 'pos': lambda: w.move(m['x'], m['y']),
+            'kid': lambda: self.open_kid(m['k'], m['src']),
+        }
+        if command in actions:
+            actions[command]()
+        done(None, None)
+
+    def state(self):
+        full = bool(self.flags & Gdk.WindowState.FULLSCREEN)
+        self.shell.event(self.id, 'state', {
+            'focused': self.window.is_active(), 'minimized': bool(self.flags & Gdk.WindowState.ICONIFIED),
+            'maximized': bool(self.flags & Gdk.WindowState.MAXIMIZED) and not full, 'full': full, 'visible': self.window.is_visible()})
+
+    def on_state(self, _window, event):
+        self.flags = event.new_window_state
+        self.state()
+
+    def on_destroy(self, _window):
+        self.closed = True
+        self.shell.hosts.pop(self.id, None)
+        self.shell.event(self.id, 'closed')
+
+    def on_key(self, _window, event):
+        name = Gdk.keyval_name(event.keyval) or ''
+        control = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
+        if name != 'F11' and not (control and name.isdigit()):
+            return False
+        self.shell.event(self.id, 'input', {'type': 'keyDown', 'key': name, 'control': control,
+                                            'alt': bool(event.state & Gdk.ModifierType.MOD1_MASK), 'shift': bool(event.state & Gdk.ModifierType.SHIFT_MASK)})
+        return True
+
+    def on_press(self, _web, event):
+        self.last_press = (event.button, int(event.x_root), int(event.y_root), event.time)
+        return False
+
+    def on_load(self, _web, event):
+        if event == WebKit2.LoadEvent.FINISHED:
+            self.shell.event(self.id, 'did-finish-load')
+
+    def on_policy(self, _web, decision, kind):
+        if kind == WebKit2.PolicyDecisionType.RESPONSE:
+            return False
+        action = decision.get_navigation_action()
+        url = urlparse(action.get_request().get_uri())
+        # Çerçeveler (YouTube ara sayfası) sayfanın CSP'siyle sınırlı; ana sayfa yalnız kendisi kalır.
+        frame = kind == WebKit2.PolicyDecisionType.NAVIGATION_ACTION and url.scheme != 'file' and action.get_navigation_type() == WebKit2.NavigationType.OTHER
+        if frame or (url.scheme == 'file' and unquote(url.path) == self.path):
+            return False
+        decision.ignore()
+        return True
+
+    def on_permission(self, _web, request):
+        microphone = isinstance(request, WebKit2.UserMediaPermissionRequest) and request.get_property('is-for-audio-device') and not request.get_property('is-for-video-device')
+        (request.allow if microphone else request.deny)()  # sohbette ses kaydı
+        return True
+
+
+class Shell:
+    def __init__(self, user_data):
+        self.user_data = user_data
+        self.hosts, self.contexts, self.notes = {}, {}, {}
+        self.prelude = ''
+        self.connection = None
+        os.makedirs(user_data, exist_ok=True)
+        if Notify:
+            Notify.init('Knight Shift')
+
+    # Uygulamanın ve gömülü tarayıcının verileri ayrı klasörlerde durur.
+    def context(self, name='webkit'):
+        if name not in self.contexts:
+            base = os.path.join(self.user_data, name)
+            manager = WebKit2.WebsiteDataManager(base_data_directory=base, base_cache_directory=os.path.join(base, 'cache'))
+            self.contexts[name] = WebKit2.WebContext(website_data_manager=manager)
+        return self.contexts[name]
+
+    def browser_context(self):
+        context = self.context('webkit-browser')
+        context.get_cookie_manager().set_persistent_storage(os.path.join(self.user_data, 'webkit-browser', 'cookies.sqlite'), WebKit2.CookiePersistentStorage.SQLITE)
+        return context
+
+    def run(self):
+        directory = tempfile.mkdtemp(prefix='knight-shift-')
+        path = os.path.join(directory, 'k')
+        server = socket.socket(socket.AF_UNIX)
+        server.bind(path)
+        server.listen(1)
+        env = {**os.environ, 'DC_KABUK_PIPE': path, 'DC_KABUK_APP': APP, 'DC_KABUK_DATA': self.user_data}
+        node = subprocess.Popen([os.path.join(HERE, 'node'), os.path.join(HERE, 'shell', 'start.js')], cwd=HERE, env=env)
+        threading.Thread(target=self.read, args=(server, directory), daemon=True).start()
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, node.pid, lambda *_: Gtk.main_quit())
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, self.close_all)
+        Gtk.main()
+
+    def close_all(self):
+        for host in list(self.hosts.values()):
+            host.window.close()
+        return True
+
+    def read(self, server, directory):
+        connection, _ = server.accept()
+        server.close()
+        shutil.rmtree(directory, ignore_errors=True)
+        self.connection = connection
+        try:
+            for line in connection.makefile('r', encoding='utf-8', newline='\n'):
+                GLib.idle_add(self.receive, line.rstrip('\n'), priority=GLib.PRIORITY_DEFAULT)
+        except OSError:
+            pass  # Node kapandı
+
+    def send(self, line):
+        try:
+            self.connection.sendall(line.encode() + b'\n')
+        except OSError:
+            pass  # Node kapanıyor
+
+    def event(self, window, name, data=None):
+        self.send(json.dumps({'w': window, 'e': name, 'd': data}))
+
+    def receive(self, line):
+        # Sayfaya giden iletiler çözülmeden aktarılır: "P<pencere> <json>"
+        if line.startswith('P'):
+            window, text = line[1:].split(' ', 1)
+            host = self.hosts.get(int(window))
+            if host:
+                host.post(text)
+            return False
+        m = json.loads(line)
+
+        def done(value, error):
+            if 'i' in m:
+                self.send(json.dumps({'r': m['i'], 'v': value, 'err': error}))
+        try:
+            self.command(m, done)
+        except Exception as e:  # hata, isteği yapan Node çağrısına döner
+            done(None, str(e))
+        return False
+
+    def command(self, m, done):
+        name, value, path = m['c'], None, m.get('path', '')
+        if name == 'init':
+            self.prelude = m['prelude']
+        elif name == 'create':
+            host = self.hosts[m['w']] = Host(self, m['w'], m['o'])
+            host.start(m['preload'], m['file'])
+        elif name == 'openDialog':
+            value = self.open_dialog(m)
+        elif name == 'openPath':
+            try:
+                Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(path, None), None)
+                value = ''
+            except GLib.Error as e:
+                value = e.message
+        elif name == 'openExternal':
+            if urlparse(m['url']).scheme.lower() not in ('https', 'http', 'mailto'):
+                raise ValueError('izin verilmeyen adres türü')
+            Gio.AppInfo.launch_default_for_uri(m['url'], None)
+        elif name == 'reveal':
+            self.reveal(path)
+        elif name == 'trash':
+            if not os.path.isabs(path):
+                raise ValueError('tam yol gerekli')
+            Gio.File.new_for_path(path).trash(None)
+        elif name == 'notify':
+            self.notify(m)
+        elif m.get('w') in self.hosts:
+            self.hosts[m['w']].run(name, m, done)
+            return
+        done(value, None)
+
+    def reveal(self, path):
+        """Dosyayı seçili gösterir; dosya yöneticisi bunu bilmiyorsa klasörünü açar."""
+        try:
+            bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            bus.call_sync('org.freedesktop.FileManager1', '/org/freedesktop/FileManager1', 'org.freedesktop.FileManager1', 'ShowItems',
+                          GLib.Variant('(ass)', ([GLib.filename_to_uri(path, None)], '')), None, Gio.DBusCallFlags.NONE, 3000, None)
+        except GLib.Error:
+            Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(os.path.dirname(path), None), None)
+
+    def open_dialog(self, m):
+        host = self.hosts.get(m['w'])
+        folder = 'openDirectory' in m['props']
+        dialog = Gtk.FileChooserNative.new(m['title'] or None, host and host.window,
+                                           Gtk.FileChooserAction.SELECT_FOLDER if folder else Gtk.FileChooserAction.OPEN, None, None)
+        dialog.set_select_multiple('multiSelections' in m['props'])
+        for item in m['filters']:
+            rule = Gtk.FileFilter()
+            rule.set_name(item['name'])
+            for ext in item['extensions']:
+                rule.add_pattern('*' if ext == '*' else '*.' + ''.join('[%s%s]' % (c.lower(), c.upper()) if c.isalpha() else c for c in ext))
+            dialog.add_filter(rule)
+        files = dialog.get_filenames() if dialog.run() == Gtk.ResponseType.ACCEPT else []
+        dialog.destroy()
+        return files
+
+    def notify(self, m):
+        if not Notify:
+            self.event(0, 'notify-close', m['id'])
+            return
+        note = Notify.Notification.new(m['title'], GLib.markup_escape_text(m['body']), None)
+        note.add_action('default', 'Open', lambda *_: self.event(0, 'notify-click', m['id']))
+
+        def closed(_note):
+            self.notes.pop(m['id'], None)
+            self.event(0, 'notify-close', m['id'])
+        note.connect('closed', closed)
+        self.notes[m['id']] = note
+        try:
+            note.show()
+        except GLib.Error:
+            closed(note)
+
+
+def splash(pid, title, text):
+    """Güncelleme sırasındaki bekleme penceresi; update-swap.js açar, kurulum bitince kapanır."""
+    window = Gtk.Window(title='Knight Shift', resizable=False, decorated=False)
+    window.set_position(Gtk.WindowPosition.CENTER)
+    window.set_focus_on_map(False)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=28)
+    head = Gtk.Label()
+    head.set_markup('<span size="x-large" weight="bold" color="#ff5a6b">%s</span>' % GLib.markup_escape_text(title))
+    bar = Gtk.ProgressBar()
+    for child in (head, Gtk.Label(label=text), bar):
+        box.add(child)
+    window.add(box)
+    window.show_all()
+    left = [60.0]
+
+    def tick():
+        bar.pulse()
+        left[0] -= 0.1
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            left[0] = min(left[0], 2)
+        if left[0] <= 0:
+            Gtk.main_quit()
+        return True
+    GLib.timeout_add(100, tick)
+    Gtk.main()
+
+
+def main():
+    if len(sys.argv) == 6 and sys.argv[1] == '--update-splash':
+        splash(int(sys.argv[2]), sys.argv[4], sys.argv[5])
+        return
+    if not Gtk.init_check(None)[0]:
+        sys.exit('Knight Shift needs a graphical session.')
+    GLib.set_prgname('knight-shift')
+    user_data = os.path.join(GLib.get_user_config_dir(), 'knight-shift')
+    for arg in sys.argv[1:]:
+        if arg.startswith('--user-data-dir='):
+            user_data = os.path.abspath(arg.split('=', 1)[1])
+    Shell(user_data).run()
+
+
+if __name__ == '__main__':
+    main()

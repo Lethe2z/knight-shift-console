@@ -56,5 +56,7 @@ function showSplash() {
   const deadline = Date.now() + EXIT_TIMEOUT_MS;
   while (pids.split(',').map(Number).some(isRunning) && Date.now() < deadline) await sleep(200);
   try { await swap(); } catch (e) { fs.writeFileSync(path.join(__dirname, 'update.log'), String(e.stack)); }
-  spawn(path.join(target, exeName), [], { cwd: target, detached: true, stdio: 'ignore' }).unref();
+  // Mac'te program Finder'ın yaptığı gibi açılır; yoksa Dock'ta ve bildirimlerde kendi kimliğiyle görünmez.
+  const [command, args] = process.platform === 'darwin' ? ['open', ['-n', target]] : [path.join(target, exeName), []];
+  spawn(command, args, { cwd: path.dirname(target), detached: true, stdio: 'ignore' }).unref();
 })();

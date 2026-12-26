@@ -19,6 +19,7 @@
   const NO_PLAY = ['mid', 'midi', 'mkv', 'avi', 'mov'];
   // Çalıştırılabilenler: yalnız kullanıcı "Çalıştır"a basınca ve ayar açıkken (varsayılan açık) çalışır.
   const RUN_OPEN = ['exe', 'msi', 'jar'];
+  const RUN_POSIX = { sh: 'sh', command: 'sh', py: 'python3', js: 'node', mjs: 'node', cjs: 'node' }; // Mac ve Linux
   const RUN_CONSOLE = { bat: '', cmd: '', ps1: '', py: 'python', js: 'node', mjs: 'node', cjs: 'node' };
   // Dış programla açılabilecek türler.
   const OPENABLE = [].concat(EXT.image, EXT.audio, EXT.video, EXT.doc, EXT.text, ['html', 'htm']);
@@ -33,11 +34,12 @@
   }
   const isContent = (kind) => kind === 'image' || kind === 'audio' || kind === 'video' || kind === 'doc';
   const canOpen = (p) => OPENABLE.includes(extOf(p));
-  // null: çalıştırılamaz; {how:'open'}: Windows açar; {how:'console', via}: görünür konsolda çalışır.
-  function runPlan(p) {
+  // posix: Mac ya da Linux. null: çalıştırılamaz; {how:'open'}: sistem açar; {how:'console', via}: görünür konsolda çalışır.
+  function runPlan(p, posix) {
     const e = extOf(p);
-    if (RUN_OPEN.includes(e)) return { how: 'open', via: '' };
-    return Object.prototype.hasOwnProperty.call(RUN_CONSOLE, e) ? { how: 'console', via: RUN_CONSOLE[e] } : null;
+    if (posix ? e === 'jar' : RUN_OPEN.includes(e)) return { how: 'open', via: '' };
+    const table = posix ? RUN_POSIX : RUN_CONSOLE;
+    return Object.prototype.hasOwnProperty.call(table, e) ? { how: 'console', via: table[e] } : null;
   }
   function previewMode(p) {
     const k = fileKind(p);
